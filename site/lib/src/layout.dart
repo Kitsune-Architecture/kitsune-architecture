@@ -265,11 +265,12 @@ final class SiteLayout implements PageLayout {
           Component.text(t['editOnGitHub']!),
         ]),
       span([
-        Component.text(
-          lang == 'en'
-              ? 'Kitsune Architecture · MIT license'
-              : 'Kitsune Architecture · licencia MIT',
-        ),
+        Component.text('Kitsune Architecture · '),
+        // The license is the repository's (LICENSE): the site links to it
+        // instead of naming it, so it cannot say a different one.
+        a(href: '$repoUrl/blob/main/LICENSE', [
+          Component.text(lang == 'en' ? 'license' : 'licencia'),
+        ]),
       ]),
     ]);
   }
