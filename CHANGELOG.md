@@ -1,66 +1,100 @@
 # Changelog
 
+**Español** · [English](#english)
+
+Los cambios de **la especificación** de Kitsune Architecture, por versión. Cada cambio, con su
+porqué y lo que pide a un proyecto, está en su guía de migración; aquí solo se enumeran.
+Kitsune para Flutter y la app de ejemplo declaran qué versión implementan (`versions.yaml`).
+
+## 2.1
+
+Guía: [de la 2.0 a la 2.1](docs/es/migration/v2.0-to-v2.1.md). Ningún cambio rompe un proyecto
+2.0 que ya cumplía; algunos piden ajustes a quien no cumplía lo que la 2.0 quería decir.
+
+- **Añadido**: las policy rules en `core/rules/policies/` (R41–R43).
+- **Añadido**: lo que va entre dominios: la tabla, el consumer coordinador, el comprobante, el
+  modelo de lectura y el efecto no atómico (§5.8 bis, R44–R49).
+- **Añadido**: las pruebas de arquitectura (§8.4).
+- **Aclarado**: un fallo no lleva frases para personas: clave opcional y mensaje técnico (§5.3).
+- **Aclarado**: el shared kernel es una declaración, no una carpeta (§5.10).
+- **Aclarado**: qué hace un barril compuesto, lo que el adapter no puede convertir, la operación
+  puntual inmediata, las dos fronteras, las clases auxiliares, R19, R22 y R24.
+- **Errata**: E1–E8, entre ellas que un fallo propio vive en la taxonomía (E6), que el archivo
+  único de un Dominio es su barril compuesto (E7) y que el nombre de un barril lleva siempre la
+  cadena completa (E8).
+- **Publicación**: la fuente pasa de `.docx` a Markdown, en español y en inglés, con un sitio, y
+  se publica **Kitsune para Flutter**, la implementación normativa para Flutter,
+  con su guía paso a paso.
+
+## 2.0
+
+Guía: [de la 1 a la 2](docs/es/migration/v1-to-v2.md). Rompe proyectos 1.x.
+
+- **Cambiado**: `core/rules/response/` pasa a `responses/`, en plural.
+- **Añadido**: los fallos tipados, con su taxonomía en `responses/failures/`.
+- **Cambiado**: todo contenedor tiene barril, salvo el Genérico; antes, solo si tenía varios hijos.
+- **Cambiado**: los barriles de `infra/` en plural y el nombre con la cadena completa.
+- **Añadido**: `Unit`, para las operaciones sin dato.
+- **Cambiado**: una respuesta se consume solo con `.resolve(onSuccess:, onFailure:)`.
+- **Cambiado**: singular y plural de los Dominios, unificados (`note/` pasa a `notes/`).
+- **Añadido**: la frontera de error, origin y adapter, presenters, `shared/logic/`, tiempo real,
+  atomicidad y referencia por identificador.
+
+## 1.0
+
+La primera versión publicada.
+
+> Hasta la 2.0, este repositorio guardaba también el generador de código y los ejemplos de la
+> versión 1, con sus propias entradas en este archivo. Su historia sigue en git, en la etiqueta
+> `spec-v2.0`.
+
+---
+
 ## English
 
-All notable changes to this project are documented in this file.
+The changes to **the specification** of Kitsune Architecture, by version. Each change, with its
+reason and what it asks of a project, is in its migration guide; here they are only listed.
+Kitsune for Flutter and the example app say which version they implement (`versions.yaml`).
 
-### [0.2.0] - 2026-05-08
+### 2.1
 
-#### Added
+Guide: [from 2.0 to 2.1](docs/en/migration/v2.0-to-v2.1.md). No change breaks a 2.0 project that
+already complied; some ask for adjustments from those that did not comply with what 2.0 meant.
 
-- **`examples/flutter/kitsune_notes/`** — Complete Flutter reference implementation using Drift, Riverpod, and go_router, following Kitsune Architecture rules end-to-end.
-- **`kitsune_generator` v0.1.0** — First stable generator release:
-  - `UniversalGen` (default): scaffolds `configs/`, `core/` (with full `rules/` and `uses/` chains and the algebraic `ResponseRule` type), an empty `interface/` barrel, a framework-agnostic `main.dart`, and a smoke test.
-  - `FlutterGen` (`flutter` subcommand): all of the above plus a complete `interface/` tree (`app/` composite barrel with `App` widget, `router/` composite barrel, `shared/`, `pages/`, `layouts/`), Flutter `main.dart`, and `widget_test.dart`.
-  - `--dry-run` and `--force` flags.
-  - 11 automated tests covering file existence, barrel contents, DIP boundary, and naming rules.
+- **Added**: policy rules in `core/rules/policies/` (R41–R43).
+- **Added**: what goes between domains: the table, the coordinating consumer, the receipt, the
+  read model, and the non-atomic side effect (§5.8 bis, R44–R49).
+- **Added**: architecture tests (§8.4).
+- **Clarified**: a failure carries no sentences for people: an optional key and a technical
+  message (§5.3).
+- **Clarified**: the shared kernel is a declaration, not a folder (§5.10).
+- **Clarified**: what a composite barrel does, what the adapter cannot convert, the immediate
+  one-off operation, the two borders, auxiliary classes, R19, R22, and R24.
+- **Errata**: E1–E8, among them that a failure of its own lives in the taxonomy (E6), that the
+  single file of a Domain is its composite barrel (E7), and that a barrel name always carries the
+  full chain (E8).
+- **Publishing**: the source moves from `.docx` to Markdown, in Spanish and English, with a site,
+  and **Kitsune for Flutter**, the normative implementation for Flutter, is published, with its
+  step-by-step guide.
 
-#### Changed
+### 2.0
 
-- **`kitsune_generator`**: removed `--with-examples` flag. Real-world examples live in `examples/` and require project-specific dependencies (Drift, Riverpod, go_router) that the generator must not assume. The generator is now fully dependency-agnostic.
-- **`kitsune_generator`**: `core.dart` intentionally does **not** export `infra_core.dart` — the DIP boundary is enforced at the barrel level (only service uses access infra directly).
-- **Generator README**: reflects the new command surface, generated layout trees, DIP boundary note, and link to `kitsune_notes` example.
+Guide: [from 1 to 2](docs/en/migration/v1-to-v2.md). It breaks 1.x projects.
 
-#### Fixed
+- **Changed**: `core/rules/response/` becomes `responses/`, plural.
+- **Added**: typed failures, with their taxonomy in `responses/failures/`.
+- **Changed**: every container has a barrel, except the Generic one; before, only with several
+  children.
+- **Changed**: `infra/` barrels in plural, and the name with the full chain.
+- **Added**: `Unit`, for operations with no payload.
+- **Changed**: a response is consumed only with `.resolve(onSuccess:, onFailure:)`.
+- **Changed**: singular and plural of Domains, unified (`note/` becomes `notes/`).
+- **Added**: the error boundary, origin and adapter, presenters, `shared/logic/`, real time,
+  atomicity, and reference by identifier.
 
-- `kitsune_notes`: `infra_core.dart` now correctly exports `database/database_infra.dart` instead of bypassing the barrel chain.
-- `kitsune_notes`: `database_infra.dart` now re-exports all database sub-barrels.
-- `kitsune_notes`: renamed `logic_note_detail.dart` → `note_detail_logic.dart` (positional naming rule: specific → general).
+### 1.0
 
----
+The first published version.
 
-## Español
-
-Todos los cambios notables de este proyecto se documentan en este archivo.
-
-### [0.2.0] - 2026-05-08
-
-#### Añadido
-
-- **`examples/flutter/kitsune_notes/`** — Implementación de referencia completa en Flutter usando Drift, Riverpod y go_router, siguiendo las reglas de Kitsune Architecture de extremo a extremo.
-- **`kitsune_generator` v0.1.0** — Primera versión estable del generador:
-  - `UniversalGen` (por defecto): genera `configs/`, `core/` (con cadenas completas de `rules/` y `uses/` y el tipo algebraico `ResponseRule`), un barrel vacío de `interface/`, un `main.dart` agnóstico al framework y una prueba de humo.
-  - `FlutterGen` (subcomando `flutter`): todo lo anterior más un árbol completo de `interface/` (`app/` barrel compuesto con widget `App`, `router/` barrel compuesto, `shared/`, `pages/`, `layouts/`), `main.dart` Flutter y `widget_test.dart`.
-  - Flags `--dry-run` y `--force`.
-  - 11 tests automáticos que cubren existencia de archivos, contenido de barrels, frontera DIP y reglas de nomenclatura.
-
-#### Cambiado
-
-- **`kitsune_generator`**: eliminado el flag `--with-examples`. Los ejemplos reales viven en `examples/` y requieren dependencias específicas del proyecto (Drift, Riverpod, go_router) que el generador no debe asumir. El generador ahora es completamente agnóstico a dependencias externas.
-- **`kitsune_generator`**: `core.dart` intencionalmente **no** exporta `infra_core.dart` — la frontera DIP se aplica a nivel de barrel (solo los service uses acceden a infra directamente).
-- **README del generador**: refleja la nueva superficie de comandos, los árboles de estructura generada, la nota sobre la frontera DIP y el enlace al ejemplo `kitsune_notes`.
-
-#### Corregido
-
-- `kitsune_notes`: `infra_core.dart` ahora exporta correctamente `database/database_infra.dart` en lugar de saltar la cadena de barrels.
-- `kitsune_notes`: `database_infra.dart` ahora re-exporta todos los sub-barrels de base de datos.
-- `kitsune_notes`: renombrado `logic_note_detail.dart` → `note_detail_logic.dart` (regla de nomenclatura posicional: específico → general).
-
----
-
-### [0.1.0] - 2026-03-23
-
-#### Added / Añadido
-
-- Initial repository: **Kitsune Architecture** documentation (`README.md`, `README.es.md`), `LICENSE.md`, `CONTRIBUTING.md`, and the **kitsune_generator** CLI under `tools/dart/kitsune_generator/`.
-- Repositorio inicial: documentación de **Kitsune Architecture** (`README.md`, `README.es.md`), `LICENSE.md`, `CONTRIBUTING.md` y el CLI **kitsune_generator** en `tools/dart/kitsune_generator/`.
+> Until 2.0, this repository also held the code generator and the examples of version 1, with
+> their own entries in this file. Their history stays in git, at the tag `spec-v2.0`.

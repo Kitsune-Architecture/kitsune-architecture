@@ -11,7 +11,7 @@ Este capítulo describe ese recorrido paso a paso: qué hace cada elemento, qué
 
 El siguiente diagrama muestra el recorrido completo de una operación en Kitsune, desde que interface/ la inicia hasta que recibe la respuesta final:
 
-![](images/data-flow.png)
+![El flujo de datos de Kitsune 2.1](diagrams/data-flow.svg)
 
 ## 5.2 Elementos del flujo
 

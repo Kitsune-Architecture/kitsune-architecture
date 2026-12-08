@@ -1,14 +1,17 @@
 # The versions of the Kitsune spec, where each one lives and what implements it.
 # The site and the checks (tool/docs_check) read this file; the READMEs link to
 # it instead of repeating it.
-current: "2.0"
+current: "2.1"
+
+# The published site. Both READMEs link to it, and the check makes sure they do.
+site: https://kitsune-architecture.github.io/kitsune-architecture/
 
 specs:
   - version: "2.0"
     path: archive/2.0   # inside docs/<language>/
     frozen: true        # MANIFEST.sha256 guards it: it does not change
   - version: "2.1"
-    path: spec          # the version being written; it becomes current when it is published
+    path: spec          # the current version; it moves to archive/2.1 when the next one starts
     frozen: false
 
 # The examples the guides take their code from (check `includes`). A guide

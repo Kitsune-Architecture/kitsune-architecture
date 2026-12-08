@@ -543,14 +543,31 @@ List<Violation> checkVersions(DocsRepo repo) {
         ),
       );
     }
+    // "Kitsune 2.1" or "Kitsune Architecture 2.1", and not 2.10: a loose
+    // "2.1" anywhere (a link, another version) would not say it is current.
+    final named = RegExp(
+      'Kitsune(?: Architecture)? ${RegExp.escape(current)}(?![0-9.])',
+    );
+    final site = repo.siteUrl;
     for (final readme in ['README.md', 'README.es.md']) {
       final f = File(p.join(repo.root, readme));
-      if (f.existsSync() && !f.readAsStringSync().contains(current)) {
+      if (!f.existsSync()) continue;
+      final text = f.readAsStringSync();
+      if (!named.hasMatch(text)) {
         out.add(
           Violation(
             'versions',
             readme,
-            'does not name the current version, $current',
+            'does not name the current version as "Kitsune $current"',
+          ),
+        );
+      }
+      if (site != null && !text.contains(site)) {
+        out.add(
+          Violation(
+            'versions',
+            readme,
+            'does not link the site of versions.yaml, $site',
           ),
         );
       }

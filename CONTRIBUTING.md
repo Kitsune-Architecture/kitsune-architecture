@@ -1,37 +1,71 @@
-# Guía para contribuir
+# Contribuir · Contributing
 
-¡Gracias por tu interés en mejorar **Kitsune Architecture**!
+**Español** · [English](#english)
 
-## 📦 Requisitos para contribuir
+Gracias por querer mejorar Kitsune Architecture.
 
-1. Toda contribución debe **alinearse con la especificación** de Kitsune Architecture descrita en los README de la raíz del repositorio (`README.md`, `README.es.md`).
-2. Toda contribución debe seguir el **estilo formal, técnico y estructurado** de esa documentación (problema, reglas, tablas y convenciones ya establecidas).
-3. **Antes de proponer cambios, lee la documentación base en `docs/`** (especificación ampliada, glosario y numeración de reglas cuando estén publicados ahí).
+## Qué se puede proponer
 
-## 🛠 Tipos de contribuciones aceptadas
+- **Una errata, un enlace roto o una traducción que no dice lo mismo que el original**: un pull
+  request directo.
+- **Un cambio en lo que dice la especificación** (una regla nueva, una que cambia, un caso que no
+  cubre): primero **un issue con la plantilla *Spec change***. Lo que Kitsune dice lo decide quien
+  la mantiene, y la plantilla lista qué hay que actualizar después en cada repositorio: la
+  traducción, `versions.yaml`, el ejemplo y su etiqueta.
+- **Algo de la app de ejemplo**: en su repositorio,
+  [`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow).
 
-- Correcciones de redacción o estructura
-- Sugerencias conceptuales o de organización
-- Nuevos ejemplos mínimos de uso (en `examples/`)
-- Diagramas o esquemas (en `assets/diagramas/`)
-- Scripts o herramientas (en `tools/`)
+## Cómo se cambian los documentos
 
-## 🧪 Cómo contribuir
+Las normas están en [AGENTS.md](AGENTS.md), y valen igual para personas que para agentes. Las
+principales:
 
-1. Haz un fork del repositorio.
-2. Crea una rama descriptiva:  
-   `git checkout -b fix/nombre-del-cambio`
-3. Aplica los cambios necesarios.
-4. Haz commit siguiendo este formato:  
-   `git commit -m "fix: corrige error en sección de reglas de negocio"`
-5. Abre un Pull Request y explica qué motivó tu contribución.
+- **El español primero, después el inglés**, que lleva el `source_hash` del español que traduce.
+- **Una versión archivada no cambia**: un error en ella se corrige en la siguiente.
+- **Los identificadores de las reglas no cambian de número.**
+- **Lo que se genera no se edita a mano**, y los bloques de código de la guía de Flutter vienen del
+  ejemplo.
 
-## 📝 Estilo del texto
+Antes de abrir el pull request, en `tool/docs_check` (y en `site/` si cambia el sitio):
 
-- Lenguaje claro, técnico y sin regionalismos.
-- Evita redundancias o explicaciones vagas.
-- Respeta la nomenclatura y terminología de Kitsune Architecture.
+```sh
+dart test
+```
+
+El CI pasa las mismas comprobaciones en cada pull request.
 
 ---
 
-Gracias por tu ayuda en mejorar la calidad y consistencia de este proyecto.
+## English
+
+Thank you for wanting to improve Kitsune Architecture.
+
+### What can be proposed
+
+- **A typo, a broken link, or a translation that does not say the same as the original**: a pull
+  request, directly.
+- **A change to what the specification says** (a new rule, a rule that changes, a case it does not
+  cover): first **an issue from the *Spec change* template**. What Kitsune says is decided by its
+  maintainer, and the template lists what has to be updated afterwards in each repository: the
+  translation, `versions.yaml`, the example, and its tag.
+- **Something about the example app**: in its repository,
+  [`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow).
+
+### How the documents are changed
+
+The norms are in [AGENTS.md](AGENTS.md), and they hold for people as much as for agents. The main
+ones:
+
+- **Spanish first, then English**, which carries the `source_hash` of the Spanish it translates.
+- **An archived version does not change**: a mistake in it is fixed in the next one.
+- **Rule ids never change their number.**
+- **What is generated is not edited by hand**, and the code blocks of the Flutter guide come from
+  the example.
+
+Before opening the pull request, in `tool/docs_check` (and in `site/` if the site changes):
+
+```sh
+dart test
+```
+
+CI runs the same checks on every pull request.

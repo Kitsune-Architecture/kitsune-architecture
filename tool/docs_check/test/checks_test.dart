@@ -107,6 +107,7 @@ void buildCleanFixture() {
   );
   write('versions.yaml', '''
 current: "2.0"
+site: https://example.org/kitsune/
 specs:
   - version: "2.0"
     path: spec
@@ -114,9 +115,12 @@ specs:
 ''');
   write(
     'README.md',
-    '# Kitsune\n\nCurrent: **Spec 2.0**. ![logo](assets/logo.svg)\n',
+    '# Kitsune\n\nCurrent: **Kitsune 2.0**, at https://example.org/kitsune/. ![logo](assets/logo.svg)\n',
   );
-  write('README.es.md', '# Kitsune\n\nActual: **Spec 2.0**.\n');
+  write(
+    'README.es.md',
+    '# Kitsune\n\nActual: **Kitsune 2.0**, en https://example.org/kitsune/.\n',
+  );
   write('assets/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
   writePair('spec/rules.md', esRules, enRules);
   writePair(
@@ -406,8 +410,29 @@ void main() {
       expect(run('versions'), hasLength(2));
     });
     test('a README that does not name the current version', () {
-      write('README.es.md', '# Kitsune\n\nActual: **Spec 1.0**.\n');
+      write(
+        'README.es.md',
+        '# Kitsune\n\nActual: **Kitsune 1.0**, en https://example.org/kitsune/.\n',
+      );
       expect(run('versions').single.file, 'README.es.md');
+    });
+    test('a README that only has the number somewhere else', () {
+      // 2.0 appears, but not as the version of Kitsune: 2.0.1 and a path.
+      write(
+        'README.md',
+        '# Kitsune\n\nTool 2.0.1, see archive/2.0/. https://example.org/kitsune/\n',
+      );
+      expect(
+        run('versions').single.message,
+        contains('does not name the current version'),
+      );
+    });
+    test('a README that does not link the site', () {
+      write('README.md', '# Kitsune\n\nCurrent: **Kitsune 2.0**.\n');
+      expect(
+        run('versions').single.message,
+        contains('does not link the site'),
+      );
     });
   });
 

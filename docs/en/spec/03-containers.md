@@ -1,5 +1,5 @@
 ---
-source_hash: d204db909c4d215a628e04a68e74f3de5640a3122b2dcb7e9595a7c1584430ce
+source_hash: c76b2e79f4ed1fb079ae3934982e18b994213d1fb94405dc19b3af6be2e19595
 title: "3. Containers: The central concept"
 ---
 # 3. Containers: The central concept
@@ -37,7 +37,7 @@ Predefined layers: configs/, core/, and interface/
 
 The second level of the hierarchy. Sub-layers divide a layer into well-differentiated zones of responsibility. They exist in two layers: in core/ they separate the domain contracts, the concrete implementations, and infrastructure access; in interface/ they separate the different forms of interaction with the outside according to the type of project.
 
-**configs/ has no sub-layers.** A sub-layer exists to separate distinct zones of responsibility within a layer, and configs/ has only one: the global technical configuration that the rest of the system reads. There are no contracts versus implementations in it, nor different forms of interaction with the outside, so a sub-layer would be a level with nothing to separate. That is why its containers are directly of the Structure type: constants/, environments/, loggers/ (R2, §4.2).
+**configs/ has no sub-layers**: its containers are directly of the Structure type ([§4.2](04-structure.md#42-configs), R2).
 
 **Predefined sub-layers in core/: rules/, uses/, and infra/**
 

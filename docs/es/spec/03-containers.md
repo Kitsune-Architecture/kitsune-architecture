@@ -36,7 +36,7 @@ Capas predefinidas: configs/, core/ y interface/
 
 El segundo nivel de la jerarquía. Las sub-capas dividen una capa en zonas de responsabilidad bien diferenciadas. Existen en dos capas: en core/ separan los contratos del dominio, las implementaciones concretas y el acceso a infraestructura; en interface/ separan las distintas formas de interacción con el exterior según el tipo de proyecto.
 
-**configs/ no tiene sub-capas.** Una sub-capa existe para separar zonas de responsabilidad distintas dentro de una capa, y configs/ tiene una sola: la configuración técnica global que el resto del sistema lee. No hay en ella contratos frente a implementaciones ni formas distintas de interactuar con el exterior, así que una sub-capa sería un nivel sin nada que separar. Por eso sus contenedores son directamente de tipo Estructura: constants/, environments/, loggers/ (R2, §4.2).
+**configs/ no tiene sub-capas**: sus contenedores son directamente de tipo Estructura ([§4.2](04-structure.md#42-configs), R2).
 
 **Sub-capas predefinidas en core/: rules/, uses/ y infra/**
 

@@ -137,6 +137,10 @@ final class DocsRepo {
 
   String? get currentVersion => versions?['current']?.toString();
 
+  /// The address of the published site (`site` in `versions.yaml`), which
+  /// the READMEs link to.
+  String? get siteUrl => versions?['site']?.toString();
+
   /// The examples the docs include code from.
   List<ExampleRepo> get examples => examplesOf(versions);
 

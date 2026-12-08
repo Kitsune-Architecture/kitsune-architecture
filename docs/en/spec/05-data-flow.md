@@ -1,5 +1,5 @@
 ---
-source_hash: bbc99929329fe5c8810b1529e3c02fefd43dae7e7d9f3464791c860eb8043190
+source_hash: 680a9f5c08e6c3955f4842c48c65a3f129f168b53995aeb29bcfe4366a1be0fd
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -12,7 +12,7 @@ This chapter describes that journey step by step: what each element does, what i
 
 The following diagram shows the complete journey of an operation in Kitsune, from when interface/ starts it to when it receives the final response:
 
-![](images/data-flow.png)
+![The data flow of Kitsune 2.1](diagrams/data-flow.svg)
 
 ## 5.2 Flow elements
 
