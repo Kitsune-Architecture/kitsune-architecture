@@ -252,7 +252,12 @@ final class Outputs {
       b.writeln();
       b.writeln('## Implementing it ($name)');
       b.writeln();
-      for (final folder in ['implementations/flutter', 'guides', 'migration']) {
+      for (final folder in [
+        'implementations/flutter',
+        'guides',
+        'agents',
+        'migration',
+      ]) {
         for (final d in _ordered(lang, folder)) {
           b.writeln('- [${d.title}](${markdownUrl(lang, d.path)})');
         }

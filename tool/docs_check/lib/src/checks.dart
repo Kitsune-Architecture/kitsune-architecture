@@ -582,6 +582,12 @@ List<String> _publicTextFiles(DocsRepo repo) {
     for (final name in [...DocsRepo.rootMarkdown, 'versions.yaml'])
       if (File(p.join(repo.root, name)).existsSync()) p.join(repo.root, name),
   ];
+  // The agent skills are read by agents outside this repository.
+  for (final f in repo.filesUnder(p.join(repo.root, 'skills'))) {
+    if (text.contains(p.extension(f).toLowerCase())) {
+      out.add(p.join(repo.root, 'skills', f));
+    }
+  }
   final site = p.join(repo.root, 'site');
   for (final f in repo.filesUnder(site)) {
     if (f.startsWith('build/') ||

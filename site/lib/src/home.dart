@@ -113,9 +113,11 @@ String _home(Site site, String lang) {
   b.writeln();
   b.writeln(
     es
-        ? '''- [`llms.txt`](../llms.txt): el índice de la documentación en Markdown, para modelos de lenguaje.
+        ? '''- [Kitsune con agentes](agents/index.md): qué leen, qué se les pide y cómo se comprueba lo que hacen, con [la plantilla de `AGENTS.md`](agents/agents-template.md).
+- [`llms.txt`](../llms.txt): el índice de la documentación en Markdown, para modelos de lenguaje.
 - [`kitsune-rules.md`](${current.path}/kitsune-rules.md): las reglas de la versión ${current.version} en un solo archivo, generado a partir de su definición.'''
-        : '''- [`llms.txt`](../llms.txt): the index of the documentation in Markdown, for language models.
+        : '''- [Kitsune with agents](agents/index.md): what they read, what is asked of them and how what they do is checked, with [the `AGENTS.md` template](agents/agents-template.md).
+- [`llms.txt`](../llms.txt): the index of the documentation in Markdown, for language models.
 - [`kitsune-rules.md`](${current.path}/kitsune-rules.md): the rules of version ${current.version} in a single file, generated from their definition.''',
   );
   return b.toString();

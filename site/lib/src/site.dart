@@ -176,6 +176,7 @@ final class Site {
       NavGroup('${t['spec']} ${version.version}', under(version.path)),
       NavGroup(t['guides']!, under('guides')),
       NavGroup(t['flutter']!, under('implementations/flutter')),
+      NavGroup(t['agents']!, under('agents')),
       NavGroup(t['migration']!, under('migration')),
     ];
   }
@@ -202,6 +203,7 @@ const texts = <String, Map<String, String>>{
     'spec': 'Especificación',
     'guides': 'Llevarla a un proyecto',
     'flutter': 'Implementación en Flutter',
+    'agents': 'Con agentes',
     'migration': 'Migración',
     'overview': 'Portada e índice',
     'onThisPage': 'En esta página',
@@ -233,6 +235,7 @@ const texts = <String, Map<String, String>>{
     'spec': 'Specification',
     'guides': 'Bringing it into a project',
     'flutter': 'Flutter implementation',
+    'agents': 'With agents',
     'migration': 'Migration',
     'overview': 'Overview and contents',
     'onThisPage': 'On this page',
