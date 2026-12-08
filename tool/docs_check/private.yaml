@@ -1,0 +1,20 @@
+# What must never reach the public docs, the READMEs or the site (check `private`).
+#
+# Private names are stored as the SHA-256 of the lowercase word, so this file
+# does not publish them. A word matches whole: letters and digits between
+# anything else. To add one:  printf '%s' word | sha256sum
+hashed_words:
+  - sha256: dded9baf7ebfa56013c09afea41fd31f1e1ebd600f67eea824b3f7d00f7f6ab6
+    reason: the private project Kitsune 2.1 came from
+  - sha256: 00e48a815525529ba9d33f8761a167588fe00c47bc82f515cf791c482ed99ecc
+    reason: a person's name; the docs do not record who decided what
+
+patterns:
+  - regex: '\b\d+\.\d+-prueba\.\d+\b'
+    reason: an internal draft version
+  - regex: '\bgestion/'
+    reason: a path of a private repository
+  - regex: '\bfase/[a-z0-9-]+'
+    reason: a private working branch (fix/… or docs/… are fine as generic examples)
+  - regex: '\b(decidid[oa]|respondid[oa]|aprobad[oa]|decided|answered|approved)\b[^.\n]{0,40}\b\d{4}-\d{2}-\d{2}\b'
+    reason: a dated decision; the docs say what the rule is, not who decided it when

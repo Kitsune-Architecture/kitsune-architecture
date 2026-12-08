@@ -70,7 +70,7 @@ de verdad:
 - [English — Base Documentation v2.0](docs/base/en/kitsune_architecture_documentation_en_v2.docx)
 
 ¿Migrando un proyecto desde v1? Consulta la guía de migración:
-[v1 → v2](docs/migration/v1-to-v2.es.md) ([English](docs/migration/v1-to-v2.md)).
+[v1 → v2](docs/es/migration/v1-to-v2.md) ([English](docs/en/migration/v1-to-v2.md)).
 
 ## Contenido del repositorio
 

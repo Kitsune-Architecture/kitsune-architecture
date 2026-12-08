@@ -1,6 +1,11 @@
+---
+source_hash: 73d9ed76c45333f4c015490b66da2436451f0dfd1a29990d3914ba9dd3987454
+title: Migration guide v1 → v2
+spec: none
+---
 # Migration guide v1 → v2
 
-**English** · [Español](v1-to-v2.es.md)
+**English** · [Español](../../es/migration/v1-to-v2.md)
 
 This guide explains what changes between Kitsune Architecture v1 and v2, why, and how to update an
 existing project. Changes marked **BREAKING** break the structure or naming of a v1 project: they

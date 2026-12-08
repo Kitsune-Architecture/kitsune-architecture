@@ -1,6 +1,10 @@
+---
+title: Guía de migración v1 → v2
+spec: none
+---
 # Guía de migración v1 → v2
 
-**Español** · [English](v1-to-v2.md)
+**Español** · [English](../../en/migration/v1-to-v2.md)
 
 Esta guía explica qué cambia entre Kitsune Architecture v1 y v2, por qué, y cómo actualizar un
 proyecto existente. Los cambios marcados **BREAKING** rompen la estructura o los nombres de un

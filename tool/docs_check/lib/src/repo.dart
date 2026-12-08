@@ -1,0 +1,156 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
+
+import 'markdown.dart';
+
+/// One problem a check found.
+final class Violation {
+  const Violation(this.check, this.file, this.message, {this.line});
+
+  /// The check that found it (`links`, `translations`…).
+  final String check;
+
+  /// Path relative to the repository root, with `/`.
+  final String file;
+  final String message;
+  final int? line;
+
+  @override
+  String toString() =>
+      '[$check] $file${line == null ? '' : ':$line'}: $message';
+}
+
+/// A spec version as `versions.yaml` declares it.
+final class SpecVersion {
+  const SpecVersion(this.version, this.path, {required this.frozen});
+
+  final String version;
+
+  /// Folder of this version inside `docs/<language>/`.
+  final String path;
+
+  /// A frozen version cannot change: its manifest of hashes says so.
+  final bool frozen;
+}
+
+/// The repository the checks look at.
+final class DocsRepo {
+  DocsRepo(String root) : root = p.normalize(p.absolute(root));
+
+  /// Languages of the docs. The first one is the source: the others are
+  /// translations of it.
+  static const languages = ['es', 'en'];
+  static String get sourceLanguage => languages.first;
+
+  /// Markdown files at the root that the checks also read.
+  static const rootMarkdown = [
+    'README.md',
+    'README.es.md',
+    'AGENTS.md',
+    'CLAUDE.md',
+    'CHANGELOG.md',
+    'CONTRIBUTING.md',
+  ];
+
+  final String root;
+
+  String get docsDir => p.join(root, 'docs');
+
+  /// Path relative to the root, always with `/`.
+  String rel(String path) =>
+      p.posix.joinAll(p.split(p.relative(path, from: root)));
+
+  /// Every file under [dir], relative to it and with `/`, sorted.
+  List<String> filesUnder(String dir) {
+    final d = Directory(dir);
+    if (!d.existsSync()) return const [];
+    return [
+      for (final e in d.listSync(recursive: true))
+        if (e is File) p.posix.joinAll(p.split(p.relative(e.path, from: dir))),
+    ]..sort();
+  }
+
+  /// Folders directly inside `docs/`.
+  List<String> get docsLanguages {
+    final d = Directory(docsDir);
+    if (!d.existsSync()) return const [];
+    return [
+      for (final e in d.listSync())
+        if (e is Directory) p.basename(e.path),
+    ]..sort();
+  }
+
+  final _docs = <String, MarkdownDoc>{};
+
+  /// The Markdown document at [path] (absolute), read once.
+  MarkdownDoc doc(String path) => _docs.putIfAbsent(
+    p.normalize(path),
+    () => MarkdownDoc.parse(File(path).readAsStringSync()),
+  );
+
+  /// Markdown files of one language: path inside `docs/<language>/` → absolute path.
+  Map<String, String> markdownOf(String language) {
+    final dir = p.join(docsDir, language);
+    return {
+      for (final f in filesUnder(dir))
+        if (f.endsWith('.md')) f: p.join(dir, f),
+    };
+  }
+
+  /// Every Markdown file the checks read: the docs and the root ones.
+  List<String> get allMarkdown => [
+    for (final language in docsLanguages) ...markdownOf(language).values,
+    for (final name in rootMarkdown)
+      if (File(p.join(root, name)).existsSync()) p.join(root, name),
+  ];
+
+  File get versionsFile => File(p.join(root, 'versions.yaml'));
+
+  /// `versions.yaml`, or `null` if it is missing or broken (the versions
+  /// check says why).
+  late final YamlMap? versions = () {
+    if (!versionsFile.existsSync()) return null;
+    try {
+      final node = loadYaml(versionsFile.readAsStringSync());
+      return node is YamlMap ? node : null;
+    } on YamlException {
+      return null;
+    }
+  }();
+
+  String? get currentVersion => versions?['current']?.toString();
+
+  List<SpecVersion> get specs {
+    final list = versions?['specs'];
+    if (list is! YamlList) return const [];
+    return [
+      for (final e in list)
+        if (e is YamlMap && e['version'] != null && e['path'] != null)
+          SpecVersion(
+            e['version'].toString(),
+            e['path'].toString(),
+            frozen: e['frozen'] == true,
+          ),
+    ];
+  }
+
+  /// The spec version a document cites rules of: its frontmatter `spec`, the
+  /// version whose folder holds it, or the current one.
+  SpecVersion? specOf(String language, String pathInLanguage, MarkdownDoc doc) {
+    final declared = doc.frontmatter?['spec']?.toString();
+    if (declared == 'none') return null;
+    for (final s in specs) {
+      if (declared == null && p.posix.isWithin(s.path, pathInLanguage)) {
+        return s;
+      }
+      if (declared == s.version) return s;
+    }
+    if (declared != null) return null;
+    for (final s in specs) {
+      if (s.version == currentVersion) return s;
+    }
+    return null;
+  }
+}

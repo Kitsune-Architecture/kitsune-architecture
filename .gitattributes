@@ -1,0 +1,5 @@
+# Text is stored with LF, so hashes (translations, frozen versions) are the same everywhere.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.docx binary

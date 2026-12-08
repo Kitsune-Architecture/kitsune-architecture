@@ -70,7 +70,7 @@ the source of truth:
 - [Español — Documentación Base v2.0](docs/base/es/kitsune_architecture_documentation_es_v2.docx)
 
 Upgrading a project from v1? See the migration guide:
-[v1 → v2](docs/migration/v1-to-v2.md) ([Español](docs/migration/v1-to-v2.es.md)).
+[v1 → v2](docs/en/migration/v1-to-v2.md) ([Español](docs/es/migration/v1-to-v2.md)).
 
 ## What's in this repository
 

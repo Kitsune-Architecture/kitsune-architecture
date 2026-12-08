@@ -1,0 +1,13 @@
+name: docs_check
+description: Checks that keep the Kitsune docs consistent across languages, links, rules and frozen versions.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+dependencies:
+  crypto: ^3.0.8
+  path: ^1.9.1
+  yaml: ^3.1.4
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0

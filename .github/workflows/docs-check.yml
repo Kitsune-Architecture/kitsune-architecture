@@ -1,0 +1,25 @@
+name: docs-check
+
+# The docs are the source of the spec and the site: every change goes through
+# these checks (tool/docs_check). Versions are pinned so a new Dart release
+# cannot break the build on its own.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tool/docs_check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.3
+      - run: dart pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
