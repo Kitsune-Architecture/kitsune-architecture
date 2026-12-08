@@ -7,3 +7,6 @@ specs:
   - version: "2.0"
     path: archive/2.0   # inside docs/<language>/
     frozen: true        # MANIFEST.sha256 guards it: it does not change
+  - version: "2.1"
+    path: spec          # the version being written; it becomes current when it is published
+    frozen: false
