@@ -1,5 +1,5 @@
 ---
-source_hash: 1c9edd9653e0b886169de872b89d8198554a130feb8836e6558c82d812f22b27
+source_hash: 6fce6776d048e9e63add155b982bd555fa870163894d3c489d61cff7d9ef3737
 title: "Kitsune Architecture 2.1 · Base Documentation"
 ---
 ![Kitsune Architecture](images/cover.png)
@@ -23,3 +23,10 @@ Version 2.1 · 2026
 - [8. Testing](08-testing.md)
 - [Glossary](09-glossary.md)
 - [Kitsune compared to other architectures](10-other-architectures.md)
+
+## To bring it into a project
+
+- [Kitsune for Flutter](../implementations/flutter/kitsune-flutter.md): the implementation for Flutter, normative.
+- [Kitsune for Flutter guide](../implementations/flutter/guide/index.md): step by step, building the example project.
+- [Adopting Kitsune](../guides/adopting-kitsune.md): how Kitsune is brought into a project and how it is kept there.
+- [Migrating from 2.0 to 2.1](../migration/v2.0-to-v2.1.md).

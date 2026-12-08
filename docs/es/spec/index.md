@@ -22,3 +22,10 @@ Versión 2.1 · 2026
 - [8. Testing](08-testing.md)
 - [Glosario](09-glossary.md)
 - [Kitsune frente a otras arquitecturas](10-other-architectures.md)
+
+## Para llevarla a un proyecto
+
+- [Kitsune para Flutter](../implementations/flutter/kitsune-flutter.md): la implementación para Flutter, normativa.
+- [Guía de Kitsune para Flutter](../implementations/flutter/guide/index.md): paso a paso, construyendo el proyecto de ejemplo.
+- [Adoptar Kitsune](../guides/adopting-kitsune.md): cómo se lleva Kitsune a un proyecto y cómo se mantiene ahí.
+- [Migrar de la 2.0 a la 2.1](../migration/v2.0-to-v2.1.md).
