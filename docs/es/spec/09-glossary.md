@@ -139,7 +139,7 @@ Arquitectura de organización estructural para proyectos de software. Su propós
 
 ### Nomenclatura posicional
 
-Regla central de Kitsune para nombrar archivos, barrel files, clases y métodos. El nombre se construye leyendo la jerarquía desde el elemento hacia afuera: el primer segmento es el contenedor más inmediato y los segmentos siguientes son los contenedores padre en orden ascendente. Se usan tantos niveles como sean necesarios para que el nombre sea unívoco en todo el proyecto.
+Regla central de Kitsune para nombrar archivos, barrel files, clases y métodos. El nombre se construye leyendo la jerarquía desde el elemento hacia afuera: el primer segmento es el contenedor más inmediato y los segmentos siguientes son los contenedores padre en orden ascendente. Archivos, barrel files y clases llevan siempre la cadena completa de dominios hasta la estructura, exista o no otro con el mismo nombre; los métodos, que solo tienen que distinguirse dentro de su clase, añaden segmentos hasta que el nombre es unívoco.
 
 *Ver también: Regla de unicidad, Barrel file. Capítulo [6](06-naming.md).*
 
@@ -169,7 +169,7 @@ Los archivos generados automáticamente por herramientas (.g.dart, .freezed.dart
 
 ### Regla de unicidad
 
-Un nombre de archivo o barrel file es válido en Kitsune si y solo si identifica de forma unívoca su posición en el sistema, sin necesidad de conocer su ruta completa. Si el nombre es ambiguo, porque existe otro archivo con el mismo nombre en otra posición, se añaden niveles posicionales hasta que sea unívoco.
+Un nombre de archivo o barrel file es válido en Kitsune si y solo si identifica de forma unívoca su posición en el sistema, sin necesidad de conocer su ruta completa. La unicidad no se consigue añadiendo niveles cuando aparece un nombre repetido: el nombre lleva desde el principio la cadena completa de su posición, y por eso un homónimo en otra rama no obliga a renombrar nada.
 
 *Ver también: Nomenclatura posicional. Capítulo [6](06-naming.md).*
 

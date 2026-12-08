@@ -30,11 +30,13 @@ Capas predefinidas: configs/, core/ y interface/
 - Solo pueden existir en la raíz del proyecto.
 - Cada proyecto Kitsune tiene exactamente estas tres capas, ni más ni menos.
 - Siempre tienen barrel file propio.
-- Pueden contener contenedores de tipo Sub-capa y Estructura.
+- core/ e interface/ contienen Sub-capas; configs/ contiene directamente Estructuras (R2).
 
 ### Sub-capa
 
 El segundo nivel de la jerarquía. Las sub-capas dividen una capa en zonas de responsabilidad bien diferenciadas. Existen en dos capas: en core/ separan los contratos del dominio, las implementaciones concretas y el acceso a infraestructura; en interface/ separan las distintas formas de interacción con el exterior según el tipo de proyecto.
+
+**configs/ no tiene sub-capas.** Una sub-capa existe para separar zonas de responsabilidad distintas dentro de una capa, y configs/ tiene una sola: la configuración técnica global que el resto del sistema lee. No hay en ella contratos frente a implementaciones ni formas distintas de interactuar con el exterior, así que una sub-capa sería un nivel sin nada que separar. Por eso sus contenedores son directamente de tipo Estructura: constants/, environments/, loggers/ (R2, §4.2).
 
 **Sub-capas predefinidas en core/: rules/, uses/ y infra/**
 
@@ -151,13 +153,14 @@ Esta regla es la que hace posible el encapsulamiento real en Kitsune. Sin barrel
 
 ### Nomenclatura del barrel file
 
-El nombre del barrel file sigue la regla posicional: específico → general, igual que el resto de archivos del sistema. Usa el nombre del contenedor como primer segmento, agregando contexto del padre si hay ambigüedad.
+El nombre del barrel file sigue la regla posicional: específico → general, igual que el resto de archivos del sistema. Usa el nombre del contenedor como primer segmento y, detrás, **siempre la cadena completa de los dominios que lo contienen**, sin saltarse ninguno, cerrada por la estructura y la sub-capa (R11, §6.2). El contexto no se añade solo cuando hay ambigüedad: un nombre que hoy es corto porque no hay otro igual obliga a renombrar el día que aparece un homónimo, y con él todo lo que lo importa. Con la cadena completa desde el principio, el nombre es el mismo el primer día y el último.
 
 ```text
-core/             →  core.dart
-core/rules/       →  rules_core.dart
-rules/services/   →  services_rules.dart
-auth/             →  auth_services_rules.dart   (contexto del padre si hay ambigüedad)
+core/                    →  core.dart
+core/rules/              →  rules_core.dart
+rules/services/          →  services_rules.dart
+services/auth/           →  auth_services_rules.dart
+services/auth/oauth/     →  oauth_auth_services_rules.dart   (la cadena completa, siempre)
 ```
 
 ### Qué expone un barrel file

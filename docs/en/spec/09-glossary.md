@@ -1,5 +1,5 @@
 ---
-source_hash: 83df967ef76772dede9cfe0cf947b86338e7ac139e563ac569f9d227854933e4
+source_hash: eae3894a4c4e22e86a0766170adcb78a6cabd20680be69cf0e9d2c9e6b3a6a7a
 title: "Glossary"
 ---
 # Glossary
@@ -158,7 +158,7 @@ Element of core/uses/origins/ that stores the raw data exactly as it returns fro
 
 ### Positional naming
 
-Central rule of Kitsune for naming files, barrel files, classes, and methods. The name is built by reading the hierarchy from the element outward: the first segment is the most immediate container and the following segments are the parent containers in ascending order. As many levels as necessary are used so that the name is unique across the whole project.
+Central rule of Kitsune for naming files, barrel files, classes, and methods. The name is built by reading the hierarchy from the element outward: the first segment is the most immediate container and the following segments are the parent containers in ascending order. Files, barrel files, and classes always carry the full chain of domains up to the structure, whether or not another one has the same name; methods, which only need to be told apart within their class, add segments until the name is unique.
 
 *See also: Uniqueness rule, Barrel file. Chapter [6](06-naming.md).*
 
@@ -212,7 +212,7 @@ Subtype of ResponseRule\<T> that represents a successful operation. It contains 
 
 ### Uniqueness rule
 
-A file or barrel file name is valid in Kitsune if and only if it uniquely identifies its position in the system, without needing to know its full path. If the name is ambiguous, because another file with the same name exists in another position, positional levels are added until it is unique.
+A file or barrel file name is valid in Kitsune if and only if it uniquely identifies its position in the system, without needing to know its full path. Uniqueness is not achieved by adding levels when a repeated name appears: the name carries the full chain of its position from the start, and that is why a homonym in another branch forces no rename.
 
 *See also: Positional naming. Chapter [6](06-naming.md).*
 

@@ -1,5 +1,5 @@
 ---
-source_hash: a6f938775ca7d3172f62207a2e82e1d1b8e922b06ca79c312fdb791cfd87fd41
+source_hash: d204db909c4d215a628e04a68e74f3de5640a3122b2dcb7e9595a7c1584430ce
 title: "3. Containers: The central concept"
 ---
 # 3. Containers: The central concept
@@ -31,11 +31,13 @@ Predefined layers: configs/, core/, and interface/
 - They can only exist at the project root.
 - Each Kitsune project has exactly these three layers, no more, no less.
 - They always have their own barrel file.
-- They can contain Sub-layer and Structure containers.
+- core/ and interface/ contain Sub-layers; configs/ contains Structures directly (R2).
 
 ### Sub-layer
 
 The second level of the hierarchy. Sub-layers divide a layer into well-differentiated zones of responsibility. They exist in two layers: in core/ they separate the domain contracts, the concrete implementations, and infrastructure access; in interface/ they separate the different forms of interaction with the outside according to the type of project.
+
+**configs/ has no sub-layers.** A sub-layer exists to separate distinct zones of responsibility within a layer, and configs/ has only one: the global technical configuration that the rest of the system reads. There are no contracts versus implementations in it, nor different forms of interaction with the outside, so a sub-layer would be a level with nothing to separate. That is why its containers are directly of the Structure type: constants/, environments/, loggers/ (R2, §4.2).
 
 **Predefined sub-layers in core/: rules/, uses/, and infra/**
 
@@ -152,13 +154,14 @@ This rule is what makes real encapsulation possible in Kitsune. Without barrel f
 
 ### Naming of the barrel file
 
-The name of the barrel file follows the positional rule: specific → general, like the rest of the system's files. It uses the container name as the first segment, adding parent context if there is ambiguity.
+The name of the barrel file follows the positional rule: specific → general, like the rest of the system's files. It uses the container name as the first segment and, after it, **always the full chain of the domains that contain it**, skipping none, closed by the structure and the sub-layer (R11, §6.2). Context is not added only when there is ambiguity: a name that is short today because there is no other like it forces a rename the day a homonym appears, and with it everything that imports it. With the full chain from the start, the name is the same on the first day and the last.
 
 ```text
-core/             → core.dart
-core/rules/       → rules_core.dart
-rules/services/   → services_rules.dart
-auth/             → auth_services_rules.dart  (parent context if there is ambiguity)
+core/                    →  core.dart
+core/rules/              →  rules_core.dart
+rules/services/          →  services_rules.dart
+services/auth/           →  auth_services_rules.dart
+services/auth/oauth/     →  oauth_auth_services_rules.dart   (the full chain, always)
 ```
 
 ### What a barrel file exposes

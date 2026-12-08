@@ -1,5 +1,5 @@
 ---
-source_hash: 33c1a224cbf42070d4a7bf746d7ab187778ca4673bf205c835b9e82621b4f6da
+source_hash: b712a120a63dd2ce9e34a62f29d08aa298f8f51a81567923047f22aff81a0bab
 title: "6. Naming Conventions"
 ---
 # 6. Naming Conventions
@@ -245,7 +245,7 @@ The same uniqueness rule that applies to files applies to methods: segments are 
 >
 > Folders: snake_case, nouns, no uppercase or hyphens.
 >
-> Files: snake_case, specific → general, exact name of each folder, as many levels as needed to be unique in the project.
+> Files: snake_case, specific → general, exact name of each folder, always the full chain of domains up to the structure.
 >
 > Classes: language format, same specific → general order.
 >

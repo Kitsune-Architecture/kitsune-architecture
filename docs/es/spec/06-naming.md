@@ -244,7 +244,7 @@ La misma regla de unicidad que aplica a archivos aplica a métodos: se añaden s
 >
 > Carpetas: snake_case, sustantivos, sin mayúsculas ni guiones.
 >
-> Archivos: snake_case, específico → general, nombre exacto de cada carpeta,tantos niveles como hagan falta para ser unívoco en el proyecto.
+> Archivos: snake_case, específico → general, nombre exacto de cada carpeta, siempre la cadena completa de dominios hasta la estructura.
 >
 > Clases: formato del lenguaje, mismo orden específico → general.
 >
