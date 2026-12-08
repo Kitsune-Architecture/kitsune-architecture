@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'includes.dart';
 import 'markdown.dart';
 import 'repo.dart';
 
@@ -18,6 +19,7 @@ const Map<String, Check> allChecks = {
   'frozen': checkFrozen,
   'versions': checkVersions,
   'private': checkPrivate,
+  'includes': checkIncludes,
 };
 
 /// Runs every check (or the ones named) and returns what they found.
@@ -220,10 +222,7 @@ List<Violation> checkLinks(DocsRepo repo) {
               line: link.line,
             ),
           );
-        } else if (!repo
-            .doc(target)
-            .anchors
-            .contains(Uri.decodeComponent(anchor))) {
+        } else if (!repo.doc(target).anchors.contains(decodeAnchor(anchor))) {
           out.add(
             Violation(
               'links',
@@ -655,3 +654,144 @@ String _difference(Iterable<Object> missing, Iterable<Object> extra) => [
   if (missing.isNotEmpty) 'missing ${missing.join(', ')}',
   if (extra.isNotEmpty) 'extra ${extra.join(', ')}',
 ].join('; ');
+
+// ---------------------------------------------------------------------------
+// includes · the code of the guides is the example's, at its tag
+
+List<Violation> checkIncludes(DocsRepo repo) {
+  final out = <Violation>[];
+  const where = 'versions.yaml';
+  final declared = repo.versions?['examples'];
+  if (declared != null &&
+      (declared is! YamlList || declared.length != repo.examples.length)) {
+    out.add(
+      const Violation(
+        'includes',
+        where,
+        'each example needs `name`, `repo`, `tag` and `implements`',
+      ),
+    );
+  }
+  final source = ExampleSource(repo);
+  final unreadable = <String>{};
+  for (final e in repo.examples) {
+    if (!repo.specs.any((s) => s.version == e.implements)) {
+      out.add(
+        Violation(
+          'includes',
+          where,
+          '${e.name} implements ${e.implements}, which is not one of `specs`',
+        ),
+      );
+    }
+    final problem = source.cloneProblem(e);
+    if (problem != null) {
+      unreadable.add(e.name);
+      out.add(Violation('includes', where, problem));
+      continue;
+    }
+    final (pubspec, _) = source.file(e, 'pubspec.yaml');
+    final spec = pubspec == null
+        ? null
+        : RegExp(
+            r'^kitsune:\s*\n\s+spec:\s*"?([\d.]+)"?',
+            multiLine: true,
+          ).firstMatch(pubspec)?[1];
+    if (spec != e.implements) {
+      out.add(
+        Violation(
+          'includes',
+          where,
+          '${e.name} at ${e.tag} says in pubspec.yaml (kitsune: spec:) that it '
+              'implements ${spec ?? 'nothing'}, not ${e.implements}',
+        ),
+      );
+    }
+    final copies = e.screenshots;
+    if (copies == null) continue;
+    final images = source.screenshotsOf(e);
+    if (images.isEmpty) {
+      out.add(
+        Violation(
+          'includes',
+          where,
+          '${e.name} has no ${ExampleRepo.screenshotsInExample}/ at ${e.tag}',
+        ),
+      );
+    }
+    for (final language in repo.docsLanguages) {
+      final dir = p.join(repo.docsDir, language, copies);
+      final at = 'docs/$language/$copies';
+      for (final MapEntry(key: name, value: bytes) in images.entries) {
+        final f = File(p.join(dir, name));
+        if (!f.existsSync() || !sameBytes(f.readAsBytesSync(), bytes)) {
+          out.add(
+            Violation(
+              'includes',
+              '$at/$name',
+              'is not the screenshot of ${e.name} at ${e.tag}: run '
+                  '`dart run docs_check:includes` to copy it',
+            ),
+          );
+        }
+      }
+      for (final name in repo.filesUnder(dir)) {
+        if (!images.containsKey(name)) {
+          out.add(
+            Violation(
+              'includes',
+              '$at/$name',
+              'is not a screenshot of ${e.name} at ${e.tag}',
+            ),
+          );
+        }
+      }
+    }
+  }
+  for (final language in repo.docsLanguages) {
+    for (final MapEntry(key: path, value: file)
+        in repo.markdownOf(language).entries) {
+      final at = 'docs/$language/$path';
+      for (final include in includesOf(repo.doc(file))) {
+        if (include.fence == null) {
+          out.add(
+            Violation(
+              'includes',
+              at,
+              'no code block under the include of ${include.source}',
+              line: include.line,
+            ),
+          );
+          continue;
+        }
+        if (unreadable.contains(include.example)) continue;
+        final (code, problem) = source.code(include);
+        if (code == null) {
+          out.add(Violation('includes', at, problem!, line: include.line));
+        } else if (code != include.code) {
+          out.add(
+            Violation(
+              'includes',
+              at,
+              'the block is not ${include.source} at its tag: run '
+                  '`dart run docs_check:includes` to write it',
+              line: include.line,
+            ),
+          );
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// An anchor as a heading's slug: `%C3%AD` and a written `í` are the same.
+/// GitHub, and the browsers, take both.
+String decodeAnchor(String anchor) {
+  if (!anchor.contains('%')) return anchor;
+  try {
+    return Uri.decodeComponent(anchor);
+  } on ArgumentError {
+    return anchor;
+  }
+}

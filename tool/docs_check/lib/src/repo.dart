@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'includes.dart';
 import 'markdown.dart';
 
 /// One problem a check found.
@@ -37,7 +38,18 @@ final class SpecVersion {
 
 /// The repository the checks look at.
 final class DocsRepo {
-  DocsRepo(String root) : root = p.normalize(p.absolute(root));
+  /// [examplesDir] is where the clones of the examples are (see
+  /// [ExampleRepo]): `KITSUNE_EXAMPLES`, or else the folder that holds this
+  /// repository.
+  DocsRepo(String root, {String? examplesDir})
+    : root = p.normalize(p.absolute(root)),
+      examplesDir = p.normalize(
+        p.absolute(
+          examplesDir ??
+              Platform.environment['KITSUNE_EXAMPLES'] ??
+              p.join(root, '..'),
+        ),
+      );
 
   /// Languages of the docs. The first one is the source: the others are
   /// translations of it.
@@ -55,6 +67,9 @@ final class DocsRepo {
   ];
 
   final String root;
+
+  /// The folder that holds a clone of each example, by its name.
+  final String examplesDir;
 
   String get docsDir => p.join(root, 'docs');
 
@@ -121,6 +136,9 @@ final class DocsRepo {
   }();
 
   String? get currentVersion => versions?['current']?.toString();
+
+  /// The examples the docs include code from.
+  List<ExampleRepo> get examples => examplesOf(versions);
 
   List<SpecVersion> get specs {
     final list = versions?['specs'];

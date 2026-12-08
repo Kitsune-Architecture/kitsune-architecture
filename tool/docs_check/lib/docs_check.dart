@@ -5,5 +5,6 @@
 library;
 
 export 'src/checks.dart';
+export 'src/includes.dart';
 export 'src/markdown.dart';
 export 'src/repo.dart';

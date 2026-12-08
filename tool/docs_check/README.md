@@ -12,6 +12,7 @@ fixed by hand again and again. CI runs them on every pull request.
 | `frozen` | A version marked `frozen` in `versions.yaml` **does not change**: its `MANIFEST.sha256` says so |
 | `versions` | `versions.yaml` is valid, its folders exist, and the READMEs name the current version |
 | `private` | Nothing private reaches the public docs, the READMEs or the site (`private.yaml`) |
+| `includes` | The code of the guides **is the example's, at its tag**, and their screenshots are the example's, byte for byte; the example implements the version `versions.yaml` says |
 
 ```sh
 cd tool/docs_check
@@ -20,7 +21,12 @@ dart run docs_check                # the same, as a report
 dart run docs_check links rules    # only some checks
 dart run docs_check:source_hash ../../docs/es/<page>.md   # the source_hash of a translation
 dart run docs_check:freeze ../../docs/es/archive/<version>  # freeze a version, once
+dart run docs_check:includes      # write the code and the screenshots of the guides from the examples
 ```
+
+`includes` reads each example of `versions.yaml` from a clone at its tag: next
+to this repository (`../kitsune_task_flow`), or inside the folder the
+environment variable `KITSUNE_EXAMPLES` names. CI clones it.
 
 ## Writing the docs
 
@@ -31,3 +37,9 @@ dart run docs_check:freeze ../../docs/es/archive/<version>  # freeze a version, 
   works in both. Rules are never renumbered or removed.
 - **Link to a heading of another language** by its own slug: anchors of
   headings change with the language; ids of rules do not.
+- **Code from an example is included, never copied.** A line
+  `<!-- include kitsune_task_flow:lib/…/file.dart#region -->` goes right above a
+  fenced block, and `dart run docs_check:includes` writes the block: the whole
+  file, or the lines between `// #region <name>` and `// #endregion <name>`,
+  at the tag of the example. To follow a new version of the example, move its
+  `tag` in `versions.yaml` and run it again.

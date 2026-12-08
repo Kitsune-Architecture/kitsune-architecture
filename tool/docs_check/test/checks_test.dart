@@ -23,7 +23,42 @@ void writePair(String path, String es, String en) {
   write('docs/en/$path', en.replaceFirst('---\n', '---\nsource_hash: $hash\n'));
 }
 
-List<Violation> run(String check) => runChecks(DocsRepo(tmp.path), [check]);
+/// The repository of the fixture, with its examples in `examples/`.
+DocsRepo repo() =>
+    DocsRepo(tmp.path, examplesDir: p.join(tmp.path, 'examples'));
+
+List<Violation> run(String check) => runChecks(repo(), [check]);
+
+/// Runs git in the clone of the example `demo`.
+void git(List<String> args) {
+  final r = Process.runSync('git', [
+    '-C',
+    p.join(tmp.path, 'examples', 'demo'),
+    '-c',
+    'user.name=test',
+    '-c',
+    'user.email=test@example.com',
+    ...args,
+  ]);
+  if (r.exitCode != 0) throw StateError('git ${args.join(' ')}: ${r.stderr}');
+}
+
+const demoCode = """
+class Demo {
+  // #region greet
+  String greet() {
+    return 'hola';
+  }
+  // #endregion greet
+}
+""";
+
+/// A page that includes the region `greet` of the example `demo`.
+String includePage(String title, String code) =>
+    '---\ntitle: $title\n---\n# $title\n\n'
+    '<!-- include demo:lib/demo.dart#greet -->\n```dart\n$code\n```\n';
+
+const greet = "String greet() {\n  return 'hola';\n}";
 
 const esRules = '''---
 title: Reglas
@@ -89,6 +124,29 @@ specs:
     '---\ntitle: Inicio\n---\n# Inicio\n\n## El problema\n\nTexto.\n',
     '---\ntitle: Start\n---\n# Start\n\n## The problem\n\nText.\n',
   );
+  write('versions.yaml', """
+examples:
+  - name: demo
+    repo: https://example.com/demo
+    tag: v1.0.0
+    implements: "2.0"
+    screenshots: guide/images
+${read('versions.yaml')}
+""");
+  write('examples/demo/pubspec.yaml', 'name: demo\nkitsune:\n  spec: "2.0"\n');
+  write('examples/demo/lib/demo.dart', demoCode);
+  write('examples/demo/screenshots/images/home.png', 'png');
+  write('docs/es/guide/images/home.png', 'png');
+  write('docs/en/guide/images/home.png', 'png');
+  git(['init', '-q']);
+  git(['add', '.']);
+  git(['commit', '-q', '-m', 'demo']);
+  git(['tag', 'v1.0.0']);
+  writePair(
+    'guide.md',
+    includePage('Guía', greet),
+    includePage('Guide', greet),
+  );
   write(
     'docs/es/spec/diagrams/flow.svg',
     '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -107,7 +165,7 @@ void main() {
   tearDown(() => tmp.deleteSync(recursive: true));
 
   test('the clean fixture passes every check', () {
-    expect(runChecks(DocsRepo(tmp.path)), isEmpty);
+    expect(runChecks(repo()), isEmpty);
   });
 
   group('structure', () {
@@ -201,6 +259,14 @@ void main() {
         read('docs/es/spec/rules.md').replaceFirst('#el-problema', '#otro'),
       );
       expect(run('links').single.message, contains('anchor'));
+    });
+    test('an anchor with an accent, written or encoded', () {
+      write(
+        'docs/es/intro.md',
+        '${read('docs/es/intro.md')}\n## La lógica\n\n'
+            '[a](#la-lógica) · [b](#la-l%C3%B3gica) · [c](#la-logica)\n',
+      );
+      expect(run('links').single.message, contains('#la-logica'));
     });
     test('an image that does not exist', () {
       write(
@@ -379,6 +445,90 @@ void main() {
       write('site/lib/main.dart', '// $word\n');
       write('site/build/x.html', word);
       expect(run('private').single.file, 'site/lib/main.dart');
+    });
+  });
+  group('includes', () {
+    test('the region changed after the tag', () {
+      write('examples/demo/lib/demo.dart', demoCode.replaceAll('hola', 'hi'));
+      git(['commit', '-q', '-am', 'hi']);
+      git(['tag', '-f', 'v1.0.0']);
+      expect(run('includes'), hasLength(2));
+      expect(run('includes').first.message, contains('run `dart run'));
+    });
+    test('a block edited by hand', () {
+      write('docs/es/guide.md', includePage('Guía', '$greet\n// mío'));
+      expect(run('includes').single.file, 'docs/es/guide.md');
+    });
+    test('a region that does not exist', () {
+      write(
+        'docs/es/guide.md',
+        read('docs/es/guide.md').replaceFirst('#greet', '#bye'),
+      );
+      expect(run('includes').single.message, contains('region `bye`'));
+    });
+    test('a file that does not exist at the tag', () {
+      write(
+        'docs/es/guide.md',
+        read('docs/es/guide.md').replaceFirst('demo.dart', 'other.dart'),
+      );
+      expect(run('includes').single.message, contains('does not exist'));
+    });
+    test('no code block under the include', () {
+      write(
+        'docs/es/guide.md',
+        '---\ntitle: Guía\n---\n# Guía\n\n'
+            '<!-- include demo:lib/demo.dart#greet -->\n\nTexto.\n',
+      );
+      expect(run('includes').single.message, contains('no code block'));
+    });
+    test('an example that is not declared', () {
+      write(
+        'docs/es/guide.md',
+        read('docs/es/guide.md').replaceFirst('demo:', 'nope:'),
+      );
+      expect(run('includes').single.message, contains('unknown example'));
+    });
+    test('a tag the clone does not have', () {
+      write(
+        'versions.yaml',
+        read('versions.yaml').replaceFirst('v1.0.0', 'v9.0.0'),
+      );
+      expect(run('includes').single.message, contains('no tag v9.0.0'));
+    });
+    test('no clone of the example', () {
+      Directory(p.join(tmp.path, 'examples')).deleteSync(recursive: true);
+      expect(run('includes').single.message, contains('no clone of demo'));
+    });
+    test('an example that implements another version', () {
+      write(
+        'examples/demo/pubspec.yaml',
+        'name: demo\nkitsune:\n  spec: "1.0"\n',
+      );
+      git(['commit', '-q', '-am', '1.0']);
+      git(['tag', '-f', 'v1.0.0']);
+      expect(run('includes').single.message, contains('implements 1.0'));
+    });
+    test('a screenshot that is not the one at the tag', () {
+      write('docs/en/guide/images/home.png', 'old');
+      expect(run('includes').single.file, 'docs/en/guide/images/home.png');
+    });
+    test('a screenshot the example does not have', () {
+      write('docs/es/guide/images/gone.png', 'png');
+      write('docs/en/guide/images/gone.png', 'png');
+      expect(run('includes'), hasLength(2));
+    });
+    test('copying the screenshots makes the check pass', () {
+      write('docs/es/guide/images/home.png', 'old');
+      write('docs/es/guide/images/gone.png', 'png');
+      final r = repo();
+      expect(writeScreenshots(ExampleSource(r), r.examples.single), 2);
+      expect(run('includes'), isEmpty);
+    });
+    test('writing the includes makes the check pass', () {
+      write('docs/es/guide.md', includePage('Guía', 'viejo'));
+      final source = ExampleSource(repo());
+      expect(writeIncludes(source, p.join(tmp.path, 'docs/es/guide.md')), 1);
+      expect(run('includes'), isEmpty);
     });
   });
 }

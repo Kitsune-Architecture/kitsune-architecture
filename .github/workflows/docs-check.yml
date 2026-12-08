@@ -11,11 +11,16 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # The guides include code from the examples at their tags (versions.yaml).
+      KITSUNE_EXAMPLES: ${{ github.workspace }}/../examples
     defaults:
       run:
         working-directory: tool/docs_check
     steps:
       - uses: actions/checkout@v4
+      - name: Clone the examples
+        run: git clone https://github.com/Kitsune-Architecture/kitsune_task_flow "$KITSUNE_EXAMPLES/kitsune_task_flow"
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.13.3

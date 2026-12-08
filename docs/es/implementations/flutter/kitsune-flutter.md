@@ -19,6 +19,8 @@ Este documento hace dos cosas:
 
 Los ejemplos usan los nombres del proyecto de ejemplo de Kitsune: un layout `home` con las páginas `projects` y `about`, y una página independiente `project_detail`.
 
+**Para aprenderla construyendo**, la [Guía de Kitsune para Flutter](guide/index.md) levanta ese proyecto paso a paso, con su código real.
+
 ## Las sub-capas de `interface/`
 
 La Base fija dos invariantes de `interface/` (§4.4): **`shared/` existe y centraliza los injections**, y **`interface/` nunca tiene lógica de negocio**; todo lo que necesita de `core/` lo obtiene **por los consumers** (R13). El resto lo decide la implementación, y en Flutter son cuatro:

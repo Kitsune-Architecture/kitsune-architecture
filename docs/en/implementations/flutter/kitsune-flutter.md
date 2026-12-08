@@ -1,5 +1,5 @@
 ---
-source_hash: 41933a80c251ecd014f76516c90abc30ee0fa698977d2cff982cb138d9d8315a
+source_hash: 3cda41374ad6e8083591bbed6e9383a93c48910cd2bbb8414fdc5e2d3aadd156
 title: "Kitsune for Flutter"
 spec: "2.1"
 ---
@@ -19,6 +19,8 @@ This document does two things:
 **The Base prevails.** A rule in this document that contradicts the Base is badly written, not an exception. And what neither the Base nor this document covers **is not resolved by one's own judgment**: it is asked of whoever maintains the architecture and recorded as an open case.
 
 The examples use the names of the Kitsune example project: a `home` layout with the pages `projects` and `about`, and a standalone page `project_detail`.
+
+**To learn it by building**, the [Kitsune for Flutter guide](guide/index.md) puts that project together step by step, with its real code.
 
 ## The sub-layers of `interface/`
 

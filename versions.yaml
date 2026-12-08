@@ -10,3 +10,14 @@ specs:
   - version: "2.1"
     path: spec          # the version being written; it becomes current when it is published
     frozen: false
+
+# The examples the guides take their code from (check `includes`). A guide
+# reads each one at its tag, from a clone next to this repository or inside
+# the folder KITSUNE_EXAMPLES names; `implements` is what its pubspec.yaml
+# says (kitsune: spec:) at that tag.
+examples:
+  - name: kitsune_task_flow
+    repo: https://github.com/Kitsune-Architecture/kitsune_task_flow
+    tag: v2.1.0
+    implements: "2.1"
+    screenshots: implementations/flutter/guide/images
