@@ -10,7 +10,7 @@ Esta guía explica qué cambia entre Kitsune Architecture v1 y v2, por qué, y c
 proyecto existente. Los cambios marcados **BREAKING** rompen la estructura o los nombres de un
 proyecto v1: hay que aplicarlos para poder declarar conformidad con v2.
 
-> Fuente de verdad: `docs/base/es/kitsune_architecture_documentation_es_v2.docx`. Ante cualquier
+> Fuente de verdad: [la Documentación Base 2.0](../archive/2.0/index.md). Ante cualquier
 > discrepancia, manda el documento.
 
 ## Resumen de cambios

@@ -1,0 +1,9 @@
+# The versions of the Kitsune spec, where each one lives and what implements it.
+# The site and the checks (tool/docs_check) read this file; the READMEs link to
+# it instead of repeating it.
+current: "2.0"
+
+specs:
+  - version: "2.0"
+    path: archive/2.0   # inside docs/<language>/
+    frozen: true        # MANIFEST.sha256 guards it: it does not change

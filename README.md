@@ -66,8 +66,8 @@ This README is a consolidated overview. The complete, authoritative specificatio
 exhaustive rule numbering, code examples, and appendices) lives in the base documents, which are
 the source of truth:
 
-- [English — Base Documentation v2.0](docs/base/en/kitsune_architecture_documentation_en_v2.docx)
-- [Español — Documentación Base v2.0](docs/base/es/kitsune_architecture_documentation_es_v2.docx)
+- [English — Base Documentation v2.0](docs/en/archive/2.0/index.md)
+- [Español — Documentación Base v2.0](docs/es/archive/2.0/index.md)
 
 Upgrading a project from v1? See the migration guide:
 [v1 → v2](docs/en/migration/v1-to-v2.md) ([Español](docs/es/migration/v1-to-v2.md)).
@@ -76,8 +76,8 @@ Upgrading a project from v1? See the migration guide:
 
 | Path | What it holds |
 |---|---|
-| `docs/base/` | The full base specification (English and Spanish Word documents). |
-| `docs/migration/` | Version-to-version upgrade guides (v1 → v2), bilingual. |
+| `docs/<language>/archive/2.0/` | The full base specification 2.0, in Markdown (English and Spanish). |
+| `docs/<language>/migration/` | Version-to-version upgrade guides (v1 → v2), bilingual. |
 | `assets/` | Logo and data-flow diagram. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history of the specification. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to propose changes to the spec. |

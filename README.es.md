@@ -66,8 +66,8 @@ Este README es una síntesis. La especificación completa y autorizada (glosario
 exhaustiva de reglas, ejemplos de código y anexos) vive en los documentos base, que son la fuente
 de verdad:
 
-- [Español — Documentación Base v2.0](docs/base/es/kitsune_architecture_documentation_es_v2.docx)
-- [English — Base Documentation v2.0](docs/base/en/kitsune_architecture_documentation_en_v2.docx)
+- [Español — Documentación Base v2.0](docs/es/archive/2.0/index.md)
+- [English — Base Documentation v2.0](docs/en/archive/2.0/index.md)
 
 ¿Migrando un proyecto desde v1? Consulta la guía de migración:
 [v1 → v2](docs/es/migration/v1-to-v2.md) ([English](docs/en/migration/v1-to-v2.md)).
@@ -76,8 +76,8 @@ de verdad:
 
 | Ruta | Qué contiene |
 |---|---|
-| `docs/base/` | La especificación base completa (documentos Word en español e inglés). |
-| `docs/migration/` | Guías de migración entre versiones (v1 → v2), bilingües. |
+| `docs/<idioma>/archive/2.0/` | La especificación base 2.0 completa, en Markdown (español e inglés). |
+| `docs/<idioma>/migration/` | Guías de migración entre versiones (v1 → v2), bilingües. |
 | `assets/` | Logo y diagrama de flujo de datos. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historial de versiones de la especificación. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo proponer cambios a la spec. |

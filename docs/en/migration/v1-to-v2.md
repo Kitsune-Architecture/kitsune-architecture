@@ -1,5 +1,5 @@
 ---
-source_hash: 73d9ed76c45333f4c015490b66da2436451f0dfd1a29990d3914ba9dd3987454
+source_hash: 8d6a298b99720673d87cfe5e9b147c567d44f36fc06b4f6496c3cec2c11da7c6
 title: Migration guide v1 → v2
 spec: none
 ---
@@ -11,7 +11,7 @@ This guide explains what changes between Kitsune Architecture v1 and v2, why, an
 existing project. Changes marked **BREAKING** break the structure or naming of a v1 project: they
 must be applied for a project to claim v2 conformance.
 
-> Source of truth: `docs/base/es/kitsune_architecture_documentation_es_v2.docx`. In case of any
+> Source of truth: [the Base Documentation 2.0](../archive/2.0/index.md). In case of any
 > discrepancy, the document wins.
 
 ## Summary of changes
