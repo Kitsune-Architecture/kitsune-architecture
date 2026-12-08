@@ -1,5 +1,5 @@
 ---
-source_hash: 63d6f6c09c2d87e510afbc4861a5e2517da71a0faeb53ffa51f3e5b2a92021d0
+source_hash: 33c1a224cbf42070d4a7bf746d7ab187778ca4673bf205c835b9e82621b4f6da
 title: "6. Naming Conventions"
 ---
 # 6. Naming Conventions
@@ -136,14 +136,15 @@ Barrel files follow exactly the same positional rule as any other file. A contai
 | `core/rules/services/` | `services_rules.dart` | `services → rules` |
 | `core/rules/consumers/` | `consumers_rules.dart` | `consumers → rules` |
 | `core/rules/data/` | `data_rules.dart` | `data → rules` |
+| `core/rules/policies/` | `policies_rules.dart` | `policies → rules` |
 | `core/rules/responses/` | `responses_rules.dart` | `responses → rules` |
 | `core/uses/services/` | `services_uses.dart` | `services → uses` |
 | `core/uses/origins/` | `origins_uses.dart` | `origins → uses` |
 | `core/uses/adapters/` | `adapters_uses.dart` | `adapters → uses` |
 | `core/rules/services/tasks/` | `tasks_services_rules.dart` | `tasks → services → rules` |
-| `core/rules/consumers/tasks/` | `tasks_consumers_rules.dart` | `tasks → consumers → rules` |
+| `core/rules/consumers/tasks/` | `tasks_consumer_rule.dart` | `a single file: it is its composite barrel` |
 | `core/uses/services/tasks/` | `tasks_services_uses.dart` | `tasks → services → uses` |
-| `core/uses/origins/tasks/` | `tasks_origins_uses.dart` | `tasks → origins → uses` |
+| `core/uses/origins/tasks/` | `tasks_origin_use.dart` | `a single file: it is its composite barrel` |
 | `interface/` | `interface.dart` | `1 level, unique by definition` |
 | `interface/shared/` | `shared_interface.dart` | `1 level, unique by definition` |
 | `interface/shared/injections/` | `injections_shared.dart` | `injections → shared` |
@@ -159,6 +160,7 @@ tasks_service_rule.dart    →   class:  TasksServiceRule   (abstract)
 tasks_service_use.dart     →   class:  TasksServiceUse
 tasks_consumer_rule.dart   →   class:  TasksConsumerRule
 tasks_data_rule.dart       →   class:  TasksDataRule
+trash_policy_rule.dart     →   class:  TrashPolicyRule
 tasks_origin_use.dart      →   class:  TasksOriginUse
 tasks_adapter_use.dart     →   class:  TasksAdapterUse
 ```
@@ -168,6 +170,10 @@ tasks_adapter_use.dart     →   class:  TasksAdapterUse
 - Each file contains exactly one primary class.
 - The name of that class is always the capitalized version of the file name.
 - Small auxiliary classes (exceptions, support types) may coexist in the same file, but they are not the primary class.
+
+**An auxiliary class is named after its role** (`…Exception`, `…Step`, `…Result`), **never with the suffix of a Kitsune element** (`…ServiceUse`, `…DataRule`, `…PolicyRule`…). That suffix claims the class **is** that element, and an auxiliary one is not.
+
+**"Small" refers to its role, not its size.** An auxiliary class **serves the primary class of its file and is not used outside it**; as long as that holds, it stays in that file, even if it is long. If it is used outside, it is no longer auxiliary.
 
 | ✓ Correct | ✗  Incorrect |
 |---|---|

@@ -1,5 +1,5 @@
 ---
-source_hash: e5232b9415d64a282a4844b0c99e23b9987f51352f5211ac58def4098805c036
+source_hash: bef78886eae4fa47baa8c0fdb0aeb94b933c5e657ae44e0321de25e46fc24b8a
 title: "2. Architecture Principles"
 ---
 # 2. Architecture Principles
@@ -14,7 +14,7 @@ Kitsune adopts the SOLID principles not as a class-design guide, but as structur
 
 ### Single responsibility: SRP
 
-Every container, file, and class in Kitsune has a single, clearly defined responsibility. A service performs one capability. An adapter only transforms data. A consumer only encapsulates the usage flow of a service. A barrel file only re-exports elements of its level.
+Every container, file, and class in Kitsune has a single, clearly defined responsibility. A service performs one capability. A policy only decides. An adapter only transforms data. A consumer only encapsulates the usage flow of a service. A barrel file only re-exports elements of its level.
 
 Mixing responsibilities is one of the most serious mistakes in Kitsune because it breaks the predictability of the system: if an element does more than one thing, it is no longer possible to know with certainty what impact modifying it has.
 
@@ -56,7 +56,11 @@ In Kitsune there are no distinct structural categories for layers, modules, doma
 
 ### Strict hierarchy
 
-Containers in Kitsune are organized in a fixed hierarchy: Layer → Sub-layer → Structure → Domain → Name → Generic. Each container type can only exist inside the type that corresponds to its position in the hierarchy, although some exceptions exist.
+Containers in Kitsune are organized in a fixed hierarchy: Layer → Sub-layer → Structure → Domain → Name → Generic. Each container type can only exist inside the type that corresponds to its position in the hierarchy. There are exactly three exceptions:
+
+- `configs/` goes from Layer to Structure, with no Sub-layer (R2);
+- a Domain can contain sub-Domains (R5);
+- the Structures of `infra/`, `configs/`, and `interface/` are defined by each project, because the Base fixes only those of `rules/` and `uses/`.
 
 ### Encapsulation through barrel file
 
@@ -88,6 +92,17 @@ Every service use looks the same: it implements its service rule, holds as field
 
 The consumer is a fixed standard, independent of the technology, and stricter than the service: the only thing it receives is its service rule, via injection, and nothing else. It groups the domain methods that interface/ can invoke and delegates to the service. It never instantiates its service on its own, nor receives another dependency. Its structure never changes because of the framework either. It is the stable boundary between interface/ and core/.
 
+### The coordinating consumer
+
+Besides the consumer of a domain, one to one with its service and exactly as just defined, there can be a **coordinating consumer** for **a use case that needs other domains** (§5.8 bis, question 3):
+
+- **It is a member of the domain that owns the operation, and its name states the use case**: `<Case><Domain>ConsumerRule` (`RemovalProjectsConsumerRule`), by the same positional rule as data rules and policies. The bare domain name is left for the one-to-one consumer, so you can tell which is which without opening it.
+- **It receives the service rules it needs, each one named after its domain** (`projects`, `backups`). The word `service` exists only in the one-to-one consumer.
+- **It coordinates and does not decide**: it decides the order of the calls and which response comes out. The rules stay in the services and the policies.
+- **It exists only in declared pairs, without cycles** (§8.4).
+
+**Services still do not know each other**: no service creates, imports, or calls another. Coordination happens one floor up, in plain sight and with its own name. **The structure of the one-to-one consumer does not change**: the coordinator is a different form, with its own name (R49).
+
 > [!NOTE]
 >
 > **The two fixed standards**
@@ -97,6 +112,8 @@ The consumer is a fixed standard, independent of the technology, and stricter th
 > captures errors at its boundary, maps with origin and adapter.
 >
 > Consumer     → receives only its service rule via injection and delegates.
+>
+> Coordinating consumer → receives the declared service rules, named by domain, and coordinates without deciding.
 >
 > The only thing that varies by technology is the interior of the service use methods.
 

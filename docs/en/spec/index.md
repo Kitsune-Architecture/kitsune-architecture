@@ -1,6 +1,6 @@
 ---
-source_hash: 87a89595c33e775e3cf7edb12940a700e92bf2dea12eef87cfbee53524cfc21a
-title: "Kitsune Architecture 2.0 · Base Documentation"
+source_hash: 1c9edd9653e0b886169de872b89d8198554a130feb8836e6558c82d812f22b27
+title: "Kitsune Architecture 2.1 · Base Documentation"
 ---
 ![Kitsune Architecture](images/cover.png)
 
@@ -8,7 +8,7 @@ title: "Kitsune Architecture 2.0 · Base Documentation"
 
 **Base Documentation** · Guide to structure, principles, and fundamental rules
 
-Version 2.0 · 2026
+Version 2.1 · 2026
 
 
 ## Table of contents

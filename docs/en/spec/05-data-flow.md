@@ -1,5 +1,5 @@
 ---
-source_hash: dca42eb3e094d563ef0ec6fa61610cdd2729d100bce5eb9dd5652944c3c1e978
+source_hash: dc4b9c1cb6d717cc90bb891ccb94575974760cff9b25e60ccebb5f907038dc94
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -41,6 +41,7 @@ The concrete implementation of the service rule. It orchestrates the internal fl
 // core/uses/services/tasks/tasks_service_use.dart
 class TasksServiceUse implements TasksServiceRule {
   final AppDatabaseInfra _database = AppDatabaseInfra.instance;
+  final LogInfra _log = LogInfra.instance;
 
   @override
   Future<ResponseRule<TasksDataRule>> create(String title) async {
@@ -49,18 +50,37 @@ class TasksServiceUse implements TasksServiceRule {
       final origin = TasksOriginUse.fromSource(raw);
       final data   = TasksAdapterUse.toDataRule(origin);
       return SuccessResponseRule(data: data);
-    } on InfrastructureException catch (e) {
-      return FailureResponseRule(
-        failure: InfrastructureFailuresResponseRule(e.message),
+    } on InfrastructureException catch (error, stack) {
+      _log.error(error, stack);   // what is caught is logged here and does not travel (§5.3)
+      return const FailureResponseRule(
+        failure: InfrastructureFailuresResponseRule(),
       );
     }
   }
 }
 ```
 
+### Policy Rule: core/rules/policies/
+
+A pure business rule: it receives data rules and plain values and returns data rules and plain values. **It is not in the chain of the flow**: the service use **consults it** while it orchestrates, just as it uses the adapter. It does not access **infra/**, has no state, and does not produce the universal response: the service decides which response comes out of what the policy computed.
+
+```dart
+// core/rules/policies/trash/trash_policy_rule.dart
+abstract final class TrashPolicyRule {
+  static const Duration retention = Duration(days: 30);
+
+  static bool isExpired(DateTime deletedAt, {required DateTime now}) =>
+      now.difference(deletedAt) > retention;
+}
+```
+
+**The concrete form is set by the language; what Kitsune requires is that it has no state.** In Dart, a class without instances with static members. In Go, functions of the domain package. In TypeScript, functions exported from the module. In a language without free functions, an object without fields. The name of the file and of the main unit follow the positional rule like the rest (`trash_policy_rule` → `TrashPolicyRule`).
+
+**And time comes in as data**: a policy that needs "now" receives it (`now`), **it does not read it from a clock**. Reading it would be an external resource, and would make it non-deterministic.
+
 ### infra/: core/infra/
 
-It implements direct access to external resources: databases, external APIs, local storage, etc. The use/ queries infra/ directly; infra/ knows nothing about the rest of the flow and returns the raw data exactly as it comes from the external source.
+It implements direct access to external resources: databases, external APIs, local storage, etc. The **service use** queries infra/ directly; infra/ knows nothing about the rest of the flow and returns the raw data exactly as it comes from the external source.
 
 Its implementations are not fixed; they are created according to the needs of the project, one for each external resource the system uses. Each implementation completely encapsulates its technology: the rest of the system does not know which database engine is used or which HTTP client.
 
@@ -70,8 +90,8 @@ class TasksDatabaseInfra {
   static final TasksDatabaseInfra instance = TasksDatabaseInfra._();
   TasksDatabaseInfra._();
 
-  Future<TasksRow?>      byId(int id)              { /* consulta concreta */ }
-  Future<List<TasksRow>> all()                     { /* consulta concreta */ }
+  Future<TasksRow?>      byId(int id)              { /* concrete query */ }
+  Future<List<TasksRow>> all()                     { /* concrete query */ }
   Future<TasksRow>       insert({required String title}) { /* concrete insertion */ }
 }
 ```
@@ -105,7 +125,7 @@ It converts an origin use into a data rule. It is the only point of transformati
 // core/uses/adapters/tasks/tasks_adapter_use.dart
 class TasksAdapterUse {
   // Read: this is where the transformation happens.
-  static TasksDataRule toDataRule(TasksOriginUse origin) => TasksDataRule(
+  static TasksDataRule toDataRule(TasksOriginUse origin) => TasksDataRule.fromParts(
     id: origin.id,
     title: origin.title,
     createdAt: DateTime.parse(origin.createdAt),   // the origin stored text
@@ -120,7 +140,7 @@ class TasksAdapterUse {
 
 ### ResponseRule<T>: core/rules/responses/
 
-The universal return type of the system. Every core operation responds through it: a one-off operation delivers a single ResponseRule\<T>, and a continuous operation delivers a stream of ResponseRule\<T> over time. It can be a SuccessResponseRule\<T>, with the data and an optional message, or a FailureResponseRule\<T>, which wraps a typed failure from the taxonomy. Unit is the type of the data when the operation returns no payload.
+The universal return type of the system. Every core operation responds through it: a one-off operation delivers a single ResponseRule\<T>, and a continuous operation delivers a stream of ResponseRule\<T> over time. It can be a SuccessResponseRule\<T>, with the data and an optional technical message, or a FailureResponseRule\<T>, which wraps a typed failure from the taxonomy. The message, of a success or of a failure, is for the log and is never shown (§5.3). Unit is the type of the data when the operation returns no payload.
 
 **ResponseRule\<T> i**s an algebraic type: it is unique across the whole project, it is not split by domain, and it is never extended outside **core/rules/responses/**. The base type and its variants live together in the composite barrel of **responses/**, and the failure taxonomy is organized in its own Domain within that same structure.
 
@@ -190,13 +210,16 @@ library;
 
 part 'container/not_found_failures_response_rule.dart';
 part 'container/validation_failures_response_rule.dart';
+part 'container/fields_validation_failures_response_rule.dart';
 part 'container/conflict_failures_response_rule.dart';
 part 'container/unauthorized_failures_response_rule.dart';
 part 'container/infrastructure_failures_response_rule.dart';
 
 sealed class FailuresResponseRule {
+  /// Technical, for the log; never shown (§5.3). Optional and positional:
+  /// a v2 failure built with its message still compiles.
   final String message;
-  const FailuresResponseRule(this.message);
+  const FailuresResponseRule([this.message = '']);
 }
 ```
 
@@ -206,32 +229,40 @@ The concrete types, in the domain's generic:
 // core/rules/responses/failures/container/not_found_failures_response_rule.dart
 part of '../failures_responses_rules.dart';
 final class NotFoundFailuresResponseRule extends FailuresResponseRule {
-  const NotFoundFailuresResponseRule(super.message);
+  const NotFoundFailuresResponseRule([super.message]);
 }
 
 // core/rules/responses/failures/container/validation_failures_response_rule.dart
 part of '../failures_responses_rules.dart';
 final class ValidationFailuresResponseRule extends FailuresResponseRule {
-  final Map<String, String> fields;   // the failure may carry its own data
-  const ValidationFailuresResponseRule(super.message, {this.fields = const {}});
+  const ValidationFailuresResponseRule([super.message]);
+}
+
+// core/rules/responses/failures/container/fields_validation_failures_response_rule.dart
+part of '../failures_responses_rules.dart';
+/// A failure of its own refines one of the five (§4.3): it is a validation,
+/// with its own data.
+final class FieldsValidationFailuresResponseRule extends ValidationFailuresResponseRule {
+  final Map<String, String> fields;   // field → key of its reason, never a sentence
+  const FieldsValidationFailuresResponseRule(this.fields);
 }
 
 // core/rules/responses/failures/container/conflict_failures_response_rule.dart
 part of '../failures_responses_rules.dart';
 final class ConflictFailuresResponseRule extends FailuresResponseRule {
-  const ConflictFailuresResponseRule(super.message);
+  const ConflictFailuresResponseRule([super.message]);
 }
 
 // core/rules/responses/failures/container/unauthorized_failures_response_rule.dart
 part of '../failures_responses_rules.dart';
 final class UnauthorizedFailuresResponseRule extends FailuresResponseRule {
-  const UnauthorizedFailuresResponseRule(super.message);
+  const UnauthorizedFailuresResponseRule([super.message]);
 }
 
 // core/rules/responses/failures/container/infrastructure_failures_response_rule.dart
 part of '../failures_responses_rules.dart';
 final class InfrastructureFailuresResponseRule extends FailuresResponseRule {
-  const InfrastructureFailuresResponseRule(super.message);
+  const InfrastructureFailuresResponseRule([super.message]);
 }
 ```
 
@@ -257,6 +288,20 @@ Error handling has a single, explicit boundary, so that the universal response i
 >
 > A capture-and-translate helper avoids repeating the pattern in each method, without moving the location or the responsibility.
 
+### A failure carries no sentences for people
+
+**core/ is not tied to a language and does not write sentences for people**: it decides **why** something failed, and whoever talks to the person, **interface/** (§4.5), decides **how to say it**.
+
+- **If a failure has to say more than its type, it carries a key that core/ defines**, and that it interprets from the origin's response, at the error boundary. **The raw text or code of the origin is never the key**: the message of an exception or the error code of a database belong to the origin, and change with it.
+- **Showing the failure is optional**, and the developer decides it. **A failure with neither key nor message is valid**: it states its type.
+- **The message is technical**: it serves the log (§7.6) and **is not what is shown**. It is no longer mandatory. The same holds for the optional message of a success.
+- **What is caught from an outside resource is logged at the error boundary and does not travel** in the failure.
+- **The norm does not impose the form, only the principle.** The key can be **the type** of a failure of its own (§4.3) or **a code of the domain's own**, and the translation is that of each technology. The forms for each one go as guidance in its implementation.
+
+**Without breaking v2**: a failure that used to be built with its message is still built the same way. What changes is that the text no longer reaches the person. How it stops being mandatory depends on the language: in Dart, the message becomes **positional and optional**, and a key, if there is one, comes in through a named constructor, because Dart does not allow mixing optional positional parameters with named ones.
+
+**Why**: a core/ that writes sentences is tied to a language and to a way of speaking, and whoever consumes it (a screen, another screen, another system through an API) cannot say it differently. With the key, core/ says what it knows, and each interface says it in its own way.
+
 ## 5.4 The origin as a boundary DTO and the adapter as a firewall
 
 The origin may know the format of its source. Since each origin exists for a single source, it is natural for it to know how to read it, whether a transport format or an already-typed object delivered by a concrete engine. This does not break Kitsune's agnosticism, because the guarantee is defined from the adapter upward: the data rules and all the logic in rules/ never know the source. The adapter is the firewall that produces the agnostic data rule.
@@ -272,6 +317,17 @@ return SuccessResponseRule(data: data);
 ```
 
 The adapter is conditional: it only appears when the result is a business entity. If the operation returns a simple value, such as a number or a text, there is no adapter or data rule and the value travels directly inside the response.
+
+### What the adapter cannot convert
+
+**The adapter converts, or declares that it cannot convert.** Faced with data that does not fit the data rule, the adapter returns **a typed result that says it could not, and why**. **It never decides what is done with it**: repairing it, keeping it aside, or discarding it is a decision of the service use, which can compute it with a policy.
+
+There are two ways to declare it, depending on what is needed to decide, and both comply:
+
+- **If fixing a field needs something its data rule does not have** (the clock, another row, an account), **the field travels declared up to the policy**: a reading of the domain with that field as *read, or could not be and why*.
+- **If "unconverted" is what the data rule itself gives to what was not stated** (the value the writer omits when saving), **the field is left unconverted** and takes that value; **an element that cannot be built does not get in**; and **both are declared in a separate list**: where, why, and what was written, as it was. The policy decides with that list in front of it, and can warn, keep, or rebuild without touching the adapter.
+
+**Leaving a field unconverted is not repairing it**: it is inventing nothing. What would be deciding is putting in a value the model would not give by itself; that value, if needed, is knowledge of the model and becomes its default. The second way is the one for a nested format, such as a document with hundreds of fields, where the first would force a whole second model in parallel.
 
 ## 5.5 Writing
 
@@ -309,6 +365,8 @@ In both cases the content is the universal response. Each emission of a continuo
 >
 > The only thing that changes is how it is delivered over time.
 
+**A one-off operation delivers its response immediately or deferred.** It is deferred when it waits for an external resource; **if it waits for nothing, it can be immediate** (synchronous). The form of the response does not change: it is still **ResponseRule\<T>**. This way, a domain operation that has to be resolved in the same instant, such as an interactive edit, goes through the consumer like any other.
+
 The persistent connection or subscription is an external resource and lives in **infra/**. The adapter transforms each emission and **logic/** consumes the stream and updates the state. Real time adds a rule of its own: the lifecycle of the subscription. Whoever subscribes, normally **logic/**, is responsible for cancelling it when appropriate, for example when the screen is discarded. Without that cancellation, resource leaks occur.
 
 ## 5.7 Output serialization
@@ -327,17 +385,36 @@ In frontend, reading requires no serialization, because the view reads the field
 
 Service uses are atomic: a service use never coordinates with other service uses. The coordination of several use cases lives in **logic/**, which consumes several consumers and coordinates them. In frontend, **logic/** also manages the interface state. In backend it is symmetric but without interface state, that is pure orchestration, with thin entry points.
 
-Communication between domains is also resolved in **logic/**. If a flow needs data or effects from several domains, **logic/** consumes the corresponding consumers through the injections and coordinates them explicitly. Kitsune favors the explicit, traceable flow, and that is why it does not introduce an event bus in the base documentation. An out-of-process asynchronous messaging can be added as a deliberate and documented extension if a system truly requires it.
+Communication between domains is also resolved in **logic/**. If a flow needs data or effects from several domains, **logic/** consumes the corresponding consumers through the injections and coordinates them explicitly. Kitsune favors the explicit, traceable flow, and that is why it does not introduce an event bus in the base documentation. An out-of-process asynchronous messaging can be added as a deliberate and documented extension if a system truly requires it. When an operation needs something from another domain, the mechanism is decided by the table in §5.8 bis.
 
-> [!NOTE]
->
-> **Who coordinates**
->
-> Service use → atomic. It orchestrates infra, origin, and adapter. It does not call other services.
->
-> Consumer     → exposes the use case. It delegates to its service rule.
->
-> logic/       → coordinates several consumers and, in frontend, holds the state.
+**Who coordinates:**
+
+```text
+Service use  → atomic. It orchestrates infra, origin, adapter, and consults policies.
+               It does not call other services.
+Policy rule  → decides. Pure: it does not orchestrate, access infra, or call anyone.
+Consumer     → exposes the use case. It delegates to its service rule.
+Coordinating → (coordinating form) exposes ONE use case that needs other
+consumer       domains: it calls the declared contracts, in order, and does not decide.
+logic/       → coordinates several consumers and, in frontend, holds the state.
+```
+
+## 5.8 bis The table between domains
+
+**When an operation needs something from another domain, the mechanism is decided by a question, not by the case:**
+
+```text
+1. Only READ its data?                            → READ MODEL (R44)
+2. Must what you change there be committed or
+   undone TOGETHER with your operation?            → ATOMIC in your service (§5.9)
+3. If not: is it a USE CASE of the other domain?   → COORDINATING CONSUMER (§2.3)
+      and if your operation cannot happen without it → + RECEIPT in the signature (R48)
+   or only RECORD a fact?                          → PLAIN VALUES through infra/ (R47)
+```
+
+**They are four distinct situations, not four exceptions.** A new case does not need a new rule: it needs to answer the three questions.
+
+**The test that tells 2 from 3** is the one in §5.9: *is it committed or undone together?* A backup taken before deleting is not undone if the deletion fails, so it is not atomic: it is a prior use case (3). Creating the first task of a new project is undone with it, so it is atomic (2).
 
 ## 5.9 Atomicity and transactions
 
@@ -352,15 +429,36 @@ There are two distinct situations. In an operation over a single transactional r
 | Several writes to the same transactional resource | Transaction of the resource, invoked from the service use method. |
 | Operation that crosses resources | Compensation: the effect of the non-transactional side is explicitly undone on a failure. |
 
+**Which pieces the atomic case uses.** To write the other domain's part inside its transaction, the service that owns the operation **uses that domain's policies and adapter, never its service**, and **does not embed its data rules in its own**. It is declared in the list of pairs (§8.4).
+
+**The mandatory precondition.** When an operation **cannot happen unless another domain has first done a use case of its own**, and leaving it to **logic/** would break the guarantee the day a route forgets it, **the coordinating consumer coordinates it** (§2.3), and **the operation requires the result as a receipt in its signature** (R48). The service that owns the operation calls no one: it simply cannot run without the receipt. If the precondition is a whole use case, with its state, its concurrency, and its retries, copying it into each owner would not work: **two copies of a barrier are not a barrier**.
+
+**The non-atomic side effect.** There is a third case, **after** rather than before: an operation that, **after** doing its part, has to **leave a record in another domain**, where **that record cannot condition the result** (an activity log, a business metric, a usage counter). It is not atomic on purpose, and it cannot be delegated to **logic/** without losing that there is **a single emitter**. **The service that owns the operation writes it, only with plain values and through infra/** (R47): without data rules, adapters, or policies of the other domain, because the meaning of those values belongs to whoever reads them. **Its failure does not break the operation, and it is logged at the service's error boundary** (§7.6): an effect that fails silently is a gap nobody sees.
+
+**What this is not:** an event bus. There are no subscribers or publishing: there is a single known writer, in the method that owns the operation. If the system truly needs to react to events between domains, that is still the deliberate extension that §5.8 leaves out of the Base.
+
 ## 5.10 Types shared between domains
 
-The isolation between domains is upheld by two rules. The first is reference by identifier: a data rule references an entity of another domain by its identifier and never embeds its data rule. If a view needs data from several domains, it is logic/ that combines them. The second is a bounded shared kernel: only the value objects that are truly cross-cutting, stable, and identical everywhere are shared in a common location within rules/data/, so that both domains depend on that common location and not one on the other. The admission criteria must be strict so that location does not become a catch-all.
+The isolation between domains is upheld by two rules. The first is reference by identifier: a data rule references an entity of another domain by its identifier and never embeds its data rule. If a view needs data from several domains, it is logic/ that combines them. The second is a bounded shared kernel: only the concepts that are truly cross-cutting, stable, and identical everywhere are declared as kernel, so that both domains depend on something common and not one on the other. The admission criteria are strict so that the kernel does not become a catch-all. And to read data from another domain there is a third way, the read model.
 
 | ✓ Correct | ✗  Incorrect |
 |---|---|
 | `TasksDataRule with ownerId of type text` | `TasksDataRule with an embedded UsersDataRule` |
 | `Money or Email in the shared kernel` | `A complete entity of another domain in the shared kernel` |
 | `logic/ combines task and user for the view` | `The tasks data rule imports the users one` |
+
+**The shared kernel is a common declaration, not a folder.** Each cross-cutting concept **is still its own Domain**, with its usual positional name, and **is declared as kernel** in a project list, next to the list of declared pairs in §8.4, **each one with its reason**. What the rule protects is **the direction of the dependency**: that two domains depend on something common and not one on the other. A common folder would force renaming each concept and would end up being the catch-all it is meant to avoid.
+
+- **The admission criteria**, strict and written: **no state**, **no identity of its own** (a value object or a rule, never an entity), **identical for all its users**, and **knowing no other domain except another from the kernel**.
+- **It can have data rules and policies.** What is cross-cutting in a real project is mostly rules: comparing two lists, inheriting a default value.
+- **The stored form of its values lives in its data rule.** Reading and writing a kernel value as it is stored (a date stamp, a day, the name of a file) **is not a rule: it is its stored form**, like that of any data rule (R22). **Any adapter or data rule uses it**; that way the adapter converts without calling a policy (R42), and what cannot be read it declares (§5.4). If the value belongs to the language itself, such as a `DateTime`, its data rule has no instances: it is the home of its stored form, like a package in Go or a module in TypeScript.
+- **It holds the same in another language**: in Go, packages; in TypeScript, modules. A list of admitted modules is written the same way in all of them, and it does not force reorganizing the tree of a project that already exists.
+
+R38 and R43 acknowledge it: a data rule does not import another domain's, and a policy only knows its own domain, **except for a domain declared as kernel**.
+
+**The third way: the read model.** When a service needs to **read** data that another domain persists, for a business validation or because its logic spans several domains, **it reads them through infra/, with an origin, an adapter, and a data rule of its own domain**, which describe only what it needs from that data. **It never uses the other domain's elements or its service, and it does not write**: writing in another domain is still exclusive to the atomic case of §5.9 (R44).
+
+**The shape of what is read is repeated in the read model**, and that is the price of not coupling contracts. A test of the reading service against the real resource watches over it.
 
 ## 5.11 Entry point: frontend vs backend
 

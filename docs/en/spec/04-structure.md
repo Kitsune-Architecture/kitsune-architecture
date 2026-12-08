@@ -1,5 +1,5 @@
 ---
-source_hash: 2ea230a18d3b26de6bebf40e75409eb627e0672a67246bfe328668229987f62f
+source_hash: 89696a02b804496f425d77aa78e4581b800ce0211cd38808be48720bbf0e716f
 title: "4. Project Structure"
 ---
 # 4. Project Structure
@@ -82,9 +82,12 @@ core/
     │                                                     (ResponseRule, Success, Failure, Unit)
     ├── data/                                          ← Structure
     │   ├── [domain]/                                 ← Domain with a single file
-    │   │   ├── [domain]_data_rule.dart               ← goes directly, no container/
-    │   │   └── [domain]_data_rules.dart              ← barrel of the domain
+    │   │   └── [domain]_data_rule.dart               ← composite barrel of the Domain
     │   └── data_rules.dart                            ← barrel of the structure
+    ├── policies/                                      ← Structure
+    │   ├── [domain]/                                 ← Domain with a single file
+    │   │   └── [domain]_policy_rule.dart             ← composite barrel of the Domain
+    │   └── policies_rules.dart                        ← barrel of the structure
     ├── services/                                      ← Structure
     │   ├── [domain]/                                 ← Domain with several files
     │   │   ├── container/                             ← Generic
@@ -94,8 +97,7 @@ core/
     │   └── services_rules.dart                        ← barrel of the structure
     ├── consumers/                                     ← Structure
     │   ├── [domain]/                                 ← Domain with a single file
-    │   │   ├── [domain]_consumer_rule.dart           ← goes directly, no container/
-    │   │   └── [domain]_consumers_rules.dart         ← barrel of the domain
+    │   │   └── [domain]_consumer_rule.dart           ← composite barrel of the Domain
     │   └── consumers_rules.dart                       ← barrel of the structure
     └── rules_core.dart                                ← barrel of the sub-layer
 ```
@@ -104,6 +106,7 @@ core/
 |---|---|
 | responses/ | System's algebraic response type (ResponseRule\<T>, SuccessResponseRule, FailureResponseRule, and Unit) together with the typed-failure taxonomy. It is not split by functional domain: the base type lives in the composite barrel of the structure and the failures in their own Domain. |
 | data/ | Data rules: clean domain models. The internal entities of the system, already transformed from the raw data. |
+| policies/ | Policy rules: the pure business rules of a domain. They decide on data rules and plain values and return data rules and plain values. They do not access infra/, have no state, do not know the framework, and do not produce the universal response. |
 | services/ | Service interfaces. They define the contract that every concrete implementation must fulfill. |
 | consumers/ | Consumers: classes that encapsulate the use of a service rule. They depend on the abstraction and receive the concrete implementation when instantiated via injection. |
 
@@ -131,7 +134,13 @@ core/
                                                         (ResponseRule, Success, Failure, Unit)
 ```
 
-The failures in the base taxonomy are global and are not split by domain. A domain can define its own specific failures when it needs to, and in that case they live next to the domain.
+The failures in the taxonomy are global and are not split by domain. **A failure of its own always refines one of the five base types**: it is one of them, stated more precisely. **It lives in the taxonomy, next to them, and there is no sixth type.**
+
+- **Whoever resolves by the five types notices nothing**: a failure of its own is still, for example, a conflict. Whoever needs more precision tells it apart by its type, never by its text.
+- **A failure of its own carries plain data** (text, numbers, another failure), **never a type from a domain**: the taxonomy belongs to everyone and knows none of them.
+- **What a domain does define is the key of its failures** (§5.3): **why** it happened in that domain. A key is not a failure, and that is why a new type is not needed for each reason.
+
+The response is universal and **interface/** resolves by the five types exhaustively. A failure living next to its domain would not enter that resolution: it would be a sixth type, or **interface/** would have to know every domain to know it exists.
 
 ### core/uses/: Concrete implementations
 
@@ -205,6 +214,10 @@ core/
 │   │   ├── [domain]/                                 ← Domain with a single file
 │   │   │   └── [domain]_data_rule.dart               ← composite barrel of the Domain
 │   │   └── data_rules.dart                            ← barrel of the structure
+│   ├── policies/                                      ← Structure
+│   │   ├── [domain]/                                 ← Domain with a single file
+│   │   │   └── [domain]_policy_rule.dart             ← composite barrel of the Domain
+│   │   └── policies_rules.dart                        ← barrel of the structure
 │   ├── services/                                      ← Structure
 │   │   ├── [domain]/                                 ← Domain with several files
 │   │   │   ├── container/                             ← Generic
@@ -281,3 +294,24 @@ The boundary is firm: logic/ only consumes consumers and coordinates, and in fro
 ### presenters/: the output toward the client
 
 The form the external client sees, for example the body of an HTTP response, is a matter of delivery and not of domain. It lives in interface/, never in the data rule, which stays agnostic of transport. A presenter takes a data rule and produces the output form the client expects.
+
+## 4.5 The two borders with the outside
+
+**infra/** is the access to external resources (§4.3) and **interface/** is the entry and exit point of the system (§4.4). Both talk to something outside, and this is what separates them: **the system has two borders with the outside, and each one belongs to a layer.**
+
+- **core/ talks to what the system depends on**: the disk, the database, the operating system, another service. It is the access to external resources of **infra/**, to obtain or store data or to ask it for something, and that is why it works the same in a frontend project as in a backend one. **And it decides the work**: the business rules are its own.
+- **interface/ talks to whoever uses the system**: a person, from a screen or a command line, **or another system that consumes it** through an API. It receives what is asked, passes it to **core/**, and delivers what **core/** answers. **It does not decide the work**: it asks for it and delivers it.
+
+| In a car sales and repair shop | Layer |
+|---|---|
+| The counter: serves the customer and hands over the sold or repaired car | interface/ |
+| The parts supplier, the security company: what the shop depends on | core/, in infra/ |
+| The shop inside: which repair is due, with which parts, at what price | core/, in its rules |
+
+**core/** delivers nothing to the customer, but it decides the work; the counter delivers it, but does not decide how it was done. **The customer can be another company** that buys with a system of its own: it is still the counter that serves it.
+
+**An outside package**, whose structure the project does not control: if it works with things from both layers but **its output is that of interface/**, it is used directly in **interface/**. The package already does that path on its own, and **core/** never touches **interface/**. **It goes through core/ only if there is a reason**: that the system has to do its own part with its own rules, such as creating its folders or its files with a form of its own. For example, the save-file dialog, opening a link, or playing a video are used in **interface/**; the database, the data paths, and the compressed copies go through **core/**. **And a single gesture can touch both**: a download asks where to save itself with the dialog, in **interface/**, and asks **core/** for the safe name and where it fits in the project.
+
+**What the project implements itself is split by layers**: what belongs to **core/**, to **core/**; the configuration, to **configs/**; and the input and output with whoever uses the system, to **interface/**. **What talks to the operating system**, through whatever way the language offers to call its libraries, **is a resource the system depends on and goes in infra/**, even if what it asks for is not data: for example, in `core/infra/native/`, computing a fingerprint with the system library, changing the window material, or bringing another instance of the application to the front. **The question that decides it is not whether the result is visible, but whether the code depends on the framework of interface/.** What does not depend on it and talks to an external resource is **infra/**.
+
+**What those pieces decide** (whether a link opens, what gets in on paste, which project another instance has open) **belongs to the rules of core/**: **interface/** asks for it and delivers it.

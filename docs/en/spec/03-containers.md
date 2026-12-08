@@ -1,5 +1,5 @@
 ---
-source_hash: 54a2f50dfd70d00654700f47dc9b9e8e973ed779f940d88dd6d94fdc4dcca9b7
+source_hash: a6f938775ca7d3172f62207a2e82e1d1b8e922b06ca79c312fdb791cfd87fd41
 title: "3. Containers: The central concept"
 ---
 # 3. Containers: The central concept
@@ -168,6 +168,14 @@ auth/             → auth_services_rules.dart  (parent context if there is ambi
 - It does not expose internal elements that must not be accessible from outside.
 
 Composite barrel of a single file: when a Domain or a Name has a single real file, that file is at once the element and the public access point of the container, that is, its composite barrel. No separate barrel is created beside it. The separate barrel, a normal barrel with its container/, appears only when there are two or more real files.
+
+**What a composite barrel does.** A composite barrel assembles its container: **it imports the parts it needs to do its job, and re-exports only what a higher level needs to reach**. It is not obliged to re-export everything it holds, nor to re-export anything.
+
+An example with a layout: its file imports its views, its logic, and its pages to assemble itself, **and exports its pages**, because the router lives outside and has to be able to name them. **The page of a standalone screen exports nothing**, because nobody above needs its parts. Both are correct.
+
+The difference from the normal barrel, then, is not that one exports and the other does not: it is that **the composite one also contains the main element of its container**, and that is why it decides what goes out and what stays inside.
+
+**Why a folder exists with a single visible file.** Generated files **do not count for Kitsune**: they do not create a `container/`, do not get a barrel, and are not edited. **But they exist on disk.** One folder per element (`logic/auth/auth_logic.*`) is what keeps things in order when its generated file lives beside it. It is not an exception: it is the reason the Domain is still a folder even if it has only one file of its own.
 
 > [!NOTE]
 >

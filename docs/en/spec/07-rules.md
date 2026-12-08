@@ -1,5 +1,5 @@
 ---
-source_hash: fbaf262f6fb503c124b28b7fb7e0d0120818249e43526aca73008ad9ed231892
+source_hash: 2f5c590c5b0616e0fb8bc9810b14180f05a080d36bd749bebbcb7050856a43f7
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -46,7 +46,7 @@ A Domain can be nested inside another Domain to model hierarchies of the busines
 
 ### R6 · Name only contains Generic
 
-A Name container groups variants of the same element (e.g. buttons/ > primary/, buttons/ > secondary/). Its only children are a Generic container.
+A Name container groups variants of the same element (e.g. buttons/ > primary/, buttons/ > secondary/). Its only child is a Generic container.
 
 <a id="r7"></a>
 
@@ -60,7 +60,7 @@ Quick reference for the complete hierarchy:
 |---|---|---|
 | **`Layer`** | `core/ · interface/ · configs/` | `Fixed. Exactly these three, no more, no less.` |
 | **`Sub-layer`** | `rules/ uses/ infra/ in core · app/ shared/ pages/ in interface` | `In core they are fixed. In interface they vary by technology. configs/ has no sub-layer: it goes directly to Structure.` |
-| **`Structure`** | `services/ data/ consumers/ responses/ · components/ routes/` | `Fixed in rules/ and uses/. They vary in infra/, configs/, and interface/.` |
+| **`Structure`** | `services/ data/ policies/ consumers/ responses/ · components/ routes/` | `Fixed in rules/ and uses/. They vary in infra/, configs/, and interface/.` |
 | **`Domain`** | `tasks/ · auth/ · payments/` | `The only one the team creates freely. It can contain sub-Domains: it is the only recursion.` |
 | **`Name`** | `buttons/ · cards/ · fields/` | `Optional. Only when the number of elements justifies grouping by category.` |
 | **`Generic`** | `container/` | `Only if there is more than one real file. It never has its own barrel.` |
@@ -68,7 +68,7 @@ Quick reference for the complete hierarchy:
 
 ## 7.2 Barrel files
 
-Barrel files are the export points of each container. Their presence or absence is not optional, it is determined by the container type.
+Barrel files are the export points of each container. Their presence or absence is not optional: it is determined by the container type.
 
 <a id="r8"></a>
 
@@ -86,7 +86,9 @@ container/ has no barrel file. Its files are exported by the parent container's 
 
 ### R10 · Composite barrels have primary code in addition to re-exporting
 
-Some barrels, in addition to re-exporting, contain the primary definition of the element, the app, the router, the layout. They are composite barrels. The positional rule applies the same. The single file of a Domain or Name is also a composite barrel: if the position has a single real file, that file is its own barrel and no separate one is created.
+Some barrels, in addition to re-exporting, contain the primary definition of the element: the app, the router, the layout. They are composite barrels. The positional rule applies the same. The single file of a Domain or Name is also a composite barrel: if the position has a single real file, that file is its own barrel and no separate one is created.
+
+A composite barrel assembles its container: it imports the parts it needs to do its job, and re-exports only what a higher level needs to reach. It is not obliged to re-export everything it holds, nor to re-export anything (§3.3).
 
 <a id="r11"></a>
 
@@ -108,9 +110,7 @@ core/ is the autonomous core of the system. It is completely unaware of interfac
 
 ### R13 · interface/ only accesses core/ through consumer rules
 
-The entry point of interface/ does not instantiate services, does not access origins or adapters,
-
-it does not know infra/. The consumer rule is the only public interface of core/ toward interface/.
+The entry point of interface/ does not instantiate services, does not access origins or adapters, and does not know infra/. The consumer rule is the only public interface of core/ toward interface/.
 
 <a id="r14"></a>
 
@@ -148,9 +148,9 @@ interface/ does not directly call services or infra/. The service use does not r
 
 <a id="r19"></a>
 
-### R19 · Every core element responds with ResponseRule\<T> and never throws exceptions
+### R19 · Every operation a service or a consumer exposes responds with ResponseRule\<T> and never throws exceptions
 
-Errors are captured in uses/, mainly in the service use, and are converted into a typed failure inside FailureResponseRule. No exception propagates outside core/. This applies both to one-off operations and to continuous ones: in a real-time operation each emission is also a ResponseRule\<T>.
+Errors are captured in uses/, mainly in the service use, and are converted into a typed failure inside FailureResponseRule. No exception propagates outside core/. This applies both to one-off operations and to continuous ones: in a real-time operation each emission is also a ResponseRule\<T>. The other elements of core/ (data rules, policies, origins, adapters) **are not operations**: they return their own types, and the service is the one that produces the response (R29).
 
 <a id="r20"></a>
 
@@ -172,7 +172,13 @@ Each element of the system has one and only one responsibility. Adding responsib
 
 ### R22 · Data rule: only domain data structure
 
-A data rule has no business logic, does not access infra/, does not depend on frameworks. It is a pure data model with a private constructor, semantic factories, and copyWith.
+A data rule has no business logic, does not access infra/, does not depend on frameworks. It is a pure data model with a private constructor, semantic factories, and copyWith. **It can have getters that derive a value from its own fields** (`isDeleted`); **it cannot decide about other data, about a collection, or about time**: that is a policy (R41).
+
+**And it can have what serves that, always over its own fields**: private helper functions of a factory or a getter; **its canonical form** (normalizing itself, and enforcing its invariants over its own collections); **reading and writing its stored form**; and named variants of copyWith. The border does not move: the question is always *what it decides about*, not how many functions it has. **A factory that walks someone else's data to decide something is not a factory, even if it returns its own type**: it is a policy that returns a data rule.
+
+**And a query over its own coordinates**: a piece of data that **points to another** (a position to a block, a selection to two positions) can be resolved against the document it points to, for example which end comes first or which container it names. **As long as it only reads.** If it writes or chooses between product options, it is a policy.
+
+**How to tell that it chooses**: the query says **what** the data **is**, never **what the product will do with it**. The test is a question: ***if the product changed its mind about how it behaves, would this answer change?*** If it would, it is a policy, and the interface asks for it through a consumer (R42), **even if it only reads**. "It only reads" is necessary, not sufficient: a behavior rule that reads is still a rule.
 
 <a id="r23"></a>
 
@@ -184,7 +190,7 @@ The origin use reflects the structure of the external source (table, API respons
 
 ### R24 · Adapter use: only transform origin use ↔ data rule
 
-The adapter use does not access infra/, has no state, makes no business decisions. It only converts structures: toDataRule() on read and, if the payload justifies it, toWriteOrigin() on write, which contains only write fields.
+The adapter use does not access infra/, has no state, makes no business decisions. It only converts structures: toDataRule() on read and, if the payload justifies it, toWriteOrigin() on write, which contains only write fields. **Faced with what it cannot convert, it declares it with a typed result and does not decide what is done with it** (§5.4).
 
 <a id="r25"></a>
 
@@ -208,11 +214,7 @@ The injection contains no business logic or conditions. It only instantiates the
 
 ### R28 · Entry point: coordinate state or response, not implement business
 
-The entry point of interface/ invokes consumers through the injection, processes the
-
-ResponseRule\<T> and updates the state or returns the response. It knows nothing about
-
-services, origins, adapters, or infra/.
+The entry point of interface/ invokes consumers through the injection, processes the ResponseRule\<T>, and updates the state or returns the response. It knows nothing about services, origins, adapters, or infra/.
 
 <a id="r29"></a>
 
@@ -242,13 +244,13 @@ Toward the source only simple values or a write representation with write fields
 
 ### R33 · The structure of the service use and the consumer is fixed and independent of the technology
 
-Only the internal implementation of the service use methods varies. The consumer is even stricter: it receives only its service rule via injection.
+Only the internal implementation of the service use methods varies. The consumer is even stricter: it receives only its service rule via injection. The coordinating consumer is another form, with its own name (R49).
 
 <a id="r34"></a>
 
 ### R34 · Service uses are atomic and coordination lives in logic/
 
-A service use never calls another service use. Coordinating several use cases, including communication between domains, is the responsibility of logic/.
+A service use never calls another service use. Coordinating several use cases, including communication between domains, is the responsibility of logic/. When an operation needs something from another domain, the mechanism is decided by the table in §5.8 bis.
 
 <a id="r35"></a>
 
@@ -272,7 +274,7 @@ The data rule stays agnostic of transport. A presenter in interface/ produces th
 
 ### R38 · A data rule never embeds the data rule of another domain
 
-Entities of other domains are referenced by identifier. Only the value objects that are truly cross-cutting are shared in the shared kernel.
+Entities of other domains are referenced by identifier. Only the concepts that are truly cross-cutting are shared, declared as shared kernel (§5.10): a data rule may import that of a kernel domain.
 
 <a id="r39"></a>
 
@@ -286,6 +288,60 @@ The complete chain of domains up to the structure is always included, without co
 
 Cache and retries live in infra/. Error logging goes at the error boundary of the service use. Authorization and request logging go at the boundary of interface/. A logger is simply another infrastructure that the service holds.
 
+<a id="r41"></a>
+
+### R41 · Pure business logic lives in policy rules
+
+A rule that decides about several pieces of data, about a collection, or about time, and that needs no external resources, is a policy of its domain. **It is not a method of a data rule** (R22) **and it is not duplicated in each service that uses it.**
+
+<a id="r42"></a>
+
+### R42 · Only the service use invokes policy rules
+
+Not interface/, nor the consumer, nor the adapter, nor the data rule, nor infra/. **If interface/ needs what a policy computes, it asks for it through a consumer**, immediately if it waits for nothing (§5.6).
+
+<a id="r43"></a>
+
+### R43 · A policy rule knows only the data rules of its domain and those of the shared kernel
+
+It does not call services or other policies of other domains. **The service use of any domain can invoke it.**
+
+<a id="r44"></a>
+
+### R44 · A service use reads data persisted by another domain only through infra/ and with its own read model
+
+The read model is an origin, an adapter, and a data rule of its own domain. Never with the other domain's elements, never through its service, and never to write (§5.10).
+
+<a id="r45"></a>
+
+### R45 · A mandatory precondition in another domain is coordinated by the coordinating consumer, and the operation requires it as a receipt
+
+The service that owns the operation calls no one: it cannot run without the receipt (§5.9, R48).
+
+<a id="r46"></a>
+
+### R46 · A read operation produces no persistent effects on the domain's data
+
+Maintenance (pruning, repairing, compacting) **is an operation of the service's own**, and it is invoked explicitly. **The cross-cutting concerns of infra/** (a cache that fills on read, a log, a technical metric) **are not domain effects** and do not count (§7.6).
+
+<a id="r47"></a>
+
+### R47 · A non-atomic side effect in another domain is written by the service that owns the operation, only with plain values and through infra/
+
+Without elements of the other domain. **Its failure does not break the operation and is logged at the service's error boundary.** It never conditions the result of the operation: if it does, it is atomic (§5.9) or a precondition (R45). Which one applies is told by the table in §5.8 bis.
+
+<a id="r48"></a>
+
+### R48 · The receipt
+
+When an operation cannot happen unless another domain has done its part, **it requires it in its signature as a piece of data that only that domain issues**. Without it, it does not compile, so nobody can forget it. **Only the coordinating consumer exposes it**, and **only its domain builds it**.
+
+<a id="r49"></a>
+
+### R49 · A coordinating consumer is a member of the domain that owns the operation, is named after its use case, and names its contracts by domain
+
+It coordinates, it does not decide (§2.3). **Only in declared pairs, without cycles** (§8.4).
+
 ## 7.6 Cross-cutting concerns
 
 Kitsune does not add an aspects or decorators layer for cross-cutting concerns, such as logging, authorization, caching, telemetry, or validation. A decorator, that is a service that wraps another service, would break the fixed structure of the service and the consumer. Instead, each concern falls into a place that already exists in the architecture.
@@ -297,7 +353,8 @@ Kitsune does not add an aspects or decorators layer for cross-cutting concerns, 
 | Request logging and request authorization | At the boundary of interface/, through middlewares or route guards, which cut off before reaching the consumer. |
 | Business authorization | A check inside the service, or an authorization infrastructure that the service consults. |
 | Format validation | At the boundary of interface/, before the consumer. |
-| Business validation | Inside the service. |
+| Business validation | Decided inside the service. If the rule is reusable, it is computed in a policy (R41). |
+| What is said to the person, and in which language | In interface/, from the type and the key of the failure. core/ does not write sentences for people (§5.3). |
 
 A logger or an authorization service is, simply, another infrastructure that the service holds when needed. This keeps the fixed structure of the service intact.
 
@@ -307,10 +364,6 @@ A logger or an authorization service is, simply, another infrastructure that the
 >
 > Faced with any design decision, Kitsune has a validation question:
 >
-> Is this element doing exactly what belongs to it
+> Is this element doing exactly what belongs to it and only what belongs to it, in the place where it belongs?
 >
-> and only what belongs to it, in the place where it belongs?
->
-> If the answer is no, the implementation violates the fundamental rules,
->
-> regardless of whether the code compiles and works correctly.
+> If the answer is no, the implementation violates the fundamental rules, regardless of whether the code compiles and works correctly.

@@ -5,17 +5,15 @@ title: "Glosario"
 
 Este glosario reúne los términos técnicos propios de Kitsune y los conceptos arquitectónicos que se usan a lo largo del documento. Cada entrada termina con los términos relacionados y el capítulo donde el concepto se desarrolla en detalle.
 
-Los términos están ordenados alfabéticamente. Los que entraron en la versión 2 y en la versión 2.1 van al final, cada grupo en su propia sección.
+Los términos se agrupan en tres secciones, cada una en orden alfabético: los fundamentales, los que entraron en la versión 2 y los que entraron en la versión 2.1.
 
-## A
+## Términos fundamentales
 
 ### Adapter Use
 
 Elemento de core/uses/adapters/ responsable de transformar un Origin Use en un Data Rule, o viceversa. No tiene estado, no accede a infra/ y no toma decisiones de negocio. Es el único punto de transformación entre el dato crudo y el modelo de dominio. Lo que no puede convertir no lo inventa: lo declara.
 
 *Ver también: Origin Use, Data Rule, Service Use. Capítulo [5](05-data-flow.md).*
-
-## B
 
 ### Barrel file
 
@@ -36,8 +34,6 @@ Se usa cuando el contenedor tiene un elemento central identificable que actúa c
 Tipo de barrel file que solo re-exporta elementos internos, sin contener código propio. Es el caso estándar para la gran mayoría de contenedores en Kitsune.
 
 *Ver también: Barrel file, Barril compuesto. Capítulo [3](03-containers.md).*
-
-## C
 
 ### Capa
 
@@ -87,8 +83,6 @@ Capa que contiene toda la lógica de negocio, los contratos del dominio, las imp
 
 *Ver también: rules/, uses/, infra/, Capa. Capítulo [4](04-structure.md).*
 
-## D
-
 ### Data Rule
 
 Modelo de dominio limpio del sistema. Representa la entidad ya transformada desde el dato crudo. Es el tipo que viaja dentro del ResponseRule\<T> y el que interface/ recibe y consume. No tiene lógica de negocio, no accede a infra/, no depende de frameworks. Constructor privado, factories semánticas y copyWith. La forma guardada de sus valores vive en él.
@@ -101,23 +95,17 @@ Cuarto tipo de contenedor en la jerarquía Kitsune. Agrupa elementos de un mismo
 
 *Ver también: Estructura, Contenedor Nombre, Contenedor Genérico. Capítulo [3](03-containers.md).*
 
-## E
-
 ### Estructura
 
 Tercer tipo de contenedor en la jerarquía Kitsune. Agrupa elementos del mismo tipo funcional dentro de una Sub-capa. Sus nombres son fijos y predefinidos por Kitsune para core/. En infra/ e interface/ se crean según las necesidades del proyecto. Ejemplos: services/, data/, consumers/, policies/, responses/, components/, routers/, handlers/.
 
 *Ver también: Sub-capa, Dominio. Capítulo [3](03-containers.md).*
 
-## F
-
 ### FailureResponseRule\<T>
 
 Subtipo de ResponseRule\<T> que representa una operación fallida. Envuelve un fallo tipado de la taxonomía (FailuresResponseRule), que interface/ resuelve por su tipo y, si la tiene, por su clave. El mensaje del fallo es técnico y opcional: sirve para el registro y nunca se muestra. Se retorna desde el Service Use cuando una operación falla, ya sea por un error de negocio o por una excepción capturada.
 
 *Ver también: ResponseRule\<T>, SuccessResponseRule\<T>, resolve(), Fallo tipado, Clave de un fallo. Capítulo [5](05-data-flow.md).*
-
-## I
 
 ### infra/
 
@@ -137,15 +125,11 @@ Capa que conecta el exterior con core/ sin que core/ sepa nada del exterior. Su 
 
 *Ver también: Capa, core/, Injection, Punto de entrada. Capítulo [4](04-structure.md).*
 
-## J
-
 ### Jerarquía de contenedores
 
 La secuencia estricta de los seis tipos de contenedor en Kitsune: Capa → Sub-capa → Estructura → Dominio → Nombre → Genérico. Cada tipo solo puede existir dentro del tipo que le precede. No se pueden saltar niveles ni invertir el orden. La única excepción es el Dominio, que puede contener otro Dominio.
 
 *Ver también: Contenedor, Capa, Sub-capa, Estructura, Dominio, Contenedor Nombre, Contenedor Genérico. Capítulo [3](03-containers.md).*
-
-## K
 
 ### Kitsune
 
@@ -153,15 +137,11 @@ Arquitectura de organización estructural para proyectos de software. Su propós
 
 *Ver también: Contenedor. Capítulo [1](01-introduction.md).*
 
-## N
-
 ### Nomenclatura posicional
 
 Regla central de Kitsune para nombrar archivos, barrel files, clases y métodos. El nombre se construye leyendo la jerarquía desde el elemento hacia afuera: el primer segmento es el contenedor más inmediato y los segmentos siguientes son los contenedores padre en orden ascendente. Se usan tantos niveles como sean necesarios para que el nombre sea unívoco en todo el proyecto.
 
 *Ver también: Regla de unicidad, Barrel file. Capítulo [6](06-naming.md).*
-
-## O
 
 ### Origin Use
 
@@ -169,15 +149,11 @@ Elemento de core/uses/origins/ que almacena el dato crudo tal como regresa de in
 
 *Ver también: Adapter Use, Data Rule, Service Use, infra/. Capítulo [5](05-data-flow.md).*
 
-## P
-
 ### Punto de entrada
 
 Elemento de interface/ que inicia el flujo de datos. Recibe la acción del exterior, invoca el consumer correspondiente a través del injection y procesa la respuesta. No implementa lógica de negocio. Su forma concreta varía según la tecnología y el tipo de proyecto: en frontend coordina el estado de la UI, en backend orquesta la respuesta al cliente.
 
 *Ver también: Consumer Rule, Injection, ResponseRule\<T>. Capítulo [5](05-data-flow.md).*
-
-## R
 
 ### Recursividad de Dominio
 
@@ -215,8 +191,6 @@ Sub-capa de core/ que contiene las abstracciones del dominio: contratos, modelos
 
 *Ver también: core/, uses/, Service Rule, Consumer Rule, Data Rule, Policy Rule. Capítulo [4](04-structure.md).*
 
-## S
-
 ### Service Rule
 
 Contrato abstracto que define las operaciones que toda implementación concreta de un servicio debe cumplir. Vive en core/rules/services/. No tiene lógica ni estado: es una clase abstracta pura. El Consumer Rule depende del Service Rule, no del Service Use, lo que permite cambiar la implementación sin afectar al consumer.
@@ -240,8 +214,6 @@ Segundo nivel de la jerarquía Kitsune. División interna de una Capa. Sus nombr
 Subtipo de ResponseRule\<T> que representa una operación exitosa. Contiene el dato resultado de tipo T y un mensaje técnico opcional, que no se muestra. Se retorna desde el Service Use cuando la operación se completa correctamente.
 
 *Ver también: ResponseRule\<T>, FailureResponseRule\<T>, resolve(). Capítulo [5](05-data-flow.md).*
-
-## U
 
 ### Unit
 

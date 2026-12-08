@@ -1,5 +1,5 @@
 ---
-source_hash: 4c5e723bf29bcde3e970ad9882075863ed3d848d51a8ce1285bbe0a1af55ce53
+source_hash: 198684d4e3b63b65e29815b88c0a35d2d6874b88e15507ed28795dab5efb91c7
 title: "8. Testing"
 ---
 # 8. Testing
@@ -24,6 +24,8 @@ root/
             └── tasks/
                 └── tasks_service_use_test.dart   ← mirrors the production path
 ```
+
+**The mirror has one declared exception: architecture tests** (§8.4). They walk all the production code and mirror no container, so **they live in a folder of their own in the test zone, outside the mirror and exempt from the hierarchy**, just like the test zone as a whole.
 
 ## 8.2 The barrel and the tests
 
@@ -58,3 +60,24 @@ To test a service use against a real infrastructure resource, the recommendation
 | The consumer | A double of the service rule. |
 | The service use | The real resource in an ephemeral in-memory instance, injected into the infrastructure. |
 | The adapter and the origin | They are tested directly, since they are pure transformations with no dependencies. |
+| The policy rule | Nothing: it is tested directly, like the adapter. It is a pure rule with no dependencies. |
+
+## 8.4 Architecture tests
+
+The dependency and structure rules **are verified with tests** that walk the production code, in the test zone. They can be verified statically:
+
+- **Structure**: R7, R8, and R10 (`container/` and barrels).
+- **Dependencies**: R12, R13, R14, R16, R21, R34, R38, R42, R43, R44, and R47 (what imports what and where what is instantiated).
+- **The shared kernel**: **the list of domains declared as kernel**, each one with its reason, which R38 and R43 allow to be imported; and that a kernel domain **knows none that is not**.
+- **Coordination**: **the list of declared pairs** (which coordinating consumer, or which atomic case, uses which domain), **without cycles**, and **that each receipt is built only by its own domain** (R48, R49).
+- **The message of a failure**: **interface/ does not read the message of a failure**; **a failure from core/ carries no written text**, neither a sentence nor the text of an exception, its own or an outside one; and **core/ has no literals in the language of its users outside a declared list**, each entry with its reason: the content created in the project, which carries the project's language and not the interface's, and what is not a sentence. **With the second check alone, a sentence comes back another way**: a policy that returns why something is not valid.
+
+**How they are written is up to the language**: an import analysis, a linter rule, or a test that walks the file tree. What the Base fixes is **what** is checked, not with what.
+
+**Where they live**: in a folder of their own in the test zone, **outside the mirror** of §8.1; in a Dart project, `test/architecture/`. The mirror exists for navigating, and a test that walks all the production code mirrors no container: splitting it would force breaking into pieces the rules that look at two layers at once, such as R12 or R13.
+
+**A project that adopts Kitsune with existing code can start with a list of exceptions**, its known violations, which **can only shrink**: a new exception makes the tests fail.
+
+**Each rule is translated into what the implementation can see.** The Base says what is forbidden; the test has to say **how it is recognized** in that language and that framework. It also holds for §4.4, *"interface/ never contains business logic"*: each implementation writes what form that logic takes there (for example, building or transforming a domain data rule from the interface), and the test looks for it. **A rule without a translation is watched by no one.**
+
+**A violation that does not fit the work in progress is declared, not hidden.** It goes into the list of exceptions, file by file, **with the work that will resolve it written beside it**, and the list still cannot grow any other way. It is not a deviation: it has a destination and a test that keeps it from growing.
