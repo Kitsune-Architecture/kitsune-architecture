@@ -154,7 +154,7 @@ List<Violation> checkTranslations(DocsRepo repo) {
           Violation(
             'translations',
             where,
-            'explicit ids differ from the source: missing ${sourceIds.difference(ids).join(', ')}; extra ${ids.difference(sourceIds).join(', ')}',
+            'explicit ids differ from the source: ${_difference(sourceIds.difference(ids), ids.difference(sourceIds))}',
           ),
         );
       }
@@ -312,7 +312,7 @@ List<Violation> checkRules(DocsRepo repo) {
           Violation(
             'rules',
             'docs/$language/${spec.path}',
-            'rules of ${spec.version} differ from the source: missing ${source.difference(these).map((n) => 'R$n').join(', ')}; extra ${these.difference(source).map((n) => 'R$n').join(', ')}',
+            'rules of ${spec.version} differ from the source: ${_difference(source.difference(these).map((n) => 'R$n'), these.difference(source).map((n) => 'R$n'))}',
           ),
         );
       }
@@ -649,3 +649,9 @@ List<Violation> checkPrivate(DocsRepo repo) {
   }
   return out;
 }
+
+/// "missing a, b; extra c", leaving out the side that is empty.
+String _difference(Iterable<Object> missing, Iterable<Object> extra) => [
+  if (missing.isNotEmpty) 'missing ${missing.join(', ')}',
+  if (extra.isNotEmpty) 'extra ${extra.join(', ')}',
+].join('; ');

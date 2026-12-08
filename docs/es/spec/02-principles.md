@@ -13,7 +13,7 @@ Kitsune adopta los principios SOLID no como una guía de diseño de clases, sino
 
 ### Responsabilidad única: SRP
 
-Cada contenedor, archivo y clase en Kitsune tiene una única responsabilidad claramente definida. Un service ejecuta una sola capacidad. Un adapter solo transforma datos. Un consumer solo encapsula el flujo de uso de un service. Un barrel file solo re-exporta elementos de su nivel.
+Cada contenedor, archivo y clase en Kitsune tiene una única responsabilidad claramente definida. Un service ejecuta una sola capacidad. Una policy solo decide. Un adapter solo transforma datos. Un consumer solo encapsula el flujo de uso de un service. Un barrel file solo re-exporta elementos de su nivel.
 
 La mezcla de responsabilidades es uno de los errores más graves en Kitsune porque rompe la predictibilidad del sistema: si un elemento hace más de una cosa, ya no es posible saber con certeza qué impacto tiene modificarlo.
 
@@ -37,7 +37,7 @@ Las capas superiores de Kitsune nunca dependen de implementaciones concretas. La
 
 La dirección de dependencias en Kitsune es interface → core, siempre. Nunca al revés. Dentro de core/, la dirección es uses/ → rules/ y uses/ → infra/.
 
-| Principio | Cómo se aplica en kitsune |
+| Principio | Cómo se aplica en Kitsune |
 |---|---|
 | SRP | Cada contenedor, archivo y clase tiene una única responsabilidad. |
 | OCP | Se extiende agregando nuevos contenedores e implementaciones. Los contratos existentes no se modifican. |
@@ -55,7 +55,11 @@ En Kitsune no existen categorías estructurales distintas para capas, módulos, 
 
 ### Jerarquía estricta
 
-Los contenedores en Kitsune se organizan en una jerarquía fija: Capa → Sub-capa → Estructura → Dominio → Nombre → Genérico. Cada tipo de contenedor solo puede existir dentro del tipo que le corresponde según su posición en la jerarquía,aunque existe algunas excepciones.
+Los contenedores en Kitsune se organizan en una jerarquía fija: Capa → Sub-capa → Estructura → Dominio → Nombre → Genérico. Cada tipo de contenedor solo puede existir dentro del tipo que le corresponde según su posición en la jerarquía. Las excepciones son exactamente tres:
+
+- `configs/` va de Capa a Estructura, sin Sub-capa (R2);
+- un Dominio puede contener sub-Dominios (R5);
+- las Estructuras de `infra/`, de `configs/` y de `interface/` las define cada proyecto, porque la Base solo fija las de `rules/` y `uses/`.
 
 ### Encapsulamiento por barrel file
 
@@ -87,6 +91,17 @@ Todo service use se ve igual: implementa su service rule, sostiene como campos l
 
 El consumer es un estándar fijo e independiente de la tecnología, y más estricto que el service: lo único que recibe es su service rule, vía injection, y nada más. Agrupa los métodos del dominio que interface/ puede invocar y delega en el service. Nunca instancia su service por su cuenta ni recibe otra dependencia. Su estructura tampoco cambia jamás por el framework. Es la frontera estable entre interface/ y core/.
 
+### El consumer coordinador
+
+Además del consumer de un dominio, uno a uno con su service y exactamente como se acaba de definir, puede existir un **consumer coordinador** para **un caso de uso que necesita a otros dominios** (§5.8 bis, pregunta 3):
+
+- **Es miembro del dominio que posee la operación, y su nombre dice el caso de uso**: `<Caso><Dominio>ConsumerRule` (`RemovalProjectsConsumerRule`), por la misma regla posicional que los data rules y las policies. El nombre del dominio solo queda para el consumer uno a uno, y así se sabe cuál es cuál sin abrirlo.
+- **Recibe los service rules que necesita, cada uno nombrado por su dominio** (`projects`, `backups`). La palabra `service` solo existe en el consumer uno a uno.
+- **Coordina y no decide**: decide el orden de las llamadas y qué respuesta sale. Las reglas siguen en los services y las policies.
+- **Solo existe en pares declarados y sin ciclos** (§8.4).
+
+**Los services siguen sin conocerse**: ningún service crea, importa ni llama a otro. La coordinación se hace un piso más arriba, a la vista y con nombre propio. **La estructura del consumer uno a uno no cambia**: el coordinador es una forma distinta, con nombre propio (R49).
+
 > [!NOTE]
 >
 > **Los dos estándares fijos**
@@ -96,6 +111,8 @@ El consumer es un estándar fijo e independiente de la tecnología, y más estri
 > captura errores en su frontera, mapea con origin y adapter.
 >
 > Consumer     → recibe únicamente su service rule vía injection y delega.
+>
+> Consumer coordinador → recibe los service rules declarados, nombrados por dominio, y coordina sin decidir.
 >
 > Lo único que varía por tecnología es el interior de los métodos del service use.
 

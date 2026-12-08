@@ -135,14 +135,15 @@ Los barrel files siguen exactamente la misma regla posicional que cualquier otro
 | `core/rules/services/` | `services_rules.dart` | `services → rules` |
 | `core/rules/consumers/` | `consumers_rules.dart` | `consumers → rules` |
 | `core/rules/data/` | `data_rules.dart` | `data → rules` |
+| `core/rules/policies/` | `policies_rules.dart` | `policies → rules` |
 | `core/rules/responses/` | `responses_rules.dart` | `responses → rules` |
 | `core/uses/services/` | `services_uses.dart` | `services → uses` |
 | `core/uses/origins/` | `origins_uses.dart` | `origins → uses` |
 | `core/uses/adapters/` | `adapters_uses.dart` | `adapters → uses` |
 | `core/rules/services/tasks/` | `tasks_services_rules.dart` | `tasks → services → rules` |
-| `core/rules/consumers/tasks/` | `tasks_consumers_rules.dart` | `tasks → consumers → rules` |
+| `core/rules/consumers/tasks/` | `tasks_consumer_rule.dart` | `un solo archivo: es su barril compuesto` |
 | `core/uses/services/tasks/` | `tasks_services_uses.dart` | `tasks → services → uses` |
-| `core/uses/origins/tasks/` | `tasks_origins_uses.dart` | `tasks → origins → uses` |
+| `core/uses/origins/tasks/` | `tasks_origin_use.dart` | `un solo archivo: es su barril compuesto` |
 | `interface/` | `interface.dart` | `1 nivel, único por definición` |
 | `interface/shared/` | `shared_interface.dart` | `1 nivel, único por definición` |
 | `interface/shared/injections/` | `injections_shared.dart` | `injections → shared` |
@@ -158,6 +159,7 @@ tasks_service_rule.dart    →   clase:  TasksServiceRule   (abstracta)
 tasks_service_use.dart     →   clase:  TasksServiceUse
 tasks_consumer_rule.dart   →   clase:  TasksConsumerRule
 tasks_data_rule.dart       →   clase:  TasksDataRule
+trash_policy_rule.dart     →   clase:  TrashPolicyRule
 tasks_origin_use.dart      →   clase:  TasksOriginUse
 tasks_adapter_use.dart     →   clase:  TasksAdapterUse
 ```
@@ -168,6 +170,10 @@ tasks_adapter_use.dart     →   clase:  TasksAdapterUse
 - El nombre de esa clase es siempre la versión capitalizada del nombre del archivo.
 - Clases auxiliares pequeñas (excepciones, tipos de soporte) pueden convivir en el mismo archivo, pero no son la clase principal.
 
+**Una clase auxiliar lleva el nombre de su papel** (`…Exception`, `…Step`, `…Result`), **nunca el sufijo de un elemento de Kitsune** (`…ServiceUse`, `…DataRule`, `…PolicyRule`…). Ese sufijo afirma que la clase **es** ese elemento, y una auxiliar no lo es.
+
+**«Pequeña» se refiere a su papel, no a su tamaño.** Una clase auxiliar **sirve a la principal de su archivo y no se usa fuera de él**; mientras sea así, se queda en ese archivo, aunque sea larga. Si se usa fuera, ya no es auxiliar.
+
 | ✓  Correcto | ✗  Incorrecto |
 |---|---|
 | `tasks_service_rule.dart  →  class TasksServiceRule` | `tasks_service_rule.dart  →  class ServiceTasks` |
@@ -176,7 +182,7 @@ tasks_adapter_use.dart     →   clase:  TasksAdapterUse
 
 ### Excepción: tipo algebraico de respuesta
 
-El único caso donde un archivo contiene múltiples clases principales es el archivo de respuesta del sistema, que por diseño alberga el tipo algebraico completo: la clase abstracta base, la clase de éxito, la clase de fallo y el tipo centinela sin payload. Esto es una excepción estructural única no un patrón a replicar.
+El único caso donde un archivo contiene múltiples clases principales es el archivo de respuesta del sistema, que por diseño alberga el tipo algebraico completo: la clase abstracta base, la clase de éxito, la clase de fallo y el tipo centinela sin payload. Esto es una excepción estructural única, no un patrón a replicar.
 
 ## 6.4 Métodos y funciones
 

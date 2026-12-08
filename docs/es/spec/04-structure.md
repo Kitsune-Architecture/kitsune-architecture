@@ -81,9 +81,12 @@ core/
     │                                                     (ResponseRule, Success, Failure, Unit)
     ├── data/                                          ← Estructura
     │   ├── [dominio]/                                 ← Dominio con un solo archivo
-    │   │   ├── [dominio]_data_rule.dart               ← va directo, sin container/
-    │   │   └── [dominio]_data_rules.dart              ← barrel del dominio
+    │   │   └── [dominio]_data_rule.dart               ← barrel compuesto del Dominio
     │   └── data_rules.dart                            ← barrel de la estructura
+    ├── policies/                                      ← Estructura
+    │   ├── [dominio]/                                 ← Dominio con un solo archivo
+    │   │   └── [dominio]_policy_rule.dart             ← barrel compuesto del Dominio
+    │   └── policies_rules.dart                        ← barrel de la estructura
     ├── services/                                      ← Estructura
     │   ├── [dominio]/                                 ← Dominio con varios archivos
     │   │   ├── container/                             ← Genérico
@@ -93,8 +96,7 @@ core/
     │   └── services_rules.dart                        ← barrel de la estructura
     ├── consumers/                                     ← Estructura
     │   ├── [dominio]/                                 ← Dominio con un solo archivo
-    │   │   ├── [dominio]_consumer_rule.dart           ← va directo, sin container/
-    │   │   └── [dominio]_consumers_rules.dart         ← barrel del dominio
+    │   │   └── [dominio]_consumer_rule.dart           ← barrel compuesto del Dominio
     │   └── consumers_rules.dart                       ← barrel de la estructura
     └── rules_core.dart                                ← barrel de la sub-capa
 ```
@@ -103,6 +105,7 @@ core/
 |---|---|
 | responses/ | Tipo algebraico de respuesta del sistema (ResponseRule\<T>, SuccessResponseRule, FailureResponseRule y Unit) junto con la taxonomía de fallos tipados. No se divide por dominio funcional: el tipo base vive en el barrel compuesto de la estructura y los fallos en su propio Dominio. |
 | data/ | Data rules: modelos de dominio limpios. Las entidades internas del sistema, ya transformadas desde el dato crudo. |
+| policies/ | Policy rules: las reglas de negocio puras de un dominio. Deciden sobre data rules y valores simples y devuelven data rules y valores simples. No acceden a infra/, no tienen estado, no conocen el framework y no producen la respuesta universal. |
 | services/ | Interfaces de servicios. Definen el contrato que toda implementación concreta debe cumplir. |
 | consumers/ | Consumers: clases que encapsulan el uso de un service rule. Dependen de la abstracción y reciben la implementación concreta al instanciarse vía injection. |
 
@@ -130,7 +133,13 @@ core/
                                                         (ResponseRule, Success, Failure, Unit)
 ```
 
-Los fallos de la taxonomía base son globales y no se dividen por dominio. Un dominio puede definir sus propios fallos específicos cuando lo necesite, y en ese caso viven junto al dominio.
+Los fallos de la taxonomía son globales y no se dividen por dominio. **Un fallo propio refina siempre uno de los cinco tipos base**: es uno de ellos, dicho con más precisión. **Vive en la taxonomía, junto a ellos, y no hay un sexto tipo.**
+
+- **Quien resuelve por los cinco tipos no nota nada**: un fallo propio sigue siendo, por ejemplo, un conflicto. Quien necesita más precisión lo distingue por su tipo, nunca por su texto.
+- **Un fallo propio lleva datos simples** (texto, números, otro fallo), **nunca un tipo de un dominio**: la taxonomía es de todos y no conoce ninguno.
+- **Lo que un dominio sí define es la clave de sus fallos** (§5.3): **por qué** ocurrió en ese dominio. Una clave no es un fallo, y por eso no hace falta un tipo nuevo para cada motivo.
+
+La respuesta es universal y **interface/** resuelve por los cinco tipos de forma exhaustiva. Un fallo que viviera junto a su dominio no entraría en esa resolución: sería un sexto tipo, o **interface/** tendría que conocer cada dominio para saber que existe.
 
 ### core/uses/: Implementaciones concretas
 
@@ -165,7 +174,7 @@ core/
 
 ### core/infra/: Infraestructura
 
-Implementa el acceso a recursos externos: bases de datos, APIs externas u otros servicios de infraestructura. En **uses/** consulta **infra/** para obtener o persistir datos. Sus Estructuras no son fijas se crean según las necesidades del proyecto, una por cada recurso externo que el sistema utilice.
+Implementa el acceso a recursos externos: bases de datos, APIs externas u otros servicios de infraestructura. En **uses/** consulta **infra/** para obtener o persistir datos. Sus Estructuras no son fijas: se crean según las necesidades del proyecto, una por cada recurso externo que el sistema utilice.
 
 ```text
 core/
@@ -204,6 +213,10 @@ core/
 │   │   ├── [dominio]/                                 ← Dominio con un solo archivo
 │   │   │   └── [dominio]_data_rule.dart               ← barrel compuesto del Dominio
 │   │   └── data_rules.dart                            ← barrel de la estructura
+│   ├── policies/                                      ← Estructura
+│   │   ├── [dominio]/                                 ← Dominio con un solo archivo
+│   │   │   └── [dominio]_policy_rule.dart             ← barrel compuesto del Dominio
+│   │   └── policies_rules.dart                        ← barrel de la estructura
 │   ├── services/                                      ← Estructura
 │   │   ├── [dominio]/                                 ← Dominio con varios archivos
 │   │   │   ├── container/                             ← Genérico
@@ -254,7 +267,7 @@ Todas las implementaciones de **interface/** comparten dos características inva
 - Siempre contiene una sub-capa **shared/** que centraliza los injections, el único lugar del sistema donde se decide qué implementación concreta de un service rule se usa.
 - Nunca contiene lógica de negocio. Todo lo que necesita de **core/** lo obtiene a través de los consumers expuestos por los injections de **shared/**.
 
-El resto de sub-capas las define cada implementación tecnológica según sus necesidades. La estructura interna de **interface/** es el único aspecto de Kitsune que no es universal es específico de cada documento de implementación.
+El resto de sub-capas las define cada implementación tecnológica según sus necesidades. La estructura interna de **interface/** es el único aspecto de Kitsune que no es universal: es específico de cada documento de implementación.
 
 ### shared/injections/: el punto de conexión entre interface/ y core/
 
@@ -280,3 +293,24 @@ La frontera es firme: **logic/** solo consume consumers y coordina, y en fronten
 ### presenters/: la salida hacia el cliente
 
 La forma que ve el cliente externo, por ejemplo el cuerpo de una respuesta HTTP, es un asunto de entrega y no de dominio. Vive en **interface/**, nunca en el data rule, que permanece agnóstico del transporte. Un presenter toma un data rule y produce la forma de salida que el cliente espera.
+
+## 4.5 Las dos fronteras con el exterior
+
+**infra/** es el acceso a recursos externos (§4.3) e **interface/** es el punto de entrada y salida del sistema (§4.4). Las dos hablan con algo de fuera, y esto es lo que las separa: **el sistema tiene dos fronteras con el exterior, y cada una es de una capa.**
+
+- **core/ habla con aquello de lo que el sistema depende**: el disco, la base de datos, el sistema operativo, otro servicio. Es el acceso a recursos externos de **infra/**, para obtener o guardar datos o para pedirle algo, y por eso funciona igual en un proyecto frontend que en uno backend. **Y decide el trabajo**: las reglas de negocio son suyas.
+- **interface/ habla con quien usa el sistema**: una persona, desde una pantalla o una línea de comandos, **u otro sistema que lo consume** por una API. Recibe lo que se le pide, se lo pasa a **core/** y entrega lo que **core/** contesta. **No decide el trabajo**: lo pide y lo entrega.
+
+| En un taller de venta y mecánica de autos | Capa |
+|---|---|
+| El mostrador: atiende al cliente y le entrega el auto vendido o reparado | interface/ |
+| El proveedor de repuestos, la empresa de seguridad: aquello de lo que el taller depende | core/, en infra/ |
+| El taller por dentro: qué reparación toca, con qué piezas, a qué precio | core/, en sus reglas |
+
+**core/** no entrega nada al cliente, pero decide el trabajo; el mostrador lo entrega, pero no decide cómo se hizo. **El cliente puede ser otra empresa** que compra con un sistema propio: sigue siendo el mostrador quien la atiende.
+
+**Un paquete de fuera**, cuya estructura no controla el proyecto: si trabaja con lo de las dos capas pero **su salida es la de interface/**, se usa directamente en **interface/**. Ese camino ya lo hace el paquete solo, y **core/** nunca toca **interface/**. **Pasa por core/ solo si hay una razón**: que el sistema tenga que hacer lo suyo con sus propias reglas, como crear sus carpetas o sus archivos con una forma propia. Por ejemplo, el diálogo de guardar un archivo, abrir un enlace o reproducir un vídeo se usan en **interface/**; la base de datos, las rutas de los datos y las copias comprimidas pasan por **core/**. **Y un mismo gesto puede tocar las dos**: una descarga pregunta dónde guardarse con el diálogo, en **interface/**, y le pide a **core/** el nombre seguro y dónde entra en el proyecto.
+
+**Lo que el proyecto implementa él mismo se reparte por capas**: lo que es de **core/**, a **core/**; la configuración, a **configs/**; y la entrada y salida con quien usa el sistema, a **interface/**. **Lo que habla con el sistema operativo**, por la vía que el lenguaje ofrezca para llamar a sus bibliotecas, **es un recurso del que se depende y va en infra/**, aunque lo que pida no sea un dato: por ejemplo, en `core/infra/native/`, calcular una huella con la biblioteca del sistema, cambiar el material de la ventana o traer al frente otra instancia de la aplicación. **La pregunta que lo decide no es si el resultado se ve, sino si el código depende del framework de interface/.** Lo que no depende de él y habla con un recurso externo es **infra/**.
+
+**Lo que esas piezas deciden** (si un enlace se abre, qué entra al pegar, qué proyecto tiene abierto otra instancia) **es de las reglas de core/**: **interface/** lo pide y lo entrega.

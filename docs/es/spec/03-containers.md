@@ -168,6 +168,14 @@ auth/             →  auth_services_rules.dart   (contexto del padre si hay amb
 
 Barril compuesto de archivo único: cuando un Dominio o un Nombre tiene un solo archivo real, ese archivo es a la vez el elemento y el punto de acceso público del contenedor, es decir, su barril compuesto. No se crea un barril separado a su lado. El barril separado, un barril normal con su container/, solo aparece cuando hay dos o más archivos reales.
 
+**Qué hace un barril compuesto.** Un barril compuesto reúne su contenedor: **importa las partes que necesita para hacer su trabajo, y re-exporta solo lo que un nivel superior necesita alcanzar**. No está obligado a re-exportar todo lo que tiene dentro, ni a re-exportar nada.
+
+Un ejemplo con un layout: su archivo importa sus vistas, su lógica y sus páginas para montarse, **y exporta sus páginas**, porque el router vive fuera y tiene que poder nombrarlas. **La página de una pantalla suelta no exporta nada**, porque nadie por encima necesita sus partes. Las dos cosas son correctas.
+
+La diferencia con el barril normal, entonces, no es que uno exporte y el otro no: es que **el compuesto además contiene el elemento principal de su contenedor**, y por eso decide qué sale y qué se queda dentro.
+
+**Por qué existe una carpeta con un solo archivo visible.** Los archivos generados **no cuentan para Kitsune**: no crean un `container/`, no llevan barril y no se editan. **Pero existen en el disco.** Una carpeta por elemento (`logic/auth/auth_logic.*`) es lo que mantiene el orden cuando a su lado vive su generado. No es una excepción: es la razón de que el Dominio siga siendo una carpeta aunque solo tenga un archivo propio.
+
 > [!NOTE]
 >
 > **Regla de los barrel files**

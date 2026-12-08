@@ -24,9 +24,16 @@ Kitsune se relaciona directamente con corrientes conocidas. Este mapa acelera el
 | adapter | Mapper o capa anticorrupción |
 | presenter | DTO de salida o Presenter |
 | Referencia por identificador | Aislamiento entre bounded contexts (DDD) |
+| rules/policies/ | Domain services o specifications (DDD) |
+| Consumer coordinador | Application service que orquesta varios casos de uso |
+| Shared kernel | Shared kernel (DDD) |
+| Modelo de lectura | Read model (CQRS), aplicado entre dominios |
+| Comprobante | Tipo testigo: un valor que solo existe si algo ocurrió antes |
+| Compensación | Acción compensatoria de una saga |
+| Clave de un fallo | Código de error de dominio, traducido en la presentación (i18n) |
 
 ## Qué adopta y qué deja fuera Kitsune
 
-- Adopta: los errores tipados, el vocabulario de puertos para los service rules, el tipo Result como retorno universal, y el aislamiento entre contextos mediante referencia por identificador.
-- Deja fuera de forma deliberada: los eventos de dominio y el bus de eventos, porque prefiere la coordinación explícita en logic/; y los puertos de infraestructura del hexagonal completo, porque mantiene la dependencia directa de uses/ hacia infra/.
-- Queda latente y sin formalizar: la separación entre comandos y consultas, que la nomenclatura de los services ya insinúa.
+- Adopta: los errores tipados, el vocabulario de puertos para los service rules, el tipo Result como retorno universal, el aislamiento entre contextos mediante referencia por identificador, las reglas de negocio puras separadas del caso de uso y el shared kernel acotado.
+- Deja fuera de forma deliberada: los eventos de dominio y el bus de eventos, porque prefiere la coordinación explícita, en logic/ o en un consumer coordinador con nombre propio; y los puertos de infraestructura del hexagonal completo, porque mantiene la dependencia directa de uses/ hacia infra/.
+- Formaliza solo en parte la separación entre comandos y consultas: una lectura no produce efectos persistentes (R46) y los datos de otro dominio se leen con un modelo de lectura propio (R44), pero un mismo dominio no separa su modelo de escritura del de lectura.

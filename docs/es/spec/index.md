@@ -1,5 +1,5 @@
 ---
-title: "Kitsune Architecture 2.0 · Documentación Base"
+title: "Kitsune Architecture 2.1 · Documentación Base"
 ---
 ![Kitsune Architecture](images/cover.png)
 
@@ -7,7 +7,7 @@ title: "Kitsune Architecture 2.0 · Documentación Base"
 
 **Documentación Base** · Guía de estructura, principios y reglas fundamentales
 
-Versión 2.0 · 2026
+Versión 2.1 · 2026
 
 
 ## Índice de contenidos

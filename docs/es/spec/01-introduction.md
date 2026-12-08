@@ -45,6 +45,6 @@ Kitsune aplica de forma idéntica a proyectos backend y frontend. El core del si
 
 Kitsune no es un conjunto de recomendaciones ni una guía de estilo opcional. Es una arquitectura con reglas obligatorias. Todo proyecto que adopte Kitsune debe cumplir íntegramente con su estructura de contenedores, sus convenciones de nomenclatura y las reglas que gobiernan las relaciones entre contenedores.
 
-La flexibilidad existe, pero está delimitada. Kitsune permite extender la estructura, agregar contenedores de dominio, subdividir contenedores que crecen, adaptar la capa de interfaz al context, pero siempre dentro de los límites que la arquitectura define explícitamente. Ninguna extensión puede romper la jerarquía ni las reglas fundamentales.
+La flexibilidad existe, pero está delimitada. Kitsune permite extender la estructura, agregar contenedores de dominio, subdividir contenedores que crecen, adaptar la capa de interfaz al contexto, pero siempre dentro de los límites que la arquitectura define explícitamente. Ninguna extensión puede romper la jerarquía ni las reglas fundamentales.
 
 Esta obligatoriedad no es rigidez arbitraria. Es la garantía de que Kitsune cumple su promesa: un sistema que puede crecer durante años sin perder su orden estructural, donde cualquier desarrollador, sin importar cuándo se incorpore al proyecto, pueda orientarse con rapidez y contribuir con confianza.

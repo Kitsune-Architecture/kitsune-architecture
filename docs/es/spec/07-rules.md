@@ -45,13 +45,13 @@ Un Dominio puede anidarse dentro de otro Dominio para modelar jerarquías del do
 
 ### R6 · Nombre solo contiene Genérico
 
-Un contenedor de tipo Nombre agrupa variantes de un mismo elemento (ej. buttons/ > primary/, buttons/ > secondary/). Sus único hijos es un contenedor Genérico.
+Un contenedor de tipo Nombre agrupa variantes de un mismo elemento (ej. buttons/ > primary/, buttons/ > secondary/). Su único hijo es un contenedor Genérico.
 
 <a id="r7"></a>
 
 ### R7 · Genérico siempre se llama container/ y no tiene hijos
 
-El contenedor Genérico es el ultimo nivel del árbol. Solo contiene archivos de código. Su nombre es siempre container/ sin excepción.
+El contenedor Genérico es el último nivel del árbol. Solo contiene archivos de código. Su nombre es siempre container/ sin excepción.
 
 Referencia rápida de la jerarquía completa:
 
@@ -59,7 +59,7 @@ Referencia rápida de la jerarquía completa:
 |---|---|---|
 | **`Capa`** | `core/ · interface/ · configs/` | `Fijas. Exactamente estas tres, ni más ni menos.` |
 | **`Sub-capa`** | `rules/ uses/ infra/ en core · app/ shared/ pages/ en interface` | `En core son fijas. En interface varían por tecnología. configs/ no tiene sub-capa: va directo a Estructura.` |
-| **`Estructura`** | `services/ data/ consumers/ responses/ · components/ routes/` | `Fijas en rules/ y uses/. Varían en infra/, configs/ e interface/.` |
+| **`Estructura`** | `services/ data/ policies/ consumers/ responses/ · components/ routes/` | `Fijas en rules/ y uses/. Varían en infra/, configs/ e interface/.` |
 | **`Dominio`** | `tasks/ · auth/ · payments/` | `El único que crea el equipo libremente. Puede contener sub-Dominios: es la única recursividad.` |
 | **`Nombre`** | `buttons/ · cards/ · fields/` | `Opcional. Solo cuando la cantidad de elementos justifica agrupar por categoría.` |
 | **`Genérico`** | `container/` | `Solo si hay más de un archivo real. Nunca tiene barrel propio.` |
@@ -67,7 +67,7 @@ Referencia rápida de la jerarquía completa:
 
 ## 7.2 Barrel files
 
-Los barrel files son los puntos de exportación de cada contenedor. Su presencia o ausencia no es opcional está determinada por el tipo de contenedor.
+Los barrel files son los puntos de exportación de cada contenedor. Su presencia o ausencia no es opcional: está determinada por el tipo de contenedor.
 
 <a id="r8"></a>
 
@@ -85,7 +85,9 @@ container/ no tiene archivo barrel. Sus archivos son exportados por el barrel de
 
 ### R10 · Los barrels compuestos tienen código principal además de re-exportar
 
-Algunos barrels además de re-exportar contienen la definición principal del elemento la app, el router, el layout. Son barrels compuestos. La regla posicional aplica igual. También es barril compuesto el archivo único de un Dominio o Nombre: si la posición tiene un solo archivo real, ese archivo es su propio barril y no se crea uno separado.
+Algunos barrels además de re-exportar contienen la definición principal del elemento: la app, el router, el layout. Son barrels compuestos. La regla posicional aplica igual. También es barril compuesto el archivo único de un Dominio o Nombre: si la posición tiene un solo archivo real, ese archivo es su propio barril y no se crea uno separado.
+
+Un barril compuesto reúne su contenedor: importa las partes que necesita para hacer su trabajo, y re-exporta solo lo que un nivel superior necesita alcanzar. No está obligado a re-exportar todo lo que tiene dentro, ni a re-exportar nada (§3.3).
 
 <a id="r11"></a>
 
@@ -107,9 +109,7 @@ core/ es el núcleo autónomo del sistema. Desconoce completamente a interface/.
 
 ### R13 · interface/ solo accede a core/ a través de consumer rules
 
-El punto de entrada de interface/ no instancia services, no accede a origins ni adapters,
-
-no conoce infra/. El consumer rule es la única interfaz pública de core/ hacia interface/.
+El punto de entrada de interface/ no instancia services, no accede a origins ni adapters, no conoce infra/. El consumer rule es la única interfaz pública de core/ hacia interface/.
 
 <a id="r14"></a>
 
@@ -147,9 +147,9 @@ interface/ no llama directamente a services ni a infra/. El service use no retor
 
 <a id="r19"></a>
 
-### R19 · Todo elemento del core responde con ResponseRule\<T> y nunca lanza excepciones
+### R19 · Toda operación que un service o un consumer expone responde con ResponseRule\<T> y nunca lanza excepciones
 
-Los errores se capturan en uses/, principalmente en el service use, y se convierten en un fallo tipado dentro de FailureResponseRule. Ninguna excepción se propaga fuera de core/. Esto aplica tanto a las operaciones puntuales como a las continuas: en una operación de tiempo real cada emisión es también un ResponseRule\<T>.
+Los errores se capturan en uses/, principalmente en el service use, y se convierten en un fallo tipado dentro de FailureResponseRule. Ninguna excepción se propaga fuera de core/. Esto aplica tanto a las operaciones puntuales como a las continuas: en una operación de tiempo real cada emisión es también un ResponseRule\<T>. Los demás elementos de core/ (data rules, policies, origins, adapters) **no son operaciones**: devuelven sus propios tipos, y el service es quien produce la respuesta (R29).
 
 <a id="r20"></a>
 
@@ -171,7 +171,13 @@ Cada elemento del sistema tiene una y solo una responsabilidad. Añadir responsa
 
 ### R22 · Data rule: solo estructura de datos del dominio
 
-Un data rule no tiene lógica de negocio, no accede a infra/, no depende de frameworks. Es un modelo de datos puro con constructor privado, factories semánticas y copyWith.
+Un data rule no tiene lógica de negocio, no accede a infra/, no depende de frameworks. Es un modelo de datos puro con constructor privado, factories semánticas y copyWith. **Puede tener getters que derivan un valor de sus propios campos** (`isDeleted`); **no puede decidir sobre otros datos, sobre una colección ni sobre el tiempo**: eso es una policy (R41).
+
+**Y puede tener lo que sirve a eso, siempre sobre sus propios campos**: funciones auxiliares privadas de una factory o de un getter; **su forma canónica** (normalizarse, e imponer sus invariantes sobre sus propias colecciones); **leer y escribir su forma guardada**; y variantes de copyWith con nombre. La frontera no se mueve: la pregunta es siempre *sobre qué decide*, no cuántas funciones tiene. **Una factory que recorre datos ajenos para decidir algo no es una factory, aunque devuelva su propio tipo**: es una policy que devuelve un data rule.
+
+**Y una consulta sobre sus propias coordenadas**: un dato que **apunta a otro** (una posición a un bloque, una selección a dos posiciones) puede resolverse contra el documento al que apunta, por ejemplo qué extremo va primero o qué contenedor nombra. **Siempre que solo lea.** Si escribe o elige entre opciones del producto, es una policy.
+
+**Cómo se reconoce que elige**: la consulta dice **qué es** el dato, nunca **qué hará el producto con él**. La prueba es una pregunta: ***si el producto cambiara de opinión sobre cómo se comporta, ¿cambiaría esta respuesta?*** Si cambiaría, es una policy, y la interfaz la pide por un consumer (R42), **aunque solo lea**. «Solo lee» es necesario, no suficiente: una regla de comportamiento que lee sigue siendo una regla.
 
 <a id="r23"></a>
 
@@ -183,7 +189,7 @@ El origin use refleja la estructura de la fuente externa (tabla, respuesta de AP
 
 ### R24 · Adapter use: solo transformar origin use ↔ data rule
 
-El adapter use no accede a infra/, no tiene estado, no toma decisiones de negocio. Solo convierte estructuras: toDataRule() en lectura y, si el payload lo justifica, toWriteOrigin() en escritura, que contiene únicamente campos de escritura.
+El adapter use no accede a infra/, no tiene estado, no toma decisiones de negocio. Solo convierte estructuras: toDataRule() en lectura y, si el payload lo justifica, toWriteOrigin() en escritura, que contiene únicamente campos de escritura. **Ante lo que no puede convertir, lo declara con un resultado tipado y no decide qué se hace con ello** (§5.4).
 
 <a id="r25"></a>
 
@@ -207,11 +213,7 @@ El injection no contiene lógica de negocio ni condiciones. Solo instancia el co
 
 ### R28 · Punto de entrada: coordinar estado o respuesta, no implementar negocio
 
-El punto de entrada de interface/ invoca consumers a través del injection, procesa el
-
-ResponseRule\<T> y actualiza el estado o retorna la respuesta. No sabe nada de
-
-services, origins, adapters ni infra/.
+El punto de entrada de interface/ invoca consumers a través del injection, procesa el ResponseRule\<T> y actualiza el estado o retorna la respuesta. No sabe nada de services, origins, adapters ni infra/.
 
 <a id="r29"></a>
 
@@ -241,13 +243,13 @@ Hacia la fuente solo viajan valores simples o una representación de escritura c
 
 ### R33 · La estructura del service use y del consumer es fija e independiente de la tecnología
 
-Solo varía la implementación interna de los métodos del service use. El consumer es aún más estricto: recibe únicamente su service rule vía injection.
+Solo varía la implementación interna de los métodos del service use. El consumer es aún más estricto: recibe únicamente su service rule vía injection. El consumer coordinador es otra forma, con nombre propio (R49).
 
 <a id="r34"></a>
 
 ### R34 · Los service uses son atómicos y la coordinación vive en logic/
 
-Un service use nunca llama a otro service use. Coordinar varios casos de uso, incluida la comunicación entre dominios, es responsabilidad de logic/.
+Un service use nunca llama a otro service use. Coordinar varios casos de uso, incluida la comunicación entre dominios, es responsabilidad de logic/. Cuando una operación necesita algo de otro dominio, el mecanismo lo decide la tabla del §5.8 bis.
 
 <a id="r35"></a>
 
@@ -271,7 +273,7 @@ El data rule permanece agnóstico del transporte. Un presenter en interface/ pro
 
 ### R38 · Un data rule nunca embebe el data rule de otro dominio
 
-Las entidades de otros dominios se referencian por identificador. Solo los value objects verdaderamente transversales se comparten en el shared kernel.
+Las entidades de otros dominios se referencian por identificador. Solo los conceptos verdaderamente transversales se comparten, declarados como shared kernel (§5.10): un data rule puede importar el de un dominio del kernel.
 
 <a id="r39"></a>
 
@@ -285,6 +287,60 @@ Se incluye siempre la cadena completa de dominios hasta la estructura, sin conta
 
 Caché y reintentos viven en infra/. El logging de errores va en la frontera de error del service use. La autorización y el logging de petición van en la frontera de interface/. Un logger es simplemente otra infraestructura que el service sostiene.
 
+<a id="r41"></a>
+
+### R41 · La lógica de negocio pura vive en policy rules
+
+Una regla que decide sobre varios datos, sobre una colección o sobre el tiempo, y que no necesita recursos externos, es una policy de su dominio. **No es un método de un data rule** (R22) **ni se duplica en cada service que la usa.**
+
+<a id="r42"></a>
+
+### R42 · Solo el service use invoca policy rules
+
+Ni interface/, ni el consumer, ni el adapter, ni el data rule, ni infra/. **Si interface/ necesita lo que una policy calcula, lo pide por un consumer**, de forma inmediata si no espera a nada (§5.6).
+
+<a id="r43"></a>
+
+### R43 · Una policy rule solo conoce los data rules de su dominio y los del shared kernel
+
+No llama a services ni a otras policies de otros dominios. **La puede invocar el service use de cualquier dominio.**
+
+<a id="r44"></a>
+
+### R44 · Un service use lee datos persistidos de otro dominio solo a través de infra/ y con su propio modelo de lectura
+
+El modelo de lectura es un origin, un adapter y un data rule de su dominio. Nunca con los elementos del otro dominio, nunca a través de su service y nunca para escribir (§5.10).
+
+<a id="r45"></a>
+
+### R45 · Una precondición obligatoria en otro dominio la coordina el consumer coordinador, y la operación la exige como comprobante
+
+El service que posee la operación no llama a nadie: no puede ejecutarse sin el comprobante (§5.9, R48).
+
+<a id="r46"></a>
+
+### R46 · Una operación de lectura no produce efectos persistentes sobre los datos del dominio
+
+El mantenimiento (podar, reparar, compactar) **es una operación propia del service**, y se invoca explícitamente. **Los concerns transversales de infra/** (una caché que se llena al leer, un log, una métrica técnica) **no son efectos de dominio** y no cuentan (§7.6).
+
+<a id="r47"></a>
+
+### R47 · Un efecto secundario no atómico en otro dominio lo escribe el service que posee la operación, solo con valores simples y a través de infra/
+
+Sin elementos del otro dominio. **Su fallo no rompe la operación y se registra en la frontera de error del service.** Nunca condiciona el resultado de la operación: si lo condiciona, es atómico (§5.9) o es una precondición (R45). Cuál toca lo dice la tabla del §5.8 bis.
+
+<a id="r48"></a>
+
+### R48 · El comprobante
+
+Cuando una operación no puede hacerse sin que otro dominio haya hecho lo suyo, **lo exige en su firma como un dato que solo emite ese dominio**. Sin él no compila, así que nadie puede olvidarlo. **Solo lo expone el consumer coordinador**, y **solo lo construye su dominio**.
+
+<a id="r49"></a>
+
+### R49 · Un consumer coordinador es miembro del dominio que posee la operación, se nombra por su caso de uso y nombra sus contratos por dominio
+
+Coordina, no decide (§2.3). **Solo en pares declarados y sin ciclos** (§8.4).
+
 ## 7.6 Concerns transversales
 
 Kitsune no añade una capa de aspectos ni de decoradores para los concerns transversales, como el logging, la autorización, la caché, la telemetría o la validación. Un decorador, es decir un service que envuelve a otro service, rompería la estructura fija del service y del consumer. En su lugar, cada concern cae en un lugar que ya existe en la arquitectura.
@@ -296,20 +352,17 @@ Kitsune no añade una capa de aspectos ni de decoradores para los concerns trans
 | Logging de petición y autorización de petición | En la frontera de interface/, mediante middlewares o guardas de ruta, que cortan antes de llegar al consumer. |
 | Autorización de negocio | Una comprobación dentro del service, o una infraestructura de autorización que el service consulta. |
 | Validación de formato | En la frontera de interface/, antes del consumer. |
-| Validación de negocio | Dentro del service. |
+| Validación de negocio | Se decide dentro del service. Si la regla es reutilizable, se calcula en una policy (R41). |
+| Lo que se le dice a la persona, y en qué idioma | En interface/, a partir del tipo y la clave del fallo. core/ no escribe frases para personas (§5.3). |
 
 Un logger o un servicio de autorización es, simplemente, otra infraestructura que el service sostiene cuando hace falta. Así se mantiene intacta la estructura fija del service.
 
 > [!IMPORTANT]
 >
-> **La pregunta de validación de** Kitsune
+> **La pregunta de validación de Kitsune**
 >
 > Ante cualquier decisión de diseño, Kitsune tiene una pregunta de validación:
 >
-> ¿Este elemento está haciendo exactamente lo que le corresponde
+> ¿Este elemento está haciendo exactamente lo que le corresponde y solo lo que le corresponde, en el lugar que le corresponde?
 >
-> y solo lo que le corresponde, en el lugar que le corresponde?
->
-> Si la respuesta es no, la implementación viola las reglas fundamentales,
->
-> independientemente de si el código compila y funciona correctamente.
+> Si la respuesta es no, la implementación viola las reglas fundamentales, independientemente de si el código compila y funciona correctamente.
