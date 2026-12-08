@@ -396,6 +396,7 @@ String hashFile(String path) {
     '.html',
     '.css',
     '.dart',
+    '.js',
   };
   final file = File(path);
   if (text.contains(p.extension(path).toLowerCase())) {
@@ -573,6 +574,7 @@ List<String> _publicTextFiles(DocsRepo repo) {
     '.html',
     '.css',
     '.dart',
+    '.js',
   };
   final out = <String>[
     for (final f in repo.filesUnder(repo.docsDir))
