@@ -1,5 +1,5 @@
 ---
-source_hash: dc4b9c1cb6d717cc90bb891ccb94575974760cff9b25e60ccebb5f907038dc94
+source_hash: bbc99929329fe5c8810b1529e3c02fefd43dae7e7d9f3464791c860eb8043190
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -296,7 +296,7 @@ Error handling has a single, explicit boundary, so that the universal response i
 - **Showing the failure is optional**, and the developer decides it. **A failure with neither key nor message is valid**: it states its type.
 - **The message is technical**: it serves the log (§7.6) and **is not what is shown**. It is no longer mandatory. The same holds for the optional message of a success.
 - **What is caught from an outside resource is logged at the error boundary and does not travel** in the failure.
-- **The norm does not impose the form, only the principle.** The key can be **the type** of a failure of its own (§4.3) or **a code of the domain's own**, and the translation is that of each technology. The forms for each one go as guidance in its implementation.
+- **The norm does not impose the form, only the principle.** The key can be **the type** of a failure of its own (§4.3) or **a code of the domain's own**, and the translation is that of each technology. The forms for each one go as guidance in its implementation: in Flutter, [Failures: the key and the sentence](../implementations/flutter/kitsune-flutter.md#failures-the-key-and-the-sentence).
 
 **Without breaking v2**: a failure that used to be built with its message is still built the same way. What changes is that the text no longer reaches the person. How it stops being mandatory depends on the language: in Dart, the message becomes **positional and optional**, and a key, if there is one, comes in through a named constructor, because Dart does not allow mixing optional positional parameters with named ones.
 

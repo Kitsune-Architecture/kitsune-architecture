@@ -295,7 +295,7 @@ El manejo de errores tiene una frontera única y explícita, para que la respues
 - **Mostrar el fallo es opcional**, y lo decide quien desarrolla. **Un fallo sin clave ni mensaje es válido**: dice su tipo.
 - **El mensaje es técnico**: sirve para el registro (§7.6) y **no es lo que se muestra**. Deja de ser obligatorio. Lo mismo vale para el mensaje opcional de un éxito.
 - **Lo capturado de un recurso ajeno se registra en la frontera de error y no viaja** en el fallo.
-- **La norma no impone la forma, solo el principio.** La clave puede ser **el tipo** de un fallo propio (§4.3) o **un código propio** del dominio, y la traducción es la de cada tecnología. Las formas de cada una van como guía en su implementación.
+- **La norma no impone la forma, solo el principio.** La clave puede ser **el tipo** de un fallo propio (§4.3) o **un código propio** del dominio, y la traducción es la de cada tecnología. Las formas de cada una van como guía en su implementación: en Flutter, [Los fallos: la clave y la frase](../implementations/flutter/kitsune-flutter.md#los-fallos-la-clave-y-la-frase).
 
 **Sin romper la v2**: un fallo que se construía con su mensaje sigue construyéndose igual. Lo que cambia es que ese texto ya no llega a la persona. Cómo deja de ser obligatorio depende del lenguaje: en Dart, el mensaje pasa a ser **posicional y opcional**, y una clave, si la hay, entra por un constructor con nombre, porque Dart no deja mezclar parámetros opcionales posicionales con nombrados.
 
