@@ -32,11 +32,11 @@ String _landing(Site site) => '''
 
 [**Español**](es/)
 
-Kitsune es una arquitectura de organización estructural para proyectos de software: define dónde vive cada elemento del sistema, qué responsabilidad tiene y cómo se relaciona con los demás.
+Una forma de ordenar un proyecto de software para que siga siendo fácil de entender cuando crece.
 
 [**English**](en/)
 
-Kitsune is a structural organization architecture for software projects: it defines where each element of the system lives, what responsibility it has, and how it relates to the others.
+A way of organizing a software project so that it stays easy to understand as it grows.
 
 </div>
 ''';
@@ -53,15 +53,9 @@ String _home(Site site, String lang) {
       if (site.statusOf(v) == 'archived') v,
   ];
   final b = StringBuffer();
-  b.writeln('# Kitsune Architecture');
-  b.writeln();
-  b.writeln(
-    es
-        ? 'Kitsune es una arquitectura de organización estructural para proyectos de software. Define con precisión dónde vive cada elemento del sistema, qué responsabilidad tiene y cómo se relaciona con los demás, independientemente del lenguaje, framework o tecnología utilizada.'
-        : 'Kitsune is a structural organization architecture for software projects. It defines precisely where each element of the system lives, what responsibility it has, and how it relates to the others, independently of the language, framework, or technology used.',
-  );
-  b.writeln();
-  b.writeln(es ? '## La especificación' : '## The specification');
+  // The welcome (welcome.dart) has the title and tells what Kitsune is;
+  // this Markdown closes it with everything else.
+  b.writeln(es ? '## Las versiones' : '## The versions');
   b.writeln();
   b.writeln(
     es
@@ -90,12 +84,8 @@ String _home(Site site, String lang) {
   b.writeln(
     es
         ? '''- [Kitsune para Flutter](implementations/flutter/kitsune-flutter.md): la implementación para Flutter, normativa.
-- [Guía de Kitsune para Flutter](implementations/flutter/guide/index.md): paso a paso, construyendo el proyecto de ejemplo.
-- [Adoptar Kitsune](guides/adopting-kitsune.md): cómo se lleva Kitsune a un proyecto y cómo se mantiene ahí.
 - Migración: [de la 1 a la 2](migration/v1-to-v2.md) y [de la 2.0 a la 2.1](migration/v2.0-to-v2.1.md).'''
         : '''- [Kitsune for Flutter](implementations/flutter/kitsune-flutter.md): the implementation for Flutter, normative.
-- [Kitsune for Flutter guide](implementations/flutter/guide/index.md): step by step, building the example project.
-- [Adopting Kitsune](guides/adopting-kitsune.md): how Kitsune is brought into a project and how it is kept there.
 - Migration: [from 1 to 2](migration/v1-to-v2.md) and [from 2.0 to 2.1](migration/v2.0-to-v2.1.md).''',
   );
   b.writeln();

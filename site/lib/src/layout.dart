@@ -11,6 +11,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 
 import 'extensions.dart';
 import 'site.dart';
+import 'welcome.dart';
 
 final class SiteLayout implements PageLayout {
   const SiteLayout(this.site);
@@ -68,6 +69,8 @@ final class SiteLayout implements PageLayout {
               attributes: {'hreflang': other},
             ),
         script(src: site.url('site.js'), defer: true),
+        if (isHome && lang != null)
+          script(src: site.url('welcome.js'), defer: true),
       ],
       body: div(classes: 'page${isHome ? ' home' : ''}', [
         a(href: '#content', classes: 'skip', [
@@ -80,6 +83,10 @@ final class SiteLayout implements PageLayout {
           if (nav.isNotEmpty && !isHome) _sidebar(nav, doc),
           main_(id: 'content', [
             if (version != null) ?_banner(lang!, path, version, t),
+            // The home of a language opens with the welcome, and its
+            // Markdown (versions, downloads, agents) closes it.
+            if (isHome && lang != null) welcome(site, lang),
+            if (isHome && lang == null) landingArt(site),
             article(classes: 'doc', [child]),
             if (doc != null) _pager(nav, doc, t),
             _footer(lang, doc, t),

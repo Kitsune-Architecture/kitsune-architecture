@@ -2,7 +2,9 @@
 // the single HTML and the search index. Run from `site/`: `dart test`.
 import 'package:kitsune_site/src/extensions.dart';
 import 'package:kitsune_site/src/outputs.dart';
+import 'package:jaspr/dom.dart' show RawText;
 import 'package:kitsune_site/src/site.dart';
+import 'package:kitsune_site/src/welcome.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -153,6 +155,37 @@ void main() {
         for (final d in site.pagesOf(lang)) {
           if (site.versionOf(d.path)?.version != site.current.version) continue;
           expect(text, contains('docs/$lang/${d.path}'));
+        }
+      }
+    });
+  });
+
+  group('welcome', () {
+    String html(String lang) => (welcome(site, lang) as RawText).text;
+
+    test('both languages have the same shape', () {
+      // The same elements in the same order: only the words change.
+      List<String> shape(String lang) => [
+        for (final m in RegExp(r'</?[a-z0-9]+').allMatches(html(lang))) m[0]!,
+      ];
+      expect(shape('en'), shape('es'));
+      for (final lang in Site.languages) {
+        final h = html(lang);
+        expect(RegExp('role="tab"').allMatches(h), hasLength(6));
+        expect(RegExp('<li data-node').allMatches(h), hasLength(8));
+      }
+    });
+
+    test('every link goes to a page of the site or an anchor', () {
+      for (final lang in Site.languages) {
+        final routes = {for (final d in site.pagesOf(lang)) site.url(d.route)};
+        for (final m in RegExp(r'href="([^"]+)"').allMatches(html(lang))) {
+          final href = m[1]!;
+          if (href.startsWith('#')) {
+            expect(html(lang), contains('id="${href.substring(1)}"'));
+          } else {
+            expect(routes, contains(href));
+          }
         }
       }
     });
