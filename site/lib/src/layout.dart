@@ -83,13 +83,17 @@ final class SiteLayout implements PageLayout {
           if (nav.isNotEmpty && !isHome) _sidebar(nav, doc),
           main_(id: 'content', [
             if (version != null) ?_banner(lang!, path, version, t),
-            // The home of a language opens with the welcome, and its
-            // Markdown (versions, downloads, agents) closes it.
-            if (isHome && lang != null) welcome(site, lang),
-            if (isHome && lang == null) landingArt(site),
-            article(classes: 'doc', [child]),
-            if (doc != null) _pager(nav, doc, t),
-            _footer(lang, doc, t),
+            if (isHome && lang != null) ...[
+              // The home of a language opens with the welcome, and its
+              // Markdown (versions, downloads, agents) is its footer.
+              welcome(site, lang),
+              _homeFooter(lang, child, t),
+            ] else ...[
+              if (isHome) landingArt(site),
+              article(classes: 'doc', [child]),
+              if (doc != null) _pager(nav, doc, t),
+              _footer(lang, doc, t),
+            ],
           ]),
           if (!isHome && lang != null) _toc(page, t),
         ]),
@@ -265,8 +269,30 @@ final class SiteLayout implements PageLayout {
     ]);
   }
 
-  Component _footer(String? lang, DocPage? doc, Map<String, String> t) {
-    return footer(classes: 'footer', [
+  /// The footer of the home of a language: the fox and what Kitsune is, the
+  /// columns of its Markdown (one per heading), and the license.
+  Component _homeFooter(String lang, Component child, Map<String, String> t) {
+    return footer(classes: 'home-footer', [
+      div(classes: 'home-footer-inner', [
+        div(classes: 'home-footer-brand', [
+          img(src: site.url('logo-64.png'), alt: '', width: 48, height: 48),
+          p(classes: 'name', [Component.text('Kitsune Architecture')]),
+          p([Component.text(t['tagline']!)]),
+        ]),
+        div(classes: 'doc home-footer-links', [child]),
+      ]),
+      _footer(lang, null, t, inside: true),
+    ]);
+  }
+
+  Component _footer(
+    String? lang,
+    DocPage? doc,
+    Map<String, String> t, {
+    bool inside = false,
+  }) {
+    // Inside the footer of a home page it is a line, not another footer.
+    return (inside ? div.new : footer.new)(classes: 'footer', [
       if (doc != null)
         a(href: '$repoUrl/blob/main/docs/${doc.lang}/${doc.path}', [
           Component.text(t['editOnGitHub']!),

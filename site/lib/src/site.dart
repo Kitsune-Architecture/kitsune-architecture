@@ -219,6 +219,7 @@ const texts = <String, Map<String, String>>{
     'previous': 'Anterior',
     'next': 'Siguiente',
     'editOnGitHub': 'Ver en GitHub',
+    'tagline': 'Una forma de ordenar un proyecto de software para que siga siendo fácil de entender cuando crece.',
     'archivedBanner':
         'Estás leyendo la versión {v}, archivada. La versión actual es la {c}.',
     'draftBanner': 'Estás leyendo la versión {v}, que aún está en preparación. La versión actual es la {c}.',
@@ -251,6 +252,7 @@ const texts = <String, Map<String, String>>{
     'previous': 'Previous',
     'next': 'Next',
     'editOnGitHub': 'View on GitHub',
+    'tagline': 'A way of organizing a software project so that it stays easy to understand as it grows.',
     'archivedBanner': 'You are reading version {v}, which is archived. The current version is {c}.',
     'draftBanner': 'You are reading version {v}, which is still in preparation. The current version is {c}.',
     'goToCurrent': 'Go to the current version',

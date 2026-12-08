@@ -147,7 +147,10 @@ String _html(Site site, String lang, _Texts t) {
     b.write('''
     <svg class="w-flow-svg w-flow-${layout.name}" viewBox="${layout.viewBox}" role="img" aria-labelledby="w-flow-title-${layout.name}">
       <title id="w-flow-title-${layout.name}">${_e(t.flowTitle)}</title>
+      <path class="w-frame" d="${layout.frame}"/>
+      <text class="w-frame-label" x="${layout.label.$1}" y="${layout.label.$2}" text-anchor="${layout.label.$3}">${_e(t.frameLabel)}</text>
       <path class="w-wire" d="${layout.wires}"/>
+      <path class="w-wire w-ask" d="${layout.ask}"/>
       <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
       <circle class="w-dot" r="9" cx="${layout.start.$1}" cy="${layout.start.$2}"/>
 ''');
@@ -230,7 +233,6 @@ String _html(Site site, String lang, _Texts t) {
   }
   b.write('''
   </div>
-  <h2 class="w-more">${_e(t.moreTitle)}</h2>
 </section>
 </div>
 ''');
@@ -256,12 +258,17 @@ String _nest(List<String> labels, String? logo) {
 
 // The journey: where each box of the drawing is, and what each step does.
 // Every box is 170 × 72; the end of a step is the centre of its box, and the
-// points in between keep the dot on the wires.
+// points in between keep the dot on the wires. The dashed frame holds what
+// the service organizes; `ask` is the wire to the rules, which it consults
+// and which are not in the chain.
 
 typedef _Layout = ({
   String name,
   String viewBox,
   String wires,
+  String ask,
+  String frame,
+  (int, int, String) label,
   (int, int) start,
   Map<String, (int, int)> nodes,
 });
@@ -269,34 +276,46 @@ typedef _Layout = ({
 const List<_Layout> _layouts = [
   (
     name: 'wide',
-    viewBox: '0 0 960 380',
+    viewBox: '0 0 960 404',
     wires:
-        'M190 190 H250 M420 190 H480 M650 178 H705 V66 H760 M650 190 H760 '
-        'M845 226 V278 M760 314 H705 V202 H650',
-    start: (105, 190),
+        'M190 60 H270 M440 60 H520 M690 60 H770 M855 96 V164 M855 236 V304 '
+        'M770 340 H690 M605 304 V200 H440 M355 164 V96',
+    ask: 'M520 340 H440',
+    frame: 'M246 140 H954 V396 H246 Z',
+    label: (462, 170, 'start'),
+    start: (105, 60),
     nodes: {
-      'ui': (20, 154),
-      'door': (250, 154),
-      'service': (480, 154),
-      'policy': (760, 30),
-      'outside': (760, 154),
-      'translator': (760, 278),
+      'ui': (20, 24),
+      'door': (270, 24),
+      'service': (520, 24),
+      'outside': (770, 24),
+      'origin': (770, 164),
+      'adapter': (770, 304),
+      'data': (520, 304),
+      'policy': (270, 304),
+      'response': (270, 164),
     },
   ),
   (
     name: 'tall',
-    viewBox: '0 0 420 562',
+    viewBox: '0 0 420 812',
     wires:
-        'M105 92 V170 M105 242 V320 M190 344 H210 V206 H230 M190 356 H230 '
-        'M315 392 V470 M230 506 H210 V368 H190',
+        'M105 92 V160 M190 196 H230 M315 232 V300 M315 372 V440 M315 512 V580 '
+        'M230 616 H190 M105 580 V372 M105 300 V232',
+    ask: 'M105 652 V720',
+    frame: 'M6 280 H212 V420 H414 V806 H6 Z',
+    label: (315, 762, 'middle'),
     start: (105, 56),
     nodes: {
       'ui': (20, 20),
-      'door': (20, 170),
-      'service': (20, 320),
-      'policy': (230, 170),
-      'outside': (230, 320),
-      'translator': (230, 470),
+      'door': (20, 160),
+      'service': (230, 160),
+      'outside': (230, 300),
+      'origin': (230, 440),
+      'adapter': (230, 580),
+      'data': (20, 580),
+      'policy': (20, 720),
+      'response': (20, 300),
     },
   ),
 ];
@@ -304,47 +323,54 @@ const List<_Layout> _layouts = [
 typedef _Step = ({String node, String wide, String tall, bool answer});
 
 const List<_Step> _steps = [
-  (node: 'ui', wide: '105,190', tall: '105,56', answer: false),
-  (
-    node: 'door',
-    wide: '105,190 335,190',
-    tall: '105,56 105,206',
-    answer: false,
-  ),
+  (node: 'ui', wide: '105,60', tall: '105,56', answer: false),
+  (node: 'door', wide: '105,60 355,60', tall: '105,56 105,196', answer: false),
   (
     node: 'service',
-    wide: '335,190 565,190',
-    tall: '105,206 105,356',
-    answer: false,
-  ),
-  (
-    node: 'policy',
-    wide: '565,190 705,190 705,66 845,66',
-    tall: '105,356 210,356 210,206 315,206',
+    wide: '355,60 605,60',
+    tall: '105,196 315,196',
     answer: false,
   ),
   (
     node: 'outside',
-    wide: '845,66 705,66 705,190 845,190',
-    tall: '315,206 210,206 210,356 315,356',
+    wide: '605,60 855,60',
+    tall: '315,196 315,336',
     answer: false,
   ),
   (
-    node: 'translator',
-    wide: '845,190 845,314',
-    tall: '315,356 315,506',
+    node: 'origin',
+    wide: '855,60 855,200',
+    tall: '315,336 315,476',
     answer: false,
   ),
   (
-    node: 'service',
-    wide: '845,314 705,314 705,190 565,190',
-    tall: '315,506 210,506 210,356 105,356',
+    node: 'adapter',
+    wide: '855,200 855,340',
+    tall: '315,476 315,616',
+    answer: false,
+  ),
+  (
+    node: 'data',
+    wide: '855,340 605,340',
+    tall: '315,616 105,616',
+    answer: false,
+  ),
+  (
+    node: 'policy',
+    wide: '605,340 355,340',
+    tall: '105,616 105,756',
+    answer: false,
+  ),
+  (
+    node: 'response',
+    wide: '355,340 605,340 605,200 355,200',
+    tall: '105,756 105,616 105,336',
     answer: true,
   ),
   (
     node: 'ui',
-    wide: '565,190 335,190 105,190',
-    tall: '105,356 105,206 105,56',
+    wide: '355,200 355,60 105,60',
+    tall: '105,336 105,196 105,56',
     answer: true,
   ),
 ];
@@ -393,7 +419,7 @@ final class _Texts {
     required this.why,
     required this.startTitle,
     required this.paths,
-    required this.moreTitle,
+    required this.frameLabel,
   });
 
   final String version, title1, title2, lead, ctaHow, ctaSpec;
@@ -402,12 +428,12 @@ final class _Texts {
   final List<_Column> columns;
   final String levelsTitle, levelsText, door;
   final List<_Level> levels;
-  final String flowTitle, flowText, play, prev, next;
+  final String flowTitle, flowText, frameLabel, play, prev, next;
   final Map<String, (String, String)> nodes;
   final List<String> steps;
   final String whyTitle;
   final List<(String, String)> why;
-  final String startTitle, moreTitle;
+  final String startTitle;
   final List<(String, String)> paths;
 }
 
@@ -528,31 +554,45 @@ const _texts = <String, _Texts>{
     flowTitle: 'Un viaje de ida y vuelta',
     flowText:
         'Cuando alguien pulsa un botón, la petición hace *siempre el mismo '
-        'recorrido*, sin atajos. Así, cuando algo falla, se sabe dónde mirar.',
+        'recorrido*, sin atajos: cada pieza hace una sola cosa y le pasa el '
+        'testigo a la siguiente. Así, cuando algo falla, se sabe dónde mirar.',
+    frameLabel: 'Dentro de quien lo hace',
     nodes: {
       'ui': ('La pantalla', 'interface/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
-      'policy': ('Las reglas', 'Policy Rule'),
       'outside': ('El exterior', 'infra/'),
-      'translator': ('El traductor', 'Origin · Adapter'),
+      'origin': ('El dato crudo', 'Origin Use'),
+      'adapter': ('El traductor', 'Adapter Use'),
+      'data': ('El dato limpio', 'Data Rule'),
+      'policy': ('Las reglas', 'Policy Rule'),
+      'response': ('La respuesta', 'ResponseRule<T>'),
     },
     steps: [
       'Alguien pulsa «Guardar tarea», y *la pantalla lo pide*.',
       'Lo pide por *la única puerta* que tiene el corazón del proyecto. La '
           'pantalla no sabe qué hay detrás.',
-      'Detrás, *quien sabe hacerlo* organiza el trabajo, paso a paso.',
-      'Si hay que decidir algo del negocio («¿ya existe ese nombre?»), se lo '
-          'pregunta a *las reglas*, que solo deciden.',
+      'Detrás, *quien sabe hacerlo* organiza el trabajo, paso a paso. Es el '
+          'único que coordina a los demás.',
       'Para guardar o leer, *sale al exterior*: la base de datos, internet, '
-          'el disco.',
-      'Lo que vuelve de fuera pasa por *un traductor*, que lo convierte en '
-          'algo que el proyecto entiende.',
-      'Y responde *siempre de la misma forma*: salió bien, con el dato; o '
-          'salió mal, con el motivo.',
-      '*La pantalla recibe la respuesta* y decide qué mostrar. Fin del viaje.',
+          'el disco. Vuelve con el dato tal como lo da la fuente, o con un '
+          'error.',
+      '*El dato crudo* se guarda tal cual llegó, sin cambiar nada: es la '
+          'copia fiel de lo que dijo la fuente.',
+      '*El traductor* lo convierte. Es el único sitio donde se traduce: de '
+          'aquí hacia dentro, nadie sabe de dónde vino el dato.',
+      'Sale *el dato limpio*, el que entiende todo el proyecto: una tarea es '
+          'una tarea, venga de una base de datos o de internet.',
+      'Si hay que decidir algo del negocio («¿esta tarea ya venció?»), quien '
+          'lo hace se lo pregunta a *las reglas*, con el dato limpio. Las '
+          'reglas solo deciden: no guardan nada ni salen fuera.',
+      'Y responde *siempre de la misma forma*: salió bien, con el dato '
+          'limpio; o salió mal, con el motivo. Si el exterior falló, su error '
+          'se convierte aquí en un motivo y no sigue subiendo.',
+      'La respuesta vuelve *por la misma puerta*, y *la pantalla* decide qué '
+          'mostrar. Fin del viaje.',
     ],
-    play: 'Ver el recorrido',
+    play: 'Desde el principio',
     prev: 'Paso anterior',
     next: 'Paso siguiente',
     whyTitle: 'Por qué ayuda',
@@ -592,7 +632,6 @@ const _texts = <String, _Texts>{
             'comprueba.',
       ),
     ],
-    moreTitle: 'Todo lo demás',
   ),
   'en': _Texts(
     version: 'version',
@@ -708,33 +747,46 @@ const _texts = <String, _Texts>{
     flowTitle: 'A round trip',
     flowText:
         'When someone presses a button, the request *always takes the same '
-        'route*, with no shortcuts. So when something fails, you know where '
-        'to look.',
+        'route*, with no shortcuts: each piece does one thing and hands over '
+        'to the next. So when something fails, you know where to look.',
+    frameLabel: 'Inside the doer',
     nodes: {
       'ui': ('The screen', 'interface/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
-      'policy': ('The rules', 'Policy Rule'),
       'outside': ('The outside', 'infra/'),
-      'translator': ('The translator', 'Origin · Adapter'),
+      'origin': ('The raw data', 'Origin Use'),
+      'adapter': ('The translator', 'Adapter Use'),
+      'data': ('The clean data', 'Data Rule'),
+      'policy': ('The rules', 'Policy Rule'),
+      'response': ('The answer', 'ResponseRule<T>'),
     },
     steps: [
       'Someone presses "Save task", and *the screen asks for it*.',
       'It asks through *the only door* the heart of the project has. The '
           'screen does not know what is behind it.',
-      'Behind it, *the one who knows how* organizes the work, step by step.',
-      'If something about the business has to be decided ("does that name '
-          'exist already?"), it asks *the rules*, which only decide.',
+      'Behind it, *the one who knows how* organizes the work, step by step. '
+          'It is the only one that coordinates the others.',
       'To save or read, *it goes outside*: the database, the internet, the '
-          'disk.',
-      'What comes back from outside goes through *a translator*, which turns '
-          'it into something the project understands.',
-      'And it *always answers the same way*: it went well, with the data; or '
-          'it went wrong, with the reason.',
-      '*The screen gets the answer* and decides what to show. End of the '
-          'trip.',
+          'disk. It comes back with the data as the source gives it, or with '
+          'an error.',
+      '*The raw data* is kept just as it came, without changing anything: a '
+          'faithful copy of what the source said.',
+      '*The translator* converts it. It is the only place where translating '
+          'happens: from here inwards, nobody knows where the data came from.',
+      'Out comes *the clean data*, the kind the whole project understands: a '
+          'task is a task, whether it came from a database or from the '
+          'internet.',
+      'If something about the business has to be decided ("is this task '
+          'overdue?"), the doer asks *the rules*, with the clean data. The '
+          'rules only decide: they keep nothing and never go outside.',
+      'And it *always answers the same way*: it went well, with the clean '
+          'data; or it went wrong, with the reason. If the outside failed, its '
+          'error becomes a reason here and goes no further up.',
+      'The answer comes back *through the same door*, and *the screen* '
+          'decides what to show. End of the trip.',
     ],
-    play: 'Play the trip',
+    play: 'From the start',
     prev: 'Previous step',
     next: 'Next step',
     whyTitle: 'Why it helps',
@@ -774,6 +826,5 @@ const _texts = <String, _Texts>{
             'how it is checked.',
       ),
     ],
-    moreTitle: 'Everything else',
   ),
 };

@@ -1,24 +1,70 @@
-// Kitsune Architecture · the welcome page (`/es/`, `/en/`). Three small
+// Kitsune Architecture · the welcome page (`/es/`, `/en/`). Small
 // animations over HTML that already reads well without them: the board that
-// goes from mess to order, the six levels and the round trip. Each one
-// starts on its own when it comes into view, once, and stops as soon as the
-// reader takes over. With "reduce motion" nothing moves by itself.
+// goes from mess to order, the six levels and the round trip. Each one plays
+// by itself, over and over, while it is on screen; it stops as soon as the
+// reader takes over, and starts again when the reader has left it alone for
+// a while. With "reduce motion" nothing moves by itself.
 (() => {
   const root = document.querySelector('.welcome');
   if (!root) return;
   root.classList.add('js');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Runs [fn] the first time [el] is mostly on screen.
-  const onceVisible = (el, fn) => {
-    if (!('IntersectionObserver' in window)) return fn();
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        io.disconnect();
-        fn();
-      }
-    }, { threshold: 0.25 });
-    io.observe(el);
+  // How long the reader has to leave an animation alone before it plays again.
+  const IDLE = 8000;
+
+  // Plays [beat] over and over while [el] is on screen and the tab is in
+  // front: [beat] does one step and returns how long to wait for the next.
+  // A press or a key inside [el] pauses it; IDLE later, it goes on.
+  const autoplay = (el, beat, first) => {
+    let timer = null;
+    let idle = null;
+    let seen = false;
+    let paused = still;
+    const go = () => !paused && seen && !document.hidden;
+    const run = () => {
+      timer = null;
+      if (go()) timer = setTimeout(run, beat());
+    };
+    const start = (wait) => {
+      if (timer === null && go()) timer = setTimeout(run, wait);
+    };
+    const halt = () => {
+      clearTimeout(timer);
+      timer = null;
+    };
+    const pause = () => {
+      if (still) return;
+      paused = true;
+      halt();
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        paused = false;
+        start(0);
+      }, IDLE);
+    };
+    el.addEventListener('pointerdown', pause);
+    el.addEventListener('keydown', pause);
+    document.addEventListener('visibilitychange', () => (go() ? start(first) : halt()));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        seen = entries[entries.length - 1].isIntersecting;
+        if (go()) start(first);
+        else halt();
+      }, { threshold: 0.25 }).observe(el);
+    } else {
+      seen = true;
+      start(first);
+    }
+    // Plays again after [wait], from wherever [beat] is, and forgets the pause.
+    const resume = (wait = 0) => {
+      if (still) return;
+      clearTimeout(idle);
+      paused = false;
+      halt();
+      start(wait);
+    };
+    return { pause, resume };
   };
 
   // ------------------------------------------------------------ the board
@@ -30,8 +76,6 @@
     const caption = stage.querySelector('.w-caption');
     const buttons = [...stage.querySelectorAll('[data-mode]')];
     let mode = 'tidy';
-    let touched = false;
-
     const scatter = () => {
       const box = board.getBoundingClientRect();
       const centres = chips.map((chip) => {
@@ -72,16 +116,17 @@
     };
 
     buttons.forEach((b) => b.addEventListener('click', () => {
-      touched = true;
       set(b.dataset.mode);
     }));
     addEventListener('resize', () => { if (mode === 'messy') scatter(); });
 
-    // It starts in a mess and, once seen, puts itself in order.
+    // It starts in a mess and, once seen, puts itself in order; then it
+    // falls apart again, and so on.
     set('messy');
-    if (!still) {
-      onceVisible(board, () => setTimeout(() => { if (!touched) set('tidy'); }, 1600));
-    }
+    autoplay(stage, () => {
+      set(mode === 'messy' ? 'tidy' : 'messy');
+      return mode === 'tidy' ? 5200 : 2600;
+    }, 1600);
   }
 
   // ----------------------------------------------------------- the levels
@@ -91,8 +136,6 @@
     const panels = [...levels.querySelectorAll('[role="tabpanel"]')];
     const boxes = [...levels.querySelectorAll('.w-levels-art .w-box')];
     let current = 1;
-    let timer = null;
-
     const show = (n, focus) => {
       current = n;
       tabs.forEach((t) => {
@@ -108,29 +151,22 @@
         b.classList.toggle('past', level < n);
       });
     };
-    const stop = () => { clearInterval(timer); timer = null; };
-
     tabs.forEach((t) => t.addEventListener('click', () => {
-      stop();
       show(Number(t.dataset.level), false);
     }));
     levels.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      stop();
       show(((current - 1 + step + tabs.length) % tabs.length) + 1, true);
     });
 
     show(1, false);
-    if (!still) {
-      onceVisible(levels, () => {
-        timer = setInterval(() => {
-          if (current === tabs.length) return stop();
-          show(current + 1, false);
-        }, 3200);
-      });
-    }
+    // One level after another; the last one stays a little longer.
+    autoplay(levels.querySelector('.w-levels-ui'), () => {
+      show((current % tabs.length) + 1, false);
+      return current === tabs.length ? 5000 : 3200;
+    }, 1800);
   }
 
   // ---------------------------------------------------------- the journey
@@ -147,8 +183,6 @@
     const list = flow.querySelector('.w-steps');
     list.setAttribute('aria-live', 'polite');
     let index = 0;
-    let playing = null;
-
     const points = (li, key) => li.dataset[key].split(' ').map((p) => p.split(',').map(Number));
     const place = (dot, [x, y]) => { dot.setAttribute('cx', x); dot.setAttribute('cy', y); };
 
@@ -193,28 +227,24 @@
         else place(d.dot, path[path.length - 1]);
       }
     };
-    const stop = () => { clearTimeout(playing); playing = null; };
-    const play = (from) => {
-      stop();
-      const run = (i) => {
-        show(i, true);
-        if (i < steps.length - 1) playing = setTimeout(() => run(i + 1), 2800);
-        else playing = null;
-      };
-      run(from);
-    };
+    // Step after step; at the end the dot is back at the screen, where the
+    // trip starts again.
+    const trip = autoplay(flow.querySelector('.w-flow-fig'), () => {
+      show((index + 1) % steps.length, true);
+      return index === steps.length - 1 ? 4500 : 3400;
+    }, 1200);
 
-    flow.querySelector('[data-flow="play"]').addEventListener('click', () => play(0));
+    flow.querySelector('[data-flow="play"]').addEventListener('click', () => {
+      show(0, false);
+      trip.resume(1200);
+    });
     flow.querySelector('[data-flow="prev"]').addEventListener('click', () => {
-      stop();
       if (index > 0) show(index - 1, false);
     });
     flow.querySelector('[data-flow="next"]').addEventListener('click', () => {
-      stop();
       if (index < steps.length - 1) show(index + 1, true);
     });
 
     show(0, false);
-    if (!still) onceVisible(flow, () => play(0));
   }
 })();
