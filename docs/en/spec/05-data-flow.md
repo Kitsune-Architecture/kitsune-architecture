@@ -1,5 +1,5 @@
 ---
-source_hash: 04199a06aa0159e71b09b545fe992314ccdf1cae7f2859adc637cfb3b36d2e69
+source_hash: 881b1bff0c8d06255fdbf37441430ce6d8b3b54c59dd258e693a04990cb07cc1
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -296,7 +296,7 @@ Error handling has a single, explicit boundary, so that the universal response i
 - **Showing the failure is optional**, and the developer decides it. **A failure with neither key nor message is valid**: it states its type.
 - **The message is technical**: it serves the log (§7.6) and **is not what is shown**. It is no longer mandatory. The same holds for the optional message of a success.
 - **What is caught from an outside resource is logged at the error boundary and does not travel** in the failure.
-- **The norm does not impose the form, only the principle.** The key can be **the type** of a failure of its own (§4.3) or **a code of the domain's own**, and the translation is that of each technology. The forms for each one go as guidance in its implementation: in Flutter, [Failures: the key and the sentence](../implementations/flutter/kitsune-flutter.md#failures-the-key-and-the-sentence).
+- **The norm does not impose the form, only the principle.** The key can be **the type** of a failure of its own (§4.3) or **a code of the domain's own**, and the translation is that of each technology. The concrete forms go as guidance in each [implementation of Kitsune](index.md#to-bring-it-into-a-project): each one says, in its section on failures, how the key and the sentence are written in its technology.
 
 **Without breaking v2**: a failure that used to be built with its message is still built the same way. What changes is that the text no longer reaches the person. How it stops being mandatory depends on the language: in Dart, the message becomes **positional and optional**, and a key, if there is one, comes in through a named constructor, because Dart does not allow mixing optional positional parameters with named ones.
 
