@@ -176,7 +176,7 @@ String _html(Site site, String lang, _Texts t) {
     </div>
     <svg class="w-map" viewBox="${_world.join(' ')}" role="img" aria-labelledby="w-map-title">
       <title id="w-map-title">${_e(t.flowTitle)}</title>
-      <defs>${marker('go', 'w-go')}${marker('back', 'w-back')}${marker('ask', 'w-ask')}</defs>
+      <defs>${marker('go', 'w-go')}${marker('back', 'w-back')}${marker('ask', 'w-ask')}${marker('plug', 'w-plug')}</defs>
 ''');
   // The three parts, each with its name in big letters for the far view.
   for (final MapEntry(key: id, value: (x, y, w, h)) in _zones.entries) {
@@ -210,22 +210,24 @@ String _html(Site site, String lang, _Texts t) {
   b.write('''
       </g>
       <g class="w-detail" data-zone="ui">
-        <text class="w-core-label" x="60" y="282">interface/</text>
-        <rect class="w-phone" x="85" y="300" width="210" height="292" rx="24"/>
-        <text class="w-phone-t" x="190" y="340">${_e(t.appName)}</text>
-        <rect class="w-phone-row" x="108" y="360" width="164" height="30" rx="8"/>
-        <rect class="w-phone-row" x="108" y="402" width="164" height="30" rx="8"/>
-        <rect class="w-phone-row" x="108" y="444" width="120" height="30" rx="8"/>
+        <text class="w-core-label" x="60" y="280">interface/</text>
+        <rect class="w-phone" x="85" y="292" width="210" height="256" rx="24"/>
+        <text class="w-phone-t" x="190" y="330">${_e(t.appName)}</text>
+        <rect class="w-phone-row" x="108" y="348" width="164" height="28" rx="8"/>
+        <rect class="w-phone-row" x="108" y="388" width="164" height="28" rx="8"/>
+        <rect class="w-phone-row" x="108" y="428" width="120" height="28" rx="8"/>
+        <!-- The wiring hands the screen the door, already built. -->
+        <path class="w-wire w-plug" d="$_plug" marker-end="url(#w-plug)"/>
       </g>
       <!-- Between the parts: always there. -->
 ${wires('go', _outerGo)}${wires('back', _outerBack)}${wires('ask', _outerAsk)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
-      <circle class="w-dot" r="9" cx="190" cy="542"/>
+      <circle class="w-dot" r="9" cx="190" cy="504"/>
       <g class="w-detail" data-zone="ui">
-        <g class="w-node w-press" data-node="button" transform="translate(110 520)">
+        <g class="w-node w-press" data-node="button" transform="translate(110 482)">
           <rect width="160" height="44" rx="12"/>
           <text class="w-press-t" x="80" y="28">${_e(t.button)}</text>
         </g>
-      </g>
+${node('injection', (105, 598))}      </g>
 ${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
 ''');
   for (final MapEntry(key: id, value: at) in _nodes.entries) {
@@ -245,6 +247,7 @@ ${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
       <li>${sample('go')} ${_e(t.legend[0])}</li>
       <li>${sample('back')} ${_e(t.legend[1])}</li>
       <li>${sample('ask')} ${_e(t.legend[2])}</li>
+      <li>${sample('plug')} ${_e(t.legend[3])}</li>
     </ul>
     <figcaption>
       <ol class="w-steps">
@@ -346,14 +349,14 @@ const _world = [0, 0, 1330, 760];
 
 const _zones = <String, (int, int, int, int)>{
   'configs': (950, 20, 340, 170),
-  'ui': (40, 250, 300, 360),
+  'ui': (40, 250, 300, 470),
   'core': (420, 250, 870, 470),
 };
 
 /// Where the big name of each part goes, for the far view.
 const _zoneNames = <String, (int, int)>{
   'configs': (1120, 105),
-  'ui': (190, 420),
+  'ui': (190, 410),
   'core': (900, 500),
 };
 
@@ -384,8 +387,11 @@ const _coreGo = [
 const _coreBack = ['M880 646 H840', 'M670 646 H545 V402'];
 const _coreAsk = ['M965 542 V610'];
 
+/// The wiring of the screen: from it to the door, dotted.
+const _plug = 'M275 634 H500 V402';
+
 /// The buttons above the map: each part, and the step where it starts.
-const _scenes = [('all', 0), ('ui', 1), ('core', 3), ('configs', 9)];
+const _scenes = [('all', 0), ('ui', 1), ('core', 4), ('configs', 10)];
 
 /// A step: the part the camera looks at, the boxes that light up, the
 /// colour of the dot, its way along the wires, and what the camera frames
@@ -404,7 +410,7 @@ const List<_Step> _steps = [
     scene: 'all',
     on: 'ui core configs',
     dot: 'go',
-    path: '960,105 190,105 190,542',
+    path: '960,105 190,105 190,504',
     wide: '0 0 1330 760',
     close: '0 0 1330 760',
   ),
@@ -412,17 +418,25 @@ const List<_Step> _steps = [
     scene: 'ui',
     on: 'button',
     dot: 'go',
-    path: '190,542',
-    wide: '20 230 630 400',
-    close: '30 240 320 380',
+    path: '190,504',
+    wide: '20 230 630 500',
+    close: '30 240 320 490',
+  ),
+  (
+    scene: 'ui',
+    on: 'injection door',
+    dot: 'go',
+    path: '190,504',
+    wide: '20 230 630 500',
+    close: '90 320 560 370',
   ),
   (
     scene: 'all',
     on: 'door',
     dot: 'go',
-    path: '190,542 190,356 545,356',
+    path: '190,504 190,356 545,356',
     wide: '0 0 1330 760',
-    close: '30 240 640 380',
+    close: '30 240 640 490',
   ),
   (
     scene: 'core',
@@ -468,7 +482,7 @@ const List<_Step> _steps = [
     scene: 'all',
     on: 'ui',
     dot: 'back',
-    path: '755,646 545,646 545,386 190,386 190,542',
+    path: '755,646 545,646 545,386 190,386 190,504',
     wide: '0 0 1330 760',
     close: '30 240 640 480',
   ),
@@ -476,7 +490,7 @@ const List<_Step> _steps = [
     scene: 'configs',
     on: 'configs',
     dot: 'ask',
-    path: '190,542 190,105 960,105',
+    path: '190,504 190,105 960,105',
     wide: '300 0 1030 590',
     close: '940 10 360 190',
   ),
@@ -688,8 +702,14 @@ const _texts = <String, _Texts>{
     button: 'Guardar tarea',
     coreLabel: 'core/ · el corazón del proyecto',
     frameLabel: ('Lo que organiza', 'quien lo hace'),
-    legend: ['Ida', 'Vuelta', 'Consulta: va y vuelve'],
+    legend: [
+      'Ida',
+      'Vuelta',
+      'Consulta: va y vuelve',
+      'Conecta: monta la puerta',
+    ],
     nodes: {
+      'injection': ('La conexión', 'shared/injections/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
       'outside': ('La salida', 'core/infra/'),
@@ -708,6 +728,10 @@ const _texts = <String, _Texts>{
       'De cerca, *la pantalla* muestra la app y recibe lo que hace la '
           'persona. Cuando alguien pulsa «Guardar tarea», la pantalla no '
           'guarda nada ella misma: *lo pide*.',
+      '¿Y cómo llega a la puerta del corazón? Se la da *la conexión* '
+          '(`shared/injections/`), el único sitio que decide qué pieza '
+          'concreta hay detrás de cada puerta. La monta una vez, y la pantalla '
+          'solo la usa: nunca la construye por su cuenta.',
       'La petición sale de la pantalla y entra en el corazón por *su única '
           'puerta*. La pantalla no sabe qué hay detrás.',
       'Dentro del corazón, la puerta se la pasa a *quien lo hace*, que '
@@ -899,8 +923,14 @@ const _texts = <String, _Texts>{
     button: 'Save task',
     coreLabel: 'core/ · the heart of the project',
     frameLabel: ('What the doer', 'organizes'),
-    legend: ['There', 'Back', 'Consultation: there and back'],
+    legend: [
+      'There',
+      'Back',
+      'Consultation: there and back',
+      'Wires up: builds the door',
+    ],
     nodes: {
+      'injection': ('The wiring', 'shared/injections/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
       'outside': ('The way out', 'core/infra/'),
@@ -919,6 +949,10 @@ const _texts = <String, _Texts>{
       'Up close, *the screen* shows the app and takes what people do. When '
           'someone presses "Save task", the screen saves nothing itself: *it '
           'asks*.',
+      'And how does it reach the door of the heart? *The wiring* '
+          '(`shared/injections/`) hands it over: the only place that decides '
+          'which concrete piece sits behind each door. It builds the door '
+          'once, and the screen only uses it: it never builds one itself.',
       'The request leaves the screen and enters the heart through *its only '
           'door*. The screen does not know what is behind it.',
       'Inside the heart, the door hands it to *the doer*, who organizes the '

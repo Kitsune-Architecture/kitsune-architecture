@@ -173,8 +173,8 @@ void main() {
       for (final lang in Site.languages) {
         final h = html(lang);
         expect(RegExp('role="tab"').allMatches(h), hasLength(6));
-        // The journey: ten steps, and a button for each part and the overview.
-        expect(RegExp('<li data-scene').allMatches(h), hasLength(10));
+        // The journey: eleven steps, and a button for each part and the overview.
+        expect(RegExp('<li data-scene').allMatches(h), hasLength(11));
         expect(RegExp(' data-step=').allMatches(h), hasLength(4));
       }
     });

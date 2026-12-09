@@ -758,6 +758,9 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 .w-arrow-go { fill: var(--accent); }
 .w-arrow-back { fill: var(--tip); }
 .w-arrow-ask { fill: color-mix(in srgb, var(--fg-faint) 80%, transparent); }
+/* The wiring: dotted, in its own colour, because nothing travels on it. */
+.w-plug { stroke: color-mix(in srgb, var(--important) 75%, transparent); stroke-dasharray: calc(1px * var(--k)) calc(6px * var(--k)); stroke-linecap: round; }
+.w-arrow-plug { fill: var(--important); }
 .w-node rect {
   fill: var(--bg);
   stroke: var(--line);
