@@ -2,7 +2,7 @@
 /// told without the technical words of the specification, with animations
 /// that `web/welcome.js` drives. Without the script everything is still
 /// there and readable: the board is tidy, the six levels are a list and the
-/// journey is a numbered list.
+/// journey is the whole map and a numbered list.
 ///
 /// The links are built from the routes of the site, so `check_links` sees
 /// them like any other.
@@ -133,76 +133,126 @@ String _html(Site site, String lang, _Texts t) {
 ''');
 
   // ----------------------------------------------------------- the journey
+  // One map with a camera. From afar it shows the three parts of a project
+  // and how they talk; closer, what is inside the one in front. The script
+  // moves the camera and the dot; without it, the whole map is shown.
   b.write('''
 <section class="w-section w-flow" id="w-journey">
   <div class="w-copy">
     <h2>${_e(t.flowTitle)}</h2>
     <p>${_rich(t.flowText)}</p>
   </div>
-  <figure class="w-flow-fig">
+  <figure class="w-flow-fig" data-scene="all">
+    <div class="w-tabs w-scenes" role="group" aria-label="${_e(t.flowTitle)}">
 ''');
-  // Two drawings of the same trip: wide for wide screens, tall for phones.
-  // CSS shows one of them; the script moves both. The wires of the way
-  // there and of the way back have their own colour and arrow; a dashed
-  // wire is a consultation, which goes and comes back.
-  for (final layout in _layouts) {
-    final n = layout.name;
-    String wires(List<String> paths, String kind, {bool both = false}) => [
-      for (final d in paths)
-        '      <path class="w-wire w-$kind" d="$d" marker-end="url(#w-$kind-$n)"'
-            '${both ? ' marker-start="url(#w-$kind-$n)"' : ''}/>\n',
-    ].join();
-    String marker(String kind) =>
-        '        <marker id="w-$kind-$n" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
-        '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker>\n';
+  for (final (i, (scene, step)) in _scenes.indexed) {
+    b.write(
+      '      <button type="button" data-scene="$scene" data-step="$step" '
+      'aria-pressed="${i == 0}">${_e(t.scenes[i])}</button>\n',
+    );
+  }
+  String marker(String kind, String id) =>
+      '<marker id="$id" viewBox="0 0 10 10" refX="9" refY="5" '
+      'markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
+      '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker>';
+  String wire(String kind, String d) =>
+      '<path class="w-wire w-$kind" d="$d" marker-end="url(#w-$kind)"'
+      '${kind == 'ask' ? ' marker-start="url(#w-ask)"' : ''}/>';
+  String wires(String kind, List<String> paths) =>
+      paths.map((d) => '      ${wire(kind, d)}\n').join();
+  String node(String id, (int, int) at) {
+    final (x, y) = at;
+    final (title, sub) = t.nodes[id]!;
+    return '''
+        <g class="w-node" data-node="$id" transform="translate($x $y)">
+          <rect width="170" height="72" rx="14"/>
+          <text class="w-node-t" x="85" y="33">${_e(title)}</text>
+          <text class="w-node-s" x="85" y="55">${_e(sub)}</text>
+        </g>
+''';
+  }
+
+  b.write('''
+    </div>
+    <svg class="w-map" viewBox="${_world.join(' ')}" role="img" aria-labelledby="w-map-title">
+      <title id="w-map-title">${_e(t.flowTitle)}</title>
+      <defs>${marker('go', 'w-go')}${marker('back', 'w-back')}${marker('ask', 'w-ask')}</defs>
+''');
+  // The three parts, each with its name in big letters for the far view.
+  for (final MapEntry(key: id, value: (x, y, w, h)) in _zones.entries) {
+    final (title, sub) = t.zones[id]!;
+    final (cx, cy) = _zoneNames[id]!;
     b.write('''
-    <svg class="w-flow-svg w-flow-$n" viewBox="${layout.viewBox}" role="img" aria-labelledby="w-flow-title-$n">
-      <title id="w-flow-title-$n">${_e(t.flowTitle)}</title>
-      <defs>
-${marker('go')}${marker('back')}${marker('ask')}      </defs>
-      <path class="w-core" d="${layout.core}"/>
-      ${_svgLabel(layout.coreLabel, t.coreLabel, 'w-core-label')}
-      <path class="w-frame" d="${layout.frame}"/>
-      ${_svgLabel(layout.label, t.frameLabel, 'w-frame-label')}
-${wires(layout.go, 'go')}${wires(layout.back, 'back')}${wires(layout.ask, 'ask', both: true)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
-      <circle class="w-dot" r="9" cx="${layout.start.$1}" cy="${layout.start.$2}"/>
-''');
-    for (final MapEntry(key: id, value: (x, y)) in layout.nodes.entries) {
-      final label = t.nodes[id]!;
-      b.write('''
-      <g class="w-node" data-node="$id" transform="translate($x $y)">
-        <rect width="170" height="72" rx="14"/>
-        <text class="w-node-t" x="85" y="33">${_e(label.$1)}</text>
-        <text class="w-node-s" x="85" y="55">${_e(label.$2)}</text>
+      <g class="w-zone" data-zone="$id">
+        <rect class="${id == 'core' ? 'w-core' : 'w-zone-box'}" x="$x" y="$y" width="$w" height="$h" rx="18"/>
+        <text class="w-zone-t" x="$cx" y="$cy">${_e(title)}</text>
+        <text class="w-zone-s" x="$cx" y="${cy + 44}">${_e(sub)}</text>
       </g>
 ''');
-    }
-    b.write('    </svg>\n');
   }
-  // The legend has its own arrows: a hidden drawing does not lend them.
-  String sample(String kind, {bool both = false}) =>
-      '<svg viewBox="0 0 44 12" aria-hidden="true"><defs>'
-      '<marker id="w-$kind-legend" viewBox="0 0 10 10" refX="9" refY="5" '
-      'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
-      '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker></defs>'
-      '<path class="w-wire w-$kind" d="${both ? 'M6' : 'M2'} 6 H38" '
-      'marker-end="url(#w-$kind-legend)"'
-      '${both ? ' marker-start="url(#w-$kind-legend)"' : ''}/></svg>';
+  // Inside the heart, behind the dot: its name, the frame of what the doer
+  // organizes and the wires between its pieces.
   b.write('''
+      <g class="w-detail" data-zone="core">
+        <text class="w-core-label" x="440" y="290">${_e(t.coreLabel)}</text>
+        <path class="w-frame" d="M860 310 H1280 V702 H650 V590 H860 Z"/>
+        <text class="w-frame-label" x="1175" y="640"><tspan x="1175">${_e(t.frameLabel.$1)}</tspan><tspan x="1175" dy="1.25em">${_e(t.frameLabel.$2)}</tspan></text>
+  ${wires('go', _coreGo)}  ${wires('back', _coreBack)}  ${wires('ask', _coreAsk)}      </g>
+      <g class="w-detail" data-zone="configs">
+        <text class="w-core-label" x="970" y="54">configs/</text>
+''');
+  for (final (i, (x, y)) in _chips.indexed) {
+    b.write(
+      '        <rect class="w-chip" x="$x" y="$y" width="150" height="40" rx="10"/>'
+      '<text class="w-chip-t" x="${x + 75}" y="${y + 26}">${_e(t.chips[i])}</text>\n',
+    );
+  }
+  b.write('''
+      </g>
+      <g class="w-detail" data-zone="ui">
+        <text class="w-core-label" x="60" y="282">interface/</text>
+        <rect class="w-phone" x="85" y="300" width="210" height="292" rx="24"/>
+        <text class="w-phone-t" x="190" y="340">${_e(t.appName)}</text>
+        <rect class="w-phone-row" x="108" y="360" width="164" height="30" rx="8"/>
+        <rect class="w-phone-row" x="108" y="402" width="164" height="30" rx="8"/>
+        <rect class="w-phone-row" x="108" y="444" width="120" height="30" rx="8"/>
+      </g>
+      <!-- Between the parts: always there. -->
+${wires('go', _outerGo)}${wires('back', _outerBack)}${wires('ask', _outerAsk)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
+      <circle class="w-dot" r="9" cx="190" cy="542"/>
+      <g class="w-detail" data-zone="ui">
+        <g class="w-node w-press" data-node="button" transform="translate(110 520)">
+          <rect width="160" height="44" rx="12"/>
+          <text class="w-press-t" x="80" y="28">${_e(t.button)}</text>
+        </g>
+      </g>
+${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
+''');
+  for (final MapEntry(key: id, value: at) in _nodes.entries) {
+    if (id != 'door') b.write(node(id, at));
+  }
+  // The legend has its own arrows: markers are looked up by id.
+  String sample(String kind) =>
+      '<svg viewBox="0 0 44 12" aria-hidden="true"><defs>'
+      '${marker(kind, 'w-$kind-legend')}</defs>'
+      '<path class="w-wire w-$kind" d="${kind == 'ask' ? 'M6' : 'M2'} 6 H38" '
+      'marker-end="url(#w-$kind-legend)"'
+      '${kind == 'ask' ? ' marker-start="url(#w-ask-legend)"' : ''}/></svg>';
+  b.write('''
+      </g>
+    </svg>
     <ul class="w-legend">
       <li>${sample('go')} ${_e(t.legend[0])}</li>
       <li>${sample('back')} ${_e(t.legend[1])}</li>
-      <li>${sample('ask', both: true)} ${_e(t.legend[2])}</li>
+      <li>${sample('ask')} ${_e(t.legend[2])}</li>
     </ul>
     <figcaption>
       <ol class="w-steps">
 ''');
-  for (var i = 0; i < t.steps.length; i++) {
-    final s = _steps[i];
+  for (final (i, s) in _steps.indexed) {
     b.write(
-      '        <li data-node="${s.node}" data-path-wide="${s.wide}" '
-      'data-path-tall="${s.tall}"${s.answer ? ' data-answer' : ''}>'
+      '        <li data-scene="${s.scene}" data-on="${s.on}" data-dot="${s.dot}" '
+      'data-path="${s.path}" data-wide="${s.wide}" data-close="${s.close}">'
       '${_rich(t.steps[i])}</li>\n',
     );
   }
@@ -267,25 +317,6 @@ ${wires(layout.go, 'go')}${wires(layout.back, 'back')}${wires(layout.ask, 'ask',
   return b.toString();
 }
 
-String _svgLabel(_Label l, String text, String cls) {
-  var body = _e(text);
-  if (l.wrap) {
-    // Two lines, split at the space nearest the middle.
-    final spaces = [
-      for (var i = 0; i < text.length; i++)
-        if (text[i] == ' ') i,
-    ];
-    final cut = spaces.reduce(
-      (x, y) =>
-          (x - text.length / 2).abs() <= (y - text.length / 2).abs() ? x : y,
-    );
-    body =
-        '<tspan x="${l.$1}">${_e(text.substring(0, cut))}</tspan>'
-        '<tspan x="${l.$1}" dy="1.2em">${_e(text.substring(cut + 1))}</tspan>';
-  }
-  return '<text class="$cls" x="${l.$1}" y="${l.$2}" text-anchor="${l.$3}">$body</text>';
-}
-
 /// Boxes inside boxes, one per label, the outermost first. With [logo], the
 /// fox sits in the innermost one.
 String _nest(List<String> labels, String? logo) {
@@ -303,160 +334,151 @@ String _nest(List<String> labels, String? logo) {
   return b.toString();
 }
 
-// The journey: where each box of the drawing is, and what each step does.
-// Every box is 170 × 72; the end of a step is the centre of its box, and the
-// points in between keep the dot on the wires. Two frames: `core` holds
-// everything but the screen and the settings, and inside it `frame` holds
-// what the service organizes. The wires: `go` on the way there, `back` on
-// the way back, `ask` a consultation (the settings, the rules), which goes
-// and comes back.
+// The journey, as a map 1330 × 760. Three parts: the screen on the left,
+// the heart in the middle and the settings above. Every box inside the
+// heart is 170 × 72, in four columns (x 460, 670, 880, 1090) and three rows
+// (y 330, 470, 610); the end of a step is the centre of its box, and the
+// points in between keep the dot on the wires. The wires: `go` on the way
+// there, `back` on the way back, `ask` a consultation (the settings, the
+// rules), which goes and comes back.
 
-/// Where a label of a frame goes; with [wrap], in two lines.
-typedef _Label = (int x, int y, String anchor, {bool wrap});
+const _world = [0, 0, 1330, 760];
 
-typedef _Layout = ({
-  String name,
-  String viewBox,
-  List<String> go,
-  List<String> back,
-  List<String> ask,
-  String core,
-  _Label coreLabel,
-  String frame,
-  _Label label,
-  (int, int) start,
-  Map<String, (int, int)> nodes,
+const _zones = <String, (int, int, int, int)>{
+  'configs': (950, 20, 340, 170),
+  'ui': (40, 250, 300, 360),
+  'core': (420, 250, 870, 470),
+};
+
+/// Where the big name of each part goes, for the far view.
+const _zoneNames = <String, (int, int)>{
+  'configs': (1120, 105),
+  'ui': (190, 420),
+  'core': (900, 500),
+};
+
+const _nodes = <String, (int, int)>{
+  'door': (460, 330),
+  'service': (670, 330),
+  'outside': (880, 330),
+  'origin': (1090, 330),
+  'policy': (880, 470),
+  'adapter': (1090, 470),
+  'response': (670, 610),
+  'data': (880, 610),
+};
+
+/// What the settings hold, two by two.
+const _chips = [(965, 74), (1125, 74), (965, 126), (1125, 126)];
+
+const _outerGo = ['M340 356 H460'];
+const _outerBack = ['M460 386 H340'];
+const _outerAsk = ['M190 250 V105 H950', 'M965 330 V190'];
+const _coreGo = [
+  'M630 366 H670',
+  'M840 366 H880',
+  'M1050 366 H1090',
+  'M1175 402 V470',
+  'M1175 542 V646 H1050',
+];
+const _coreBack = ['M880 646 H840', 'M670 646 H545 V402'];
+const _coreAsk = ['M965 542 V610'];
+
+/// The buttons above the map: each part, and the step where it starts.
+const _scenes = [('all', 0), ('ui', 1), ('core', 3), ('configs', 9)];
+
+/// A step: the part the camera looks at, the boxes that light up, the
+/// colour of the dot, its way along the wires, and what the camera frames
+/// (x y width height) on a wide screen and on a phone.
+typedef _Step = ({
+  String scene,
+  String on,
+  String dot,
+  String path,
+  String wide,
+  String close,
 });
 
-const List<_Layout> _layouts = [
-  // The way there along the top, the way back along the bottom.
-  (
-    name: 'wide',
-    viewBox: '0 0 1260 404',
-    go: [
-      'M190 196 H230',
-      'M400 206 H440',
-      'M525 170 V76 H650',
-      'M820 76 H860',
-      'M1030 76 H1070',
-      'M1155 112 V336 H1030',
-    ],
-    back: ['M860 336 H820', 'M650 336 H315 V242', 'M230 218 H190'],
-    ask: ['M735 40 V12 H105 V40', 'M105 112 V170', 'M945 300 V242'],
-    core: 'M212 22 H1252 V394 H212 Z',
-    coreLabel: (230, 58, 'start', wrap: false),
-    frame: 'M632 28 H1244 V386 H632 Z',
-    label: (1155, 358, 'middle', wrap: true),
-    start: (105, 206),
-    nodes: {
-      'configs': (20, 40),
-      'ui': (20, 170),
-      'door': (230, 170),
-      'service': (440, 170),
-      'outside': (650, 40),
-      'origin': (860, 40),
-      'adapter': (1070, 40),
-      'policy': (860, 170),
-      'data': (860, 300),
-      'response': (650, 300),
-    },
-  ),
-  (
-    name: 'tall',
-    viewBox: '0 0 440 820',
-    go: [
-      'M95 92 V160',
-      'M190 196 H230',
-      'M315 232 V300',
-      'M315 372 V440',
-      'M315 512 V580',
-      'M230 616 H190',
-    ],
-    back: ['M105 580 V372', 'M105 300 V232', 'M115 160 V92'],
-    ask: ['M190 56 H230', 'M400 336 H432 V56 H400', 'M105 652 V720'],
-    core: 'M6 122 H422 V814 H6 Z',
-    coreLabel: (132, 148, 'start', wrap: false),
-    frame: 'M12 272 H414 V806 H12 Z',
-    label: (404, 762, 'end', wrap: false),
-    start: (105, 56),
-    nodes: {
-      'ui': (20, 20),
-      'configs': (230, 20),
-      'door': (20, 160),
-      'service': (230, 160),
-      'response': (20, 300),
-      'outside': (230, 300),
-      'origin': (230, 440),
-      'data': (20, 580),
-      'adapter': (230, 580),
-      'policy': (20, 720),
-    },
-  ),
-];
-
-typedef _Step = ({String node, String wide, String tall, bool answer});
-
 const List<_Step> _steps = [
-  (node: 'ui', wide: '105,206', tall: '105,56', answer: false),
   (
-    node: 'door',
-    wide: '105,206 105,196 315,196 315,206',
-    tall: '105,56 95,56 95,196 105,196',
-    answer: false,
+    scene: 'all',
+    on: 'ui core configs',
+    dot: 'go',
+    path: '960,105 190,105 190,542',
+    wide: '0 0 1330 760',
+    close: '0 0 1330 760',
   ),
   (
-    node: 'service',
-    wide: '315,206 525,206',
-    tall: '105,196 315,196',
-    answer: false,
+    scene: 'ui',
+    on: 'button',
+    dot: 'go',
+    path: '190,542',
+    wide: '20 230 630 400',
+    close: '30 240 320 380',
   ),
   (
-    node: 'outside',
-    wide: '525,206 525,76 735,76',
-    tall: '315,196 315,336',
-    answer: false,
+    scene: 'all',
+    on: 'door',
+    dot: 'go',
+    path: '190,542 190,356 545,356',
+    wide: '0 0 1330 760',
+    close: '30 240 640 380',
   ),
   (
-    node: 'configs',
-    wide: '735,76 735,12 105,12 105,76',
-    tall: '315,336 432,336 432,56 315,56',
-    answer: false,
+    scene: 'core',
+    on: 'service',
+    dot: 'go',
+    path: '545,356 545,366 755,366',
+    wide: '400 230 910 510',
+    close: '440 290 420 150',
   ),
   (
-    node: 'origin',
-    wide: '105,76 105,12 735,12 735,76 945,76',
-    tall: '315,56 432,56 432,336 315,336 315,476',
-    answer: false,
+    scene: 'core',
+    on: 'outside',
+    dot: 'go',
+    path: '755,366 965,366 965,190 965,366',
+    wide: '400 10 910 730',
+    close: '800 10 480 420',
   ),
   (
-    node: 'adapter',
-    wide: '945,76 1155,76',
-    tall: '315,476 315,616',
-    answer: false,
+    scene: 'core',
+    on: 'origin adapter data',
+    dot: 'go',
+    path: '965,366 1175,366 1175,646 965,646',
+    wide: '400 230 910 510',
+    close: '860 310 420 400',
   ),
   (
-    node: 'data',
-    wide: '1155,76 1155,336 945,336',
-    tall: '315,616 105,616',
-    answer: false,
+    scene: 'core',
+    on: 'policy data',
+    dot: 'go',
+    path: '965,646 965,506',
+    wide: '400 230 910 510',
+    close: '860 450 420 260',
   ),
   (
-    node: 'policy',
-    wide: '945,336 945,206',
-    tall: '105,616 105,756',
-    answer: false,
+    scene: 'core',
+    on: 'response',
+    dot: 'back',
+    path: '965,506 965,646 755,646',
+    wide: '400 230 910 510',
+    close: '650 450 420 260',
   ),
   (
-    node: 'response',
-    wide: '945,206 945,336 735,336',
-    tall: '105,756 105,616 105,336',
-    answer: true,
+    scene: 'all',
+    on: 'ui',
+    dot: 'back',
+    path: '755,646 545,646 545,386 190,386 190,542',
+    wide: '0 0 1330 760',
+    close: '30 240 640 480',
   ),
   (
-    node: 'ui',
-    wide: '735,336 315,336 315,218 105,218 105,206',
-    tall: '105,336 115,336 115,56 105,56',
-    answer: true,
+    scene: 'configs',
+    on: 'configs',
+    dot: 'ask',
+    path: '190,542 190,105 960,105',
+    wide: '300 0 1030 590',
+    close: '940 10 360 190',
   ),
 ];
 
@@ -507,6 +529,11 @@ final class _Texts {
     required this.coreLabel,
     required this.frameLabel,
     required this.legend,
+    required this.scenes,
+    required this.zones,
+    required this.chips,
+    required this.appName,
+    required this.button,
   });
 
   final String version, title1, title2, lead, ctaHow, ctaSpec;
@@ -515,7 +542,11 @@ final class _Texts {
   final List<_Column> columns;
   final String levelsTitle, levelsText, door;
   final List<_Level> levels;
-  final String flowTitle, flowText, coreLabel, frameLabel, play, prev, next;
+  final String flowTitle, flowText, coreLabel, play, prev, next;
+  final String appName, button;
+  final (String, String) frameLabel;
+  final Map<String, (String, String)> zones;
+  final List<String> scenes, chips;
   final Map<String, (String, String)> nodes;
   final List<String> legend;
   final List<String> steps;
@@ -641,17 +672,24 @@ const _texts = <String, _Texts>{
         'solo se alcanza por ella. Nadie entra por la ventana.',
     flowTitle: 'Un viaje de ida y vuelta',
     flowText:
-        'Cuando alguien pulsa un botón, la petición hace *siempre el mismo '
-        'recorrido*, sin atajos: cada pieza hace una sola cosa y le pasa el '
-        'testigo a la siguiente. La pantalla y los ajustes se quedan fuera; todo '
-        'lo demás ocurre *dentro del corazón del proyecto*, `core/`. Así, '
-        'cuando algo falla, se sabe dónde mirar.',
+        'Así viaja una petición, de lejos a cerca: primero las tres partes de '
+        'un proyecto y cómo se hablan; luego, qué pasa dentro de cada una. El '
+        'recorrido es *siempre el mismo*, sin atajos, así que cuando algo '
+        'falla se sabe dónde mirar. Pulsa una parte del dibujo para verla de '
+        'cerca.',
+    scenes: ['Panorama', 'La pantalla', 'El corazón', 'Los ajustes'],
+    zones: {
+      'ui': ('La pantalla', 'interface/'),
+      'core': ('El corazón', 'core/'),
+      'configs': ('Los ajustes', 'configs/'),
+    },
+    chips: ['Nombre de la app', 'Versión', 'Servidor', 'Entorno'],
+    appName: 'Tareas',
+    button: 'Guardar tarea',
     coreLabel: 'core/ · el corazón del proyecto',
-    frameLabel: 'Lo que organiza quien lo hace',
+    frameLabel: ('Lo que organiza', 'quien lo hace'),
     legend: ['Ida', 'Vuelta', 'Consulta: va y vuelve'],
     nodes: {
-      'configs': ('Los ajustes', 'configs/'),
-      'ui': ('La pantalla', 'interface/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
       'outside': ('La salida', 'core/infra/'),
@@ -662,33 +700,34 @@ const _texts = <String, _Texts>{
       'response': ('La respuesta', 'ResponseRule<T>'),
     },
     steps: [
-      'Alguien pulsa «Guardar tarea», y *la pantalla lo pide*.',
-      'Lo pide por *la única puerta* del corazón del proyecto. La pantalla '
-          'no sabe qué hay detrás: desde aquí, todo ocurre dentro de `core/`.',
-      'Detrás, *quien sabe hacerlo* organiza el trabajo, paso a paso. Todo '
-          'lo que viene ahora lo hace por encargo suyo: es el único que '
-          'coordina a los demás.',
+      'Desde lejos, un proyecto Kitsune tiene *tres partes*: *la pantalla* '
+          '(`interface/`), lo que la persona ve y toca; *el corazón* '
+          '(`core/`), donde se hace el trabajo; y *los ajustes* '
+          '(`configs/`), lo global de la app. La pantalla pide, el corazón '
+          'responde, y los ajustes los leen los dos.',
+      'De cerca, *la pantalla* muestra la app y recibe lo que hace la '
+          'persona. Cuando alguien pulsa «Guardar tarea», la pantalla no '
+          'guarda nada ella misma: *lo pide*.',
+      'La petición sale de la pantalla y entra en el corazón por *su única '
+          'puerta*. La pantalla no sabe qué hay detrás.',
+      'Dentro del corazón, la puerta se la pasa a *quien lo hace*, que '
+          'organiza el trabajo paso a paso: es el único que coordina a los '
+          'demás.',
       'Para guardar o leer, usa *la salida*: la única pieza que habla con el '
-          'exterior, sea la base de datos, internet o el disco.',
-      'Para saber adónde ir, la salida consulta *los ajustes* (`configs/`), '
-          'como la dirección del servidor. Los ajustes no dependen de nadie: '
-          'solo se leen. La pantalla también lee de ahí, por ejemplo el nombre '
-          'de la app.',
-      'La salida vuelve con el dato tal como lo da la fuente, o con un error. '
-          '*El dato crudo* se guarda tal cual llegó, sin cambiar nada: es la '
-          'copia fiel de lo que dijo la fuente.',
-      '*El traductor* lo convierte. Es el único sitio donde se traduce: de '
-          'aquí hacia dentro, nadie sabe de dónde vino el dato.',
-      'Sale *el dato limpio*, el que entiende todo el proyecto: una tarea es '
-          'una tarea, venga de una base de datos o de internet.',
-      'Si hay que decidir algo del negocio («¿esta tarea ya venció?»), quien '
-          'lo hace se lo pregunta a *las reglas*, con el dato limpio. Las '
-          'reglas solo deciden: no guardan nada ni salen fuera.',
-      'Y responde *siempre de la misma forma*: salió bien, con el dato '
-          'limpio; o salió mal, con el motivo. Si el exterior falló, su error '
-          'se convierte aquí en un motivo y no sigue subiendo.',
-      'La respuesta vuelve *por la misma puerta*, y *la pantalla* decide qué '
-          'mostrar. Fin del viaje.',
+          'exterior. Para saber adónde ir, mira *los ajustes*, como la '
+          'dirección del servidor.',
+      'Llega *el dato crudo*, tal como lo da la fuente. *El traductor* lo '
+          'convierte en *el dato limpio*, el que entiende todo el proyecto.',
+      'Si hay que decidir algo del negocio («¿esta tarea ya venció?»), se lo '
+          'pregunta a *las reglas*, con el dato limpio. Las reglas solo '
+          'deciden.',
+      'Al final hay *una respuesta, siempre con la misma forma*: salió bien, '
+          'con el dato; o salió mal, con el motivo.',
+      'La respuesta sale del corazón *por la misma puerta* y vuelve a *la '
+          'pantalla*, que decide qué mostrar.',
+      'Y *los ajustes*: el nombre de la app, su versión, la dirección del '
+          'servidor, el entorno. *No dependen de nadie*: la pantalla y el '
+          'corazón solo los leen.',
     ],
     play: 'Desde el principio',
     prev: 'Paso anterior',
@@ -844,17 +883,24 @@ const _texts = <String, _Texts>{
         'is reached only through it. Nobody climbs in through the window.',
     flowTitle: 'A round trip',
     flowText:
-        'When someone presses a button, the request *always takes the same '
-        'route*, with no shortcuts: each piece does one thing and hands over '
-        'to the next. The screen and the settings stay outside; everything else '
-        'happens *inside the heart of the project*, `core/`. So when '
-        'something fails, you know where to look.',
+        'This is how a request travels, from far to near: first the three '
+        'parts of a project and how they talk; then what happens inside each '
+        'one. The route is *always the same*, with no shortcuts, so when '
+        'something fails you know where to look. Press a part of the drawing '
+        'to see it up close.',
+    scenes: ['Overview', 'The screen', 'The heart', 'The settings'],
+    zones: {
+      'ui': ('The screen', 'interface/'),
+      'core': ('The heart', 'core/'),
+      'configs': ('The settings', 'configs/'),
+    },
+    chips: ['App name', 'Version', 'Server', 'Environment'],
+    appName: 'Tasks',
+    button: 'Save task',
     coreLabel: 'core/ · the heart of the project',
-    frameLabel: 'What the doer organizes',
+    frameLabel: ('What the doer', 'organizes'),
     legend: ['There', 'Back', 'Consultation: there and back'],
     nodes: {
-      'configs': ('The settings', 'configs/'),
-      'ui': ('The screen', 'interface/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
       'outside': ('The way out', 'core/infra/'),
@@ -865,35 +911,34 @@ const _texts = <String, _Texts>{
       'response': ('The answer', 'ResponseRule<T>'),
     },
     steps: [
-      'Someone presses "Save task", and *the screen asks for it*.',
-      'It asks through *the only door* of the heart of the project. The '
-          'screen does not know what is behind it: from here on, everything '
-          'happens inside `core/`.',
-      'Behind it, *the one who knows how* organizes the work, step by step. '
-          'Everything that comes next is done on its behalf: it is the only '
-          'one that coordinates the others.',
+      'From afar, a Kitsune project has *three parts*: *the screen* '
+          '(`interface/`), what people see and touch; *the heart* '
+          '(`core/`), where the work is done; and *the settings* '
+          '(`configs/`), what is global to the app. The screen asks, the '
+          'heart answers, and both read the settings.',
+      'Up close, *the screen* shows the app and takes what people do. When '
+          'someone presses "Save task", the screen saves nothing itself: *it '
+          'asks*.',
+      'The request leaves the screen and enters the heart through *its only '
+          'door*. The screen does not know what is behind it.',
+      'Inside the heart, the door hands it to *the doer*, who organizes the '
+          'work step by step: the only one that coordinates the others.',
       'To save or read, it uses *the way out*: the only piece that talks to '
-          'the outside, be it the database, the internet or the disk.',
-      'To know where to go, the way out consults *the settings* '
-          '(`configs/`), such as the address of the server. The settings '
-          'depend on nobody: they are only read. The screen reads from them '
-          'too, for example the name of the app.',
-      'The way out comes back with the data as the source gives it, or with '
-          'an error. *The raw data* is kept just as it came, without changing '
-          'anything: a faithful copy of what the source said.',
-      '*The translator* converts it. It is the only place where translating '
-          'happens: from here inwards, nobody knows where the data came from.',
-      'Out comes *the clean data*, the kind the whole project understands: a '
-          'task is a task, whether it came from a database or from the '
-          'internet.',
+          'the outside. To know where to go, it looks at *the settings*, such '
+          'as the address of the server.',
+      'In comes *the raw data*, just as the source gives it. *The '
+          'translator* turns it into *the clean data*, the kind the whole '
+          'project understands.',
       'If something about the business has to be decided ("is this task '
-          'overdue?"), the doer asks *the rules*, with the clean data. The '
-          'rules only decide: they keep nothing and never go outside.',
-      'And it *always answers the same way*: it went well, with the clean '
-          'data; or it went wrong, with the reason. If the outside failed, its '
-          'error becomes a reason here and goes no further up.',
-      'The answer comes back *through the same door*, and *the screen* '
-          'decides what to show. End of the trip.',
+          'overdue?"), it asks *the rules*, with the clean data. The rules '
+          'only decide.',
+      'In the end there is *an answer, always in the same shape*: it went '
+          'well, with the data; or it went wrong, with the reason.',
+      'The answer leaves the heart *through the same door* and goes back to '
+          '*the screen*, which decides what to show.',
+      'And *the settings*: the name of the app, its version, the address of '
+          'the server, the environment. *They depend on nobody*: the screen '
+          'and the heart only read them.',
     ],
     play: 'From the start',
     prev: 'Previous step',

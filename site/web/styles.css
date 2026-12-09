@@ -731,9 +731,33 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
   border-radius: 20px;
   background: var(--bg-soft);
 }
-.w-flow-svg { display: block; width: 100%; height: auto; }
-.w-flow-tall { display: none; max-width: 26rem; margin: 0 auto; }
-.w-wire { fill: none; stroke: color-mix(in srgb, var(--fg-faint) 55%, transparent); stroke-width: 3; stroke-linejoin: round; }
+/* The map. --k is how many units of the map fit in a pixel of the screen:
+   the script sets it as the camera moves, so lines keep their width. */
+.w-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1330 / 760;
+  --k: 1;
+}
+.w-scenes { margin: 0 0 1rem; }
+.w-scenes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .w-scenes button[aria-pressed="true"] { color: #1a1206; } }
+.welcome:not(.js) .w-scenes { display: none; }
+.w-wire {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg-faint) 55%, transparent);
+  stroke-width: calc(2.5px * var(--k));
+  stroke-linejoin: round;
+}
+/* The way there in the accent, the way back in green (the colours of the
+   dot), and a consultation dashed and grey. */
+.w-go { stroke: color-mix(in srgb, var(--accent) 75%, transparent); }
+.w-back { stroke: color-mix(in srgb, var(--tip) 80%, transparent); }
+.w-ask { stroke-dasharray: calc(6px * var(--k)) calc(5px * var(--k)); }
+.w-arrow-go { fill: var(--accent); }
+.w-arrow-back { fill: var(--tip); }
+.w-arrow-ask { fill: color-mix(in srgb, var(--fg-faint) 80%, transparent); }
 .w-node rect {
   fill: var(--bg);
   stroke: var(--line);
@@ -741,24 +765,59 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
   transition: fill 0.3s, stroke 0.3s;
 }
 .w-node text { text-anchor: middle; fill: var(--fg); font-family: var(--sans); }
-.w-node-t { font-size: 19px; font-weight: 700; }
-.w-node-s { font-size: 13.5px; fill: var(--fg-faint) !important; font-family: var(--mono) !important; }
-/* The wide drawing is shown smaller: its words a little bigger. */
-.w-flow-wide .w-node-t { font-size: 21px; }
-.w-flow-wide .w-node-s { font-size: 15px; }
-.w-flow-wide .w-core-label, .w-flow-wide .w-frame-label { font-size: 17px; }
+.w-node-t { font-size: 20px; font-weight: 700; }
+.w-node-s { font-size: 14px; fill: var(--fg-faint) !important; font-family: var(--mono) !important; }
 .w-node.on rect { fill: color-mix(in srgb, var(--accent) 14%, var(--bg)); stroke: var(--accent); }
-.w-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 3; transition: fill 0.3s; }
-.w-dot.answer { fill: var(--tip); }
-/* The way there in the accent, the way back in green (the colours of the
-   dot), and a consultation dashed and grey. */
-.w-go { stroke: color-mix(in srgb, var(--accent) 75%, transparent); }
-.w-back { stroke: color-mix(in srgb, var(--tip) 80%, transparent); }
-.w-ask { stroke-dasharray: 7 6; }
-.w-arrow-go { fill: var(--accent); }
-.w-arrow-back { fill: var(--tip); }
-.w-arrow-ask { fill: color-mix(in srgb, var(--fg-faint) 80%, transparent); }
+.w-dot { fill: var(--accent); stroke: var(--bg); stroke-width: calc(2.5px * var(--k)); transition: fill 0.3s; }
+.w-dot.back { fill: var(--tip); }
+.w-dot.ask { fill: var(--fg-faint); }
+
+/* The three parts: from afar, a name in big letters. */
+.w-zone-box, .w-core {
+  fill: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  stroke: color-mix(in srgb, var(--fg-faint) 45%, transparent);
+  stroke-width: 2.5;
+  transition: stroke 0.4s, fill 0.4s;
+}
+.w-core { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.w-zone.on .w-zone-box, .w-zone.on .w-core { stroke: var(--accent); }
+.welcome.js .w-zone { cursor: pointer; }
+.welcome.js .w-flow-fig:not([data-scene="all"]) .w-zone { cursor: default; }
+.w-zone-t, .w-zone-s { text-anchor: middle; transition: opacity 0.5s; }
+.w-zone-t { font: 700 40px var(--sans); fill: var(--fg); }
+.w-zone-s { font: 600 26px var(--mono); fill: var(--accent); }
+.w-core-label { font: 700 16px var(--mono); fill: var(--accent); }
+.w-frame {
+  fill: color-mix(in srgb, var(--accent) 5%, transparent);
+  stroke: color-mix(in srgb, var(--fg-faint) 45%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 9 7;
+}
+.w-frame-label { font: 600 15px var(--sans); fill: var(--fg-faint); text-anchor: middle; }
+
+/* Inside the screen, a phone; inside the settings, what they hold. */
+.w-phone { fill: var(--bg); stroke: var(--line); stroke-width: 3; }
+.w-phone-t { font: 700 18px var(--sans); fill: var(--fg); text-anchor: middle; }
+.w-phone-row { fill: color-mix(in srgb, var(--fg-faint) 16%, transparent); }
+.w-press rect { fill: var(--accent); stroke: var(--accent); }
+.w-press.on rect { fill: color-mix(in srgb, var(--accent) 80%, #000); stroke: var(--accent); }
+.w-press-t { font: 700 16px var(--sans); fill: #fff !important; }
+@media (prefers-color-scheme: dark) { .w-press-t { fill: #1a1206 !important; } }
+.w-chip { fill: var(--bg); stroke: var(--line); stroke-width: 2; }
+.w-chip-t { font: 600 15px var(--sans); fill: var(--fg); text-anchor: middle; }
+
+/* With the script, the inside of a part shows only when the camera is near
+   it, and its big name only when it is not. Without it, the whole map. */
+.welcome.js .w-detail { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.welcome.js [data-scene="ui"] .w-detail[data-zone="ui"],
+.welcome.js [data-scene="core"] .w-detail[data-zone="core"],
+.welcome.js [data-scene="configs"] .w-detail[data-zone="configs"] { opacity: 1; transition-delay: 0.35s; }
+.welcome.js [data-scene="ui"] [data-zone="ui"] :is(.w-zone-t, .w-zone-s),
+.welcome.js [data-scene="core"] [data-zone="core"] :is(.w-zone-t, .w-zone-s),
+.welcome.js [data-scene="configs"] [data-zone="configs"] :is(.w-zone-t, .w-zone-s) { opacity: 0; }
+.welcome:not(.js) :is(.w-zone-t, .w-zone-s) { display: none; }
 .w-legend {
+  --k: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.5rem;
@@ -770,19 +829,6 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 }
 .w-legend li { display: flex; align-items: center; gap: 0.5rem; }
 .w-legend svg { width: 2.75rem; height: 0.75rem; overflow: visible; }
-.w-core {
-  fill: color-mix(in srgb, var(--accent) 5%, transparent);
-  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
-  stroke-width: 2.5;
-}
-.w-core-label { font: 700 15px var(--mono); fill: var(--accent); }
-.w-frame {
-  fill: color-mix(in srgb, var(--accent) 5%, transparent);
-  stroke: color-mix(in srgb, var(--fg-faint) 45%, transparent);
-  stroke-width: 2;
-  stroke-dasharray: 9 7;
-}
-.w-frame-label { font: 600 14px var(--sans); fill: var(--fg-faint); }
 .welcome:not(.js) .w-dot { display: none; }
 .w-flow-fig figcaption {
   display: grid;
@@ -894,10 +940,11 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
   .home-footer-links h2 { margin-top: 1.5rem; }
 }
 
-/* The wide drawing while it still reads; the tall one on phones. */
+/* On a phone the map is taller: the camera comes closer, step by step. */
 @media (max-width: 46rem) {
-  .w-flow-wide { display: none; }
-  .w-flow-tall { display: block; }
+  .w-map { aspect-ratio: 4 / 3; }
+  .w-zone-t { font-size: 48px; }
+  .w-zone-s { font-size: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

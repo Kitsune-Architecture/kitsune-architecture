@@ -1,6 +1,6 @@
 // Kitsune Architecture · the welcome page (`/es/`, `/en/`). Small
 // animations over HTML that already reads well without them: the board that
-// goes from mess to order, the six levels and the round trip. Each one plays
+// goes from mess to order, the six levels and the map of the round trip. Each one plays
 // by itself, over and over, while it is on screen; it stops as soon as the
 // reader takes over, and starts again when the reader has left it alone for
 // a while. With "reduce motion" nothing moves by itself.
@@ -170,26 +170,68 @@
   }
 
   // ---------------------------------------------------------- the journey
+  // One map and a camera: from afar the three parts, closer what is inside
+  // the one in front. Each step says where the camera looks (on a wide
+  // screen and on a phone), which boxes light up and where the dot goes.
   const flow = root.querySelector('.w-flow');
   if (flow) {
+    const fig = flow.querySelector('.w-flow-fig');
+    const svg = flow.querySelector('.w-map');
+    const dot = svg.querySelector('.w-dot');
     const steps = [...flow.querySelectorAll('.w-steps li')];
-    const nodes = [...flow.querySelectorAll('.w-node')];
-    // The wide drawing and the tall one: CSS shows one, both move.
-    const drawings = [...flow.querySelectorAll('.w-flow-svg')].map((svg) => ({
-      dot: svg.querySelector('.w-dot'),
-      key: svg.classList.contains('w-flow-tall') ? 'pathTall' : 'pathWide',
-      frame: null,
-    }));
+    const lit = [...svg.querySelectorAll('[data-node], .w-zone')];
+    const scenes = [...flow.querySelectorAll('.w-scenes button')];
+    const phone = matchMedia('(max-width: 46rem)');
     const list = flow.querySelector('.w-steps');
     list.setAttribute('aria-live', 'polite');
     let index = 0;
-    const points = (li, key) => li.dataset[key].split(' ').map((p) => p.split(',').map(Number));
-    const place = (dot, [x, y]) => { dot.setAttribute('cx', x); dot.setAttribute('cy', y); };
+    let view = svg.getAttribute('viewBox').split(' ').map(Number);
+    let camera = null;
+    let travel = null;
 
-    // Moves the dot of one drawing along the wires of a step.
-    const travel = (d, path) => {
-      cancelAnimationFrame(d.frame);
-      if (still || path.length < 2) return place(d.dot, path[path.length - 1]);
+    const numbers = (s) => s.split(' ').map(Number);
+    const points = (li) => li.dataset.path.split(' ').map((p) => p.split(',').map(Number));
+    const place = ([x, y]) => { dot.setAttribute('cx', x); dot.setAttribute('cy', y); };
+
+    // Widens what the camera has to frame until it has the shape of the
+    // drawing, so nothing is cut and the middle stays in the middle.
+    const fit = ([x, y, w, h]) => {
+      const box = svg.getBoundingClientRect();
+      const shape = box.width && box.height ? box.width / box.height : w / h;
+      if (w / h < shape) {
+        const wider = h * shape;
+        return [x - (wider - w) / 2, y, wider, h];
+      }
+      const taller = w / shape;
+      return [x, y - (taller - h) / 2, w, taller];
+    };
+    // Lines and the dot keep their size on screen, however near the camera.
+    const look = (v) => {
+      view = v;
+      svg.setAttribute('viewBox', v.map((n) => n.toFixed(1)).join(' '));
+      const k = v[2] / (svg.getBoundingClientRect().width || v[2]);
+      svg.style.setProperty('--k', k.toFixed(3));
+      dot.setAttribute('r', (7 * k).toFixed(1));
+    };
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const aim = (li, move) => {
+      cancelAnimationFrame(camera);
+      const to = fit(numbers(phone.matches ? li.dataset.close : li.dataset.wide));
+      if (still || !move) return look(to);
+      const from = view;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 1100);
+        look(from.map((n, i) => n + (to[i] - n) * ease(t)));
+        if (t < 1) camera = requestAnimationFrame(tick);
+      };
+      camera = requestAnimationFrame(tick);
+    };
+
+    // Moves the dot along the wires of a step.
+    const run = (path, move) => {
+      cancelAnimationFrame(travel);
+      if (still || !move || path.length < 2) return place(path[path.length - 1]);
       const legs = [];
       let total = 0;
       for (let i = 1; i < path.length; i++) {
@@ -197,53 +239,64 @@
         legs.push([path[i - 1], path[i], length]);
         total += length;
       }
-      const duration = Math.max(500, total * 2.2);
+      const duration = Math.min(2600, Math.max(600, total * 2));
       const start = performance.now();
       const tick = (now) => {
         let left = Math.min(1, (now - start) / duration) * total;
         for (const [a, b, length] of legs) {
           if (left <= length) {
             const k = length === 0 ? 1 : left / length;
-            place(d.dot, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]);
+            place([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]);
             break;
           }
           left -= length;
         }
-        if (now - start < duration) d.frame = requestAnimationFrame(tick);
-        else place(d.dot, path[path.length - 1]);
+        if (now - start < duration) travel = requestAnimationFrame(tick);
+        else place(path[path.length - 1]);
       };
-      d.frame = requestAnimationFrame(tick);
+      travel = requestAnimationFrame(tick);
     };
 
     const show = (i, move) => {
       index = i;
       const li = steps[i];
+      const scene = li.dataset.scene;
+      const on = li.dataset.on.split(' ');
+      fig.dataset.scene = scene;
       steps.forEach((s, j) => s.classList.toggle('on', j === i));
-      nodes.forEach((n) => n.classList.toggle('on', n.dataset.node === li.dataset.node));
-      for (const d of drawings) {
-        d.dot.classList.toggle('answer', li.hasAttribute('data-answer'));
-        const path = points(li, d.key);
-        if (move) travel(d, path);
-        else place(d.dot, path[path.length - 1]);
-      }
+      lit.forEach((n) => n.classList.toggle('on', on.includes(n.dataset.node || n.dataset.zone)));
+      // The button of the part in front; the overview's while between parts.
+      scenes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === scene)));
+      dot.setAttribute('class', `w-dot ${li.dataset.dot}`);
+      aim(li, move);
+      run(points(li), move);
     };
-    // Step after step; at the end the dot is back at the screen, where the
-    // trip starts again.
-    const trip = autoplay(flow.querySelector('.w-flow-fig'), () => {
-      show((index + 1) % steps.length, true);
-      return index === steps.length - 1 ? 4500 : 3400;
-    }, 1200);
 
+    // Step after step; at the end the camera goes back to the overview. The
+    // overview stays a while first, to be read.
+    const trip = autoplay(fig, () => {
+      show((index + 1) % steps.length, true);
+      return index === 0 || index === steps.length - 1 ? 5200 : 3800;
+    }, 4500);
+
+    scenes.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.step), true)));
+    // From afar, a part of the drawing takes you to it.
+    svg.querySelectorAll('.w-zone').forEach((zone) => zone.addEventListener('click', () => {
+      const b = scenes.find((s) => s.dataset.scene === zone.dataset.zone);
+      if (b && fig.dataset.scene !== zone.dataset.zone) show(Number(b.dataset.step), true);
+    }));
     flow.querySelector('[data-flow="play"]').addEventListener('click', () => {
       show(0, false);
       trip.resume(1200);
     });
     flow.querySelector('[data-flow="prev"]').addEventListener('click', () => {
-      if (index > 0) show(index - 1, false);
+      if (index > 0) show(index - 1, true);
     });
     flow.querySelector('[data-flow="next"]').addEventListener('click', () => {
       if (index < steps.length - 1) show(index + 1, true);
     });
+    // A new size of window: the same view, with the new shape.
+    addEventListener('resize', () => aim(steps[index], false));
 
     show(0, false);
   }
