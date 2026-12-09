@@ -173,7 +173,7 @@ void main() {
       for (final lang in Site.languages) {
         final h = html(lang);
         expect(RegExp('role="tab"').allMatches(h), hasLength(6));
-        expect(RegExp('<li data-node').allMatches(h), hasLength(10));
+        expect(RegExp('<li data-node').allMatches(h), hasLength(11));
       }
     });
 

@@ -743,10 +743,33 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 .w-node text { text-anchor: middle; fill: var(--fg); font-family: var(--sans); }
 .w-node-t { font-size: 19px; font-weight: 700; }
 .w-node-s { font-size: 13.5px; fill: var(--fg-faint) !important; font-family: var(--mono) !important; }
+/* The wide drawing is shown smaller: its words a little bigger. */
+.w-flow-wide .w-node-t { font-size: 21px; }
+.w-flow-wide .w-node-s { font-size: 15px; }
+.w-flow-wide .w-core-label, .w-flow-wide .w-frame-label { font-size: 17px; }
 .w-node.on rect { fill: color-mix(in srgb, var(--accent) 14%, var(--bg)); stroke: var(--accent); }
 .w-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 3; transition: fill 0.3s; }
 .w-dot.answer { fill: var(--tip); }
-.w-ask { stroke-dasharray: 7 7; }
+/* The way there in the accent, the way back in green (the colours of the
+   dot), and a consultation dashed and grey. */
+.w-go { stroke: color-mix(in srgb, var(--accent) 75%, transparent); }
+.w-back { stroke: color-mix(in srgb, var(--tip) 80%, transparent); }
+.w-ask { stroke-dasharray: 7 6; }
+.w-arrow-go { fill: var(--accent); }
+.w-arrow-back { fill: var(--tip); }
+.w-arrow-ask { fill: color-mix(in srgb, var(--fg-faint) 80%, transparent); }
+.w-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-soft);
+  font-size: 0.92rem;
+}
+.w-legend li { display: flex; align-items: center; gap: 0.5rem; }
+.w-legend svg { width: 2.75rem; height: 0.75rem; overflow: visible; }
 .w-core {
   fill: color-mix(in srgb, var(--accent) 5%, transparent);
   stroke: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -864,13 +887,17 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
   .w-hero-art { max-width: 22rem; }
   .w-board { grid-template-columns: minmax(0, 1fr); }
   .w-flow-fig figcaption { grid-template-columns: minmax(0, 1fr); }
-  .w-flow-wide { display: none; }
-  .w-flow-tall { display: block; }
   .w-flow-fig { padding: 1rem 0.75rem; }
   .w-section { padding-top: 3rem; }
   .home-footer-inner { grid-template-columns: minmax(0, 1fr); }
   .home-footer-links > .content { display: block; }
   .home-footer-links h2 { margin-top: 1.5rem; }
+}
+
+/* The wide drawing while it still reads; the tall one on phones. */
+@media (max-width: 46rem) {
+  .w-flow-wide { display: none; }
+  .w-flow-tall { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {

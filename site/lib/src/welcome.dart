@@ -142,18 +142,30 @@ String _html(Site site, String lang, _Texts t) {
   <figure class="w-flow-fig">
 ''');
   // Two drawings of the same trip: wide for wide screens, tall for phones.
-  // CSS shows one of them; the script moves both.
+  // CSS shows one of them; the script moves both. The wires of the way
+  // there and of the way back have their own colour and arrow; a dashed
+  // wire is a consultation, which goes and comes back.
   for (final layout in _layouts) {
+    final n = layout.name;
+    String wires(List<String> paths, String kind, {bool both = false}) => [
+      for (final d in paths)
+        '      <path class="w-wire w-$kind" d="$d" marker-end="url(#w-$kind-$n)"'
+            '${both ? ' marker-start="url(#w-$kind-$n)"' : ''}/>\n',
+    ].join();
+    String marker(String kind) =>
+        '        <marker id="w-$kind-$n" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker>\n';
     b.write('''
-    <svg class="w-flow-svg w-flow-${layout.name}" viewBox="${layout.viewBox}" role="img" aria-labelledby="w-flow-title-${layout.name}">
-      <title id="w-flow-title-${layout.name}">${_e(t.flowTitle)}</title>
+    <svg class="w-flow-svg w-flow-$n" viewBox="${layout.viewBox}" role="img" aria-labelledby="w-flow-title-$n">
+      <title id="w-flow-title-$n">${_e(t.flowTitle)}</title>
+      <defs>
+${marker('go')}${marker('back')}${marker('ask')}      </defs>
       <path class="w-core" d="${layout.core}"/>
       ${_svgLabel(layout.coreLabel, t.coreLabel, 'w-core-label')}
       <path class="w-frame" d="${layout.frame}"/>
       ${_svgLabel(layout.label, t.frameLabel, 'w-frame-label')}
-      <path class="w-wire" d="${layout.wires}"/>
-      <path class="w-wire w-ask" d="${layout.ask}"/>
-      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
+${wires(layout.go, 'go')}${wires(layout.back, 'back')}${wires(layout.ask, 'ask', both: true)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
       <circle class="w-dot" r="9" cx="${layout.start.$1}" cy="${layout.start.$2}"/>
 ''');
     for (final MapEntry(key: id, value: (x, y)) in layout.nodes.entries) {
@@ -168,7 +180,21 @@ String _html(Site site, String lang, _Texts t) {
     }
     b.write('    </svg>\n');
   }
+  // The legend has its own arrows: a hidden drawing does not lend them.
+  String sample(String kind, {bool both = false}) =>
+      '<svg viewBox="0 0 44 12" aria-hidden="true"><defs>'
+      '<marker id="w-$kind-legend" viewBox="0 0 10 10" refX="9" refY="5" '
+      'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+      '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker></defs>'
+      '<path class="w-wire w-$kind" d="${both ? 'M6' : 'M2'} 6 H38" '
+      'marker-end="url(#w-$kind-legend)"'
+      '${both ? ' marker-start="url(#w-$kind-legend)"' : ''}/></svg>';
   b.write('''
+    <ul class="w-legend">
+      <li>${sample('go')} ${_e(t.legend[0])}</li>
+      <li>${sample('back')} ${_e(t.legend[1])}</li>
+      <li>${sample('ask', both: true)} ${_e(t.legend[2])}</li>
+    </ul>
     <figcaption>
       <ol class="w-steps">
 ''');
@@ -241,8 +267,24 @@ String _html(Site site, String lang, _Texts t) {
   return b.toString();
 }
 
-String _svgLabel(_Label l, String text, String cls) =>
-    '<text class="$cls" x="${l.$1}" y="${l.$2}" text-anchor="${l.$3}">${_e(text)}</text>';
+String _svgLabel(_Label l, String text, String cls) {
+  var body = _e(text);
+  if (l.wrap) {
+    // Two lines, split at the space nearest the middle.
+    final spaces = [
+      for (var i = 0; i < text.length; i++)
+        if (text[i] == ' ') i,
+    ];
+    final cut = spaces.reduce(
+      (x, y) =>
+          (x - text.length / 2).abs() <= (y - text.length / 2).abs() ? x : y,
+    );
+    body =
+        '<tspan x="${l.$1}">${_e(text.substring(0, cut))}</tspan>'
+        '<tspan x="${l.$1}" dy="1.2em">${_e(text.substring(cut + 1))}</tspan>';
+  }
+  return '<text class="$cls" x="${l.$1}" y="${l.$2}" text-anchor="${l.$3}">$body</text>';
+}
 
 /// Boxes inside boxes, one per label, the outermost first. With [logo], the
 /// fox sits in the innermost one.
@@ -264,17 +306,20 @@ String _nest(List<String> labels, String? logo) {
 // The journey: where each box of the drawing is, and what each step does.
 // Every box is 170 × 72; the end of a step is the centre of its box, and the
 // points in between keep the dot on the wires. Two frames: `core` holds
-// everything but the screen, and inside it `frame` holds what the service
-// organizes. `ask` is the wire to the rules, which the service consults and
-// which are not in the chain.
+// everything but the screen and the settings, and inside it `frame` holds
+// what the service organizes. The wires: `go` on the way there, `back` on
+// the way back, `ask` a consultation (the settings, the rules), which goes
+// and comes back.
 
-typedef _Label = (int x, int y, String anchor);
+/// Where a label of a frame goes; with [wrap], in two lines.
+typedef _Label = (int x, int y, String anchor, {bool wrap});
 
 typedef _Layout = ({
   String name,
   String viewBox,
-  String wires,
-  String ask,
+  List<String> go,
+  List<String> back,
+  List<String> ask,
   String core,
   _Label coreLabel,
   String frame,
@@ -284,52 +329,67 @@ typedef _Layout = ({
 });
 
 const List<_Layout> _layouts = [
+  // The way there along the top, the way back along the bottom.
   (
     name: 'wide',
-    viewBox: '0 0 960 452',
-    wires:
-        'M190 96 H270 M440 96 H520 M605 132 V200 M690 236 H770 M855 272 V340 '
-        'M770 376 H690 M605 340 V306 H355 V272 M355 200 V132',
-    ask: 'M520 376 H440',
-    core: 'M245 12 H952 V444 H245 Z',
-    coreLabel: (264, 42, 'start'),
-    frame: 'M256 164 H940 V432 H256 Z',
-    label: (928, 190, 'end'),
-    start: (105, 96),
+    viewBox: '0 0 1260 404',
+    go: [
+      'M190 196 H230',
+      'M400 206 H440',
+      'M525 170 V76 H650',
+      'M820 76 H860',
+      'M1030 76 H1070',
+      'M1155 112 V336 H1030',
+    ],
+    back: ['M860 336 H820', 'M650 336 H315 V242', 'M230 218 H190'],
+    ask: ['M735 40 V12 H105 V40', 'M105 112 V170', 'M945 300 V242'],
+    core: 'M212 22 H1252 V394 H212 Z',
+    coreLabel: (230, 58, 'start', wrap: false),
+    frame: 'M632 28 H1244 V386 H632 Z',
+    label: (1155, 358, 'middle', wrap: true),
+    start: (105, 206),
     nodes: {
-      'ui': (20, 60),
-      'door': (270, 60),
-      'service': (520, 60),
-      'outside': (520, 200),
-      'origin': (770, 200),
-      'adapter': (770, 340),
-      'data': (520, 340),
-      'policy': (270, 340),
-      'response': (270, 200),
+      'configs': (20, 40),
+      'ui': (20, 170),
+      'door': (230, 170),
+      'service': (440, 170),
+      'outside': (650, 40),
+      'origin': (860, 40),
+      'adapter': (1070, 40),
+      'policy': (860, 170),
+      'data': (860, 300),
+      'response': (650, 300),
     },
   ),
   (
     name: 'tall',
-    viewBox: '0 0 420 822',
-    wires:
-        'M105 92 V160 M190 196 H230 M315 232 V300 M315 372 V440 M315 512 V580 '
-        'M230 616 H190 M105 580 V372 M105 300 V232',
-    ask: 'M105 652 V720',
-    core: 'M4 122 H416 V816 H4 Z',
-    coreLabel: (20, 148, 'start'),
-    frame: 'M12 270 H408 V808 H12 Z',
-    label: (400, 762, 'end'),
+    viewBox: '0 0 440 820',
+    go: [
+      'M95 92 V160',
+      'M190 196 H230',
+      'M315 232 V300',
+      'M315 372 V440',
+      'M315 512 V580',
+      'M230 616 H190',
+    ],
+    back: ['M105 580 V372', 'M105 300 V232', 'M115 160 V92'],
+    ask: ['M190 56 H230', 'M400 336 H432 V56 H400', 'M105 652 V720'],
+    core: 'M6 122 H422 V814 H6 Z',
+    coreLabel: (132, 148, 'start', wrap: false),
+    frame: 'M12 272 H414 V806 H12 Z',
+    label: (404, 762, 'end', wrap: false),
     start: (105, 56),
     nodes: {
       'ui': (20, 20),
+      'configs': (230, 20),
       'door': (20, 160),
       'service': (230, 160),
+      'response': (20, 300),
       'outside': (230, 300),
       'origin': (230, 440),
-      'adapter': (230, 580),
       'data': (20, 580),
+      'adapter': (230, 580),
       'policy': (20, 720),
-      'response': (20, 300),
     },
   ),
 ];
@@ -337,54 +397,65 @@ const List<_Layout> _layouts = [
 typedef _Step = ({String node, String wide, String tall, bool answer});
 
 const List<_Step> _steps = [
-  (node: 'ui', wide: '105,96', tall: '105,56', answer: false),
-  (node: 'door', wide: '105,96 355,96', tall: '105,56 105,196', answer: false),
+  (node: 'ui', wide: '105,206', tall: '105,56', answer: false),
+  (
+    node: 'door',
+    wide: '105,206 105,196 315,196 315,206',
+    tall: '105,56 95,56 95,196 105,196',
+    answer: false,
+  ),
   (
     node: 'service',
-    wide: '355,96 605,96',
+    wide: '315,206 525,206',
     tall: '105,196 315,196',
     answer: false,
   ),
   (
     node: 'outside',
-    wide: '605,96 605,236',
+    wide: '525,206 525,76 735,76',
     tall: '315,196 315,336',
     answer: false,
   ),
   (
+    node: 'configs',
+    wide: '735,76 735,12 105,12 105,76',
+    tall: '315,336 432,336 432,56 315,56',
+    answer: false,
+  ),
+  (
     node: 'origin',
-    wide: '605,236 855,236',
-    tall: '315,336 315,476',
+    wide: '105,76 105,12 735,12 735,76 945,76',
+    tall: '315,56 432,56 432,336 315,336 315,476',
     answer: false,
   ),
   (
     node: 'adapter',
-    wide: '855,236 855,376',
+    wide: '945,76 1155,76',
     tall: '315,476 315,616',
     answer: false,
   ),
   (
     node: 'data',
-    wide: '855,376 605,376',
+    wide: '1155,76 1155,336 945,336',
     tall: '315,616 105,616',
     answer: false,
   ),
   (
     node: 'policy',
-    wide: '605,376 355,376',
+    wide: '945,336 945,206',
     tall: '105,616 105,756',
     answer: false,
   ),
   (
     node: 'response',
-    wide: '355,376 605,376 605,306 355,306 355,236',
+    wide: '945,206 945,336 735,336',
     tall: '105,756 105,616 105,336',
     answer: true,
   ),
   (
     node: 'ui',
-    wide: '355,236 355,96 105,96',
-    tall: '105,336 105,196 105,56',
+    wide: '735,336 315,336 315,218 105,218 105,206',
+    tall: '105,336 115,336 115,56 105,56',
     answer: true,
   ),
 ];
@@ -435,6 +506,7 @@ final class _Texts {
     required this.paths,
     required this.coreLabel,
     required this.frameLabel,
+    required this.legend,
   });
 
   final String version, title1, title2, lead, ctaHow, ctaSpec;
@@ -445,6 +517,7 @@ final class _Texts {
   final List<_Level> levels;
   final String flowTitle, flowText, coreLabel, frameLabel, play, prev, next;
   final Map<String, (String, String)> nodes;
+  final List<String> legend;
   final List<String> steps;
   final String whyTitle;
   final List<(String, String)> why;
@@ -570,12 +643,14 @@ const _texts = <String, _Texts>{
     flowText:
         'Cuando alguien pulsa un botón, la petición hace *siempre el mismo '
         'recorrido*, sin atajos: cada pieza hace una sola cosa y le pasa el '
-        'testigo a la siguiente. La pantalla se queda fuera; todo lo demás '
-        'ocurre *dentro del corazón del proyecto*, `core/`. Así, cuando algo '
-        'falla, se sabe dónde mirar.',
+        'testigo a la siguiente. La pantalla y los ajustes se quedan fuera; todo '
+        'lo demás ocurre *dentro del corazón del proyecto*, `core/`. Así, '
+        'cuando algo falla, se sabe dónde mirar.',
     coreLabel: 'core/ · el corazón del proyecto',
     frameLabel: 'Lo que organiza quien lo hace',
+    legend: ['Ida', 'Vuelta', 'Consulta: va y vuelve'],
     nodes: {
+      'configs': ('Los ajustes', 'configs/'),
       'ui': ('La pantalla', 'interface/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
@@ -594,9 +669,13 @@ const _texts = <String, _Texts>{
           'lo que viene ahora lo hace por encargo suyo: es el único que '
           'coordina a los demás.',
       'Para guardar o leer, usa *la salida*: la única pieza que habla con el '
-          'exterior, sea la base de datos, internet o el disco. Vuelve con el '
-          'dato tal como lo da la fuente, o con un error.',
-      '*El dato crudo* se guarda tal cual llegó, sin cambiar nada: es la '
+          'exterior, sea la base de datos, internet o el disco.',
+      'Para saber adónde ir, la salida consulta *los ajustes* (`configs/`), '
+          'como la dirección del servidor. Los ajustes no dependen de nadie: '
+          'solo se leen. La pantalla también lee de ahí, por ejemplo el nombre '
+          'de la app.',
+      'La salida vuelve con el dato tal como lo da la fuente, o con un error. '
+          '*El dato crudo* se guarda tal cual llegó, sin cambiar nada: es la '
           'copia fiel de lo que dijo la fuente.',
       '*El traductor* lo convierte. Es el único sitio donde se traduce: de '
           'aquí hacia dentro, nadie sabe de dónde vino el dato.',
@@ -767,12 +846,14 @@ const _texts = <String, _Texts>{
     flowText:
         'When someone presses a button, the request *always takes the same '
         'route*, with no shortcuts: each piece does one thing and hands over '
-        'to the next. The screen stays outside; everything else happens '
-        '*inside the heart of the project*, `core/`. So when something fails, '
-        'you know where to look.',
+        'to the next. The screen and the settings stay outside; everything else '
+        'happens *inside the heart of the project*, `core/`. So when '
+        'something fails, you know where to look.',
     coreLabel: 'core/ · the heart of the project',
     frameLabel: 'What the doer organizes',
+    legend: ['There', 'Back', 'Consultation: there and back'],
     nodes: {
+      'configs': ('The settings', 'configs/'),
       'ui': ('The screen', 'interface/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
@@ -792,10 +873,14 @@ const _texts = <String, _Texts>{
           'Everything that comes next is done on its behalf: it is the only '
           'one that coordinates the others.',
       'To save or read, it uses *the way out*: the only piece that talks to '
-          'the outside, be it the database, the internet or the disk. It '
-          'comes back with the data as the source gives it, or with an error.',
-      '*The raw data* is kept just as it came, without changing anything: a '
-          'faithful copy of what the source said.',
+          'the outside, be it the database, the internet or the disk.',
+      'To know where to go, the way out consults *the settings* '
+          '(`configs/`), such as the address of the server. The settings '
+          'depend on nobody: they are only read. The screen reads from them '
+          'too, for example the name of the app.',
+      'The way out comes back with the data as the source gives it, or with '
+          'an error. *The raw data* is kept just as it came, without changing '
+          'anything: a faithful copy of what the source said.',
       '*The translator* converts it. It is the only place where translating '
           'happens: from here inwards, nobody knows where the data came from.',
       'Out comes *the clean data*, the kind the whole project understands: a '
