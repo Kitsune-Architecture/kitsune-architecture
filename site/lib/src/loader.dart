@@ -50,3 +50,46 @@ final class _DottedSource extends FilePageSource {
     loader: loader,
   );
 }
+
+/// Loads the pages written in Dart (`home.dart`) like [MemoryLoader], with
+/// the same change as [DocsLoader]: `en/archive/1.0/index.md` gets the route
+/// `en/archive/1.0/index.html`.
+final class PagesLoader extends MemoryLoader {
+  PagesLoader(List<MemoryPage> pages) : _list = pages, super(pages: pages);
+
+  final List<MemoryPage> _list;
+
+  @override
+  Future<List<MemoryPageSource>> loadPageSources() async {
+    final sources = await super.loadPageSources();
+    return [
+      for (final (i, s) in sources.indexed)
+        if (p.posix.extension(s.url).isNotEmpty)
+          _DottedMemorySource(_list[i], this)
+        else
+          s,
+    ];
+  }
+}
+
+final class _DottedMemorySource extends MemoryPageSource {
+  _DottedMemorySource(this.memoryPage, RouteLoaderBase loader)
+    : super(
+        memoryPage,
+        _DottedSource._routePath(memoryPage.path),
+        loader,
+        keepSuffix: true,
+      );
+
+  final MemoryPage memoryPage;
+
+  @override
+  Future<Page> buildPage() async => Page(
+    path: memoryPage.path,
+    url: url,
+    content: memoryPage.content ?? '',
+    initialData: memoryPage.initialData,
+    config: config,
+    loader: loader,
+  );
+}

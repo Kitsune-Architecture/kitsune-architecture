@@ -47,7 +47,12 @@ List<Violation> checkStructure(DocsRepo repo) {
   final sourceFiles = repo.filesUnder(p.join(repo.docsDir, source)).toSet();
   for (final language in DocsRepo.languages.skip(1)) {
     final files = repo.filesUnder(p.join(repo.docsDir, language)).toSet();
-    for (final f in sourceFiles.difference(files)) {
+    // A version written only in other languages is not expected here
+    // (versions reports it if its folder is).
+    bool expected(String f) => !repo.specs.any(
+      (s) => !s.isIn(language) && p.posix.isWithin(s.path, f),
+    );
+    for (final f in sourceFiles.difference(files).where(expected)) {
       out.add(
         Violation(
           'structure',
@@ -248,7 +253,7 @@ List<Violation> checkRules(DocsRepo repo) {
   final out = <Violation>[];
   for (final spec in repo.specs) {
     final perLanguage = <String, Set<int>>{};
-    for (final language in DocsRepo.languages) {
+    for (final language in spec.languages) {
       final defined = <int, String>{};
       repo.markdownOf(language).forEach((path, file) {
         if (!p.posix.isWithin(spec.path, path)) return;
@@ -303,8 +308,10 @@ List<Violation> checkRules(DocsRepo repo) {
         }
       }
     }
-    final source = perLanguage[DocsRepo.sourceLanguage]!;
-    for (final language in DocsRepo.languages.skip(1)) {
+    final source = perLanguage[DocsRepo.sourceLanguage];
+    if (source == null) continue; // versions reports it
+    for (final language in spec.languages) {
+      if (language == DocsRepo.sourceLanguage) continue;
       final these = perLanguage[language]!;
       if (these.length != source.length || !these.containsAll(source)) {
         out.add(
@@ -408,7 +415,7 @@ String hashFile(String path) {
 List<Violation> checkFrozen(DocsRepo repo) {
   final out = <Violation>[];
   for (final spec in repo.specs.where((s) => s.frozen)) {
-    for (final language in DocsRepo.languages) {
+    for (final language in spec.languages) {
       final dir = p.join(repo.docsDir, language, spec.path);
       final where = 'docs/$language/${spec.path}';
       final manifest = File(p.join(dir, manifestName));
@@ -516,14 +523,39 @@ List<Violation> checkVersions(DocsRepo repo) {
           ),
         );
       }
+      final languages = e['languages'];
+      if (languages != null &&
+          (languages is! YamlList ||
+              !languages.contains(DocsRepo.sourceLanguage) ||
+              languages.any((l) => !DocsRepo.languages.contains(l)))) {
+        out.add(
+          Violation(
+            'versions',
+            where,
+            '`languages` of $version must list some of ${DocsRepo.languages.join(', ')}, ${DocsRepo.sourceLanguage} among them',
+          ),
+        );
+        continue;
+      }
+      final spec = repo.specs.firstWhere((s) => s.version == version);
       for (final language in DocsRepo.languages) {
-        if (!Directory(p.join(repo.docsDir, language, e['path'].toString()))
-            .existsSync()) {
+        final exists = Directory(
+          p.join(repo.docsDir, language, e['path'].toString()),
+        ).existsSync();
+        if (spec.isIn(language) && !exists) {
           out.add(
             Violation(
               'versions',
               where,
               'the folder of $version does not exist: docs/$language/${e['path']}',
+            ),
+          );
+        } else if (!spec.isIn(language) && exists) {
+          out.add(
+            Violation(
+              'versions',
+              where,
+              '$version is not in $language, but docs/$language/${e['path']} exists',
             ),
           );
         }

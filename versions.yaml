@@ -7,6 +7,10 @@ current: "2.1"
 site: https://kitsune-architecture.github.io/kitsune-architecture/
 
 specs:
+  - version: "1.0"
+    path: archive/1.0
+    frozen: true
+    languages: [es]     # written only in Spanish, before the translations; kept as it was
   - version: "2.0"
     path: archive/2.0   # inside docs/<language>/
     frozen: true        # MANIFEST.sha256 guards it: it does not change

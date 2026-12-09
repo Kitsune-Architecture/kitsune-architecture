@@ -409,6 +409,34 @@ void main() {
       );
       expect(run('versions'), hasLength(2));
     });
+    group('a version in one language only', () {
+      void addSpanishOnly() {
+        write(
+          'versions.yaml',
+          '${read('versions.yaml')}  - version: "1.0"\n'
+              '    path: archive/1.0\n    languages: [es]\n',
+        );
+        write('docs/es/archive/1.0/index.md', '---\ntitle: Uno\n---\n# Uno\n');
+      }
+
+      test('passes without its other language', () {
+        addSpanishOnly();
+        expect(runChecks(repo()), isEmpty);
+      });
+      test('a folder in a language it is not in', () {
+        addSpanishOnly();
+        write('docs/en/archive/1.0/index.md', '---\ntitle: One\n---\n# One\n');
+        expect(run('versions').single.message, contains('1.0 is not in en'));
+      });
+      test('languages without the source', () {
+        write(
+          'versions.yaml',
+          '${read('versions.yaml')}  - version: "1.0"\n'
+              '    path: archive/1.0\n    languages: [en]\n',
+        );
+        expect(run('versions').single.message, contains('`languages` of 1.0'));
+      });
+    });
     test('a README that does not name the current version', () {
       write(
         'README.es.md',

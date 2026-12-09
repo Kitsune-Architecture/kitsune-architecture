@@ -25,7 +25,12 @@ final class Violation {
 
 /// A spec version as `versions.yaml` declares it.
 final class SpecVersion {
-  const SpecVersion(this.version, this.path, {required this.frozen});
+  const SpecVersion(
+    this.version,
+    this.path, {
+    required this.frozen,
+    this.languages = DocsRepo.languages,
+  });
 
   final String version;
 
@@ -34,6 +39,12 @@ final class SpecVersion {
 
   /// A frozen version cannot change: its manifest of hashes says so.
   final bool frozen;
+
+  /// The languages it is written in: all of them, unless `versions.yaml`
+  /// says otherwise (a version from before the translations, kept as it was).
+  final List<String> languages;
+
+  bool isIn(String language) => languages.contains(language);
 }
 
 /// The repository the checks look at.
@@ -154,6 +165,9 @@ final class DocsRepo {
             e['version'].toString(),
             e['path'].toString(),
             frozen: e['frozen'] == true,
+            languages: e['languages'] is YamlList
+                ? [for (final l in e['languages'] as YamlList) l.toString()]
+                : languages,
           ),
     ];
   }

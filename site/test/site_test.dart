@@ -87,9 +87,10 @@ void main() {
   group('rules', () {
     final outputs = Outputs(site, 'unused');
     for (final v in site.specs) {
-      test('${v.version}: R1…RN in both languages, each one whole', () {
+      test('${v.version}: R1…RN in each of its languages, each one whole', () {
         final es = outputs.rulesOf('es', v);
-        final en = outputs.rulesOf('en', v);
+        // A version only in Spanish (1.0) has no rules in English.
+        final en = v.isIn('en') ? outputs.rulesOf('en', v) : es;
         expect(es, isNotEmpty);
         expect(en.length, es.length);
         for (final (i, r) in es.indexed) {
@@ -111,7 +112,7 @@ void main() {
   group('single HTML', () {
     final outputs = Outputs(site, 'unused');
     for (final v in site.specs) {
-      for (final lang in Site.languages) {
+      for (final lang in Site.languages.where(v.isIn)) {
         test(
           '${v.version} $lang: every link inside it has its target',
           () async {

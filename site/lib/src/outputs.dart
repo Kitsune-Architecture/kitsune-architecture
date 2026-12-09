@@ -40,7 +40,7 @@ final class Outputs {
     cleanBuild();
     copyDocs();
     for (final lang in Site.languages) {
-      for (final v in site.specs) {
+      for (final v in site.specs.where((v) => v.isIn(lang))) {
         _write('$lang/${v.path}/kitsune-rules.md', rulesFile(lang, v));
       }
       _write('$lang/search.json', jsonEncode(searchIndex(lang)));
@@ -272,7 +272,7 @@ final class Outputs {
       b.writeln('## Optional');
       b.writeln();
       for (final v in older) {
-        for (final lang in ['en', 'es']) {
+        for (final lang in ['en', 'es'].where(v.isIn)) {
           b.writeln(
             '- [Specification ${v.version}, ${site.statusOf(v)} ($lang)](${markdownUrl(lang, '${v.path}/index.md')})',
           );

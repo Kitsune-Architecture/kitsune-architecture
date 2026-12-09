@@ -22,7 +22,8 @@ container**, of six types in a strict hierarchy.
   specification, Kitsune for Flutter, the guides, and the earlier versions, with search. It also
   has the specification in a single HTML file to read it offline, and `llms.txt` for agents.
 - **In this repository**, the Markdown source:
-  [the specification](docs/en/spec/index.md) and [2.0, archived](docs/en/archive/2.0/index.md).
+  [the specification](docs/en/spec/index.md), [2.0, archived](docs/en/archive/2.0/index.md), and
+  [1.0, archived and in Spanish only](docs/es/archive/1.0/index.md).
 
 Which versions exist and which one is current is in [`versions.yaml`](versions.yaml); what changed
 in each one, in the [CHANGELOG](CHANGELOG.md).

@@ -22,7 +22,8 @@ un contenedor**, de seis tipos en una jerarquía estricta.
   especificación, Kitsune para Flutter, las guías y las versiones anteriores, con buscador. Tiene
   también la especificación en un solo HTML para leerla sin conexión, y `llms.txt` para agentes.
 - **En este repositorio**, la fuente en Markdown:
-  [la especificación](docs/es/spec/index.md) y [la 2.0, archivada](docs/es/archive/2.0/index.md).
+  [la especificación](docs/es/spec/index.md), [la 2.0, archivada](docs/es/archive/2.0/index.md) y
+  [la 1.0, archivada y solo en español](docs/es/archive/1.0/index.md).
 
 Qué versiones hay y cuál es la actual lo dice [`versions.yaml`](versions.yaml); qué cambió en cada
 una, el [CHANGELOG](CHANGELOG.md).

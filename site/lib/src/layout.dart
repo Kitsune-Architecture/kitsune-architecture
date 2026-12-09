@@ -111,6 +111,10 @@ final class SiteLayout implements PageLayout {
     String other,
     Page page,
   ) {
+    // A version not written in [other] goes to the page that says so.
+    if (site.versionOf(path) case final v? when !v.isIn(other)) {
+      return routeOf(other, '${v.path}/index.md');
+    }
     if (path.isEmpty || site.page(other, path) == null) {
       // Pages of the site itself (`es/index.md`) mirror each other.
       return '/$other/';
@@ -187,10 +191,13 @@ final class SiteLayout implements PageLayout {
       summary([Component.text('${t['version']} ${version.version}')]),
       ul([
         for (final v in site.specs)
-          if (site.sameInVersion(lang, path, v) case final target?)
+          // A version not written in [lang] goes to the page that says so.
+          if (site.sameInVersion(lang, path, v)?.route ??
+                  (v.isIn(lang) ? null : routeOf(lang, '${v.path}/index.md'))
+              case final route?)
             li([
               a(
-                href: site.url(target.route),
+                href: site.url(route),
                 classes: v.version == version.version ? 'active' : null,
                 [
                   Component.text(v.version),

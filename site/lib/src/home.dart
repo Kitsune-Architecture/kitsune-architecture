@@ -3,6 +3,7 @@
 /// because they link to the current version, which `versions.yaml` says.
 library;
 
+import 'package:docs_check/docs_check.dart' show SpecVersion;
 import 'package:jaspr_content/jaspr_content.dart';
 
 import 'site.dart';
@@ -23,7 +24,37 @@ List<MemoryPage> homePages(Site site) => [
       },
       content: _home(site, lang),
     ),
+  // A version written only in Spanish says so in the other language, where
+  // its pages would be.
+  for (final lang in Site.languages)
+    for (final v in site.specs)
+      if (!v.isIn(lang))
+        MemoryPage(
+          path: '$lang/${v.path}/index.md',
+          initialData: {
+            'page': {'title': 'Kitsune Architecture ${v.version}'},
+          },
+          content: _onlyInSpanish(site, v),
+        ),
 ];
+
+/// The page of [v] in a language it was not written in. Spanish is the
+/// source, so it is the language such a version is in, and English, the
+/// other language of the site, is the one this page is written in.
+String _onlyInSpanish(Site site, SpecVersion v) {
+  // From `en/archive/1.0/` up to `en/`, and up to `docs/`.
+  final up = List.filled(v.path.split('/').length, '..').join('/');
+  return '''
+# Kitsune Architecture ${v.version}
+
+> [!NOTE]
+>
+> Version ${v.version} was written only in Spanish, before the documentation had translations. It is kept as it was, as a record of where Kitsune comes from, and it is not translated.
+
+- [Read version ${v.version} in Spanish]($up/../es/${v.path}/index.md).
+- [Go to the current version, ${site.current.version}]($up/${site.current.path}/index.md).
+''';
+}
 
 String _landing(Site site) => '''
 # Kitsune Architecture
@@ -54,7 +85,7 @@ String _home(Site site, String lang) {
   ];
   final b = StringBuffer();
   // The welcome (welcome.dart) has the title and tells what Kitsune is;
-  // this Markdown closes it with everything else.
+  // this Markdown is its footer (layout.dart), one column per heading.
   b.writeln(es ? '## Las versiones' : '## The versions');
   b.writeln();
   b.writeln(
@@ -70,10 +101,13 @@ String _home(Site site, String lang) {
     );
   }
   for (final v in archived) {
+    // A version that is not in this language links to the page that says so.
+    final link = v.isIn(lang) ? '${v.path}/index.md' : '${v.path}/';
+    final spanishOnly = !v.isIn('en');
     b.writeln(
       es
-          ? '- [Versión ${v.version}](${v.path}/index.md), archivada.'
-          : '- [Version ${v.version}](${v.path}/index.md), archived.',
+          ? '- [Versión ${v.version}]($link), archivada${spanishOnly ? ', solo en español' : ''}.'
+          : '- [Version ${v.version}]($link), archived${spanishOnly ? ', in Spanish only' : ''}.',
     );
   }
   b.writeln();

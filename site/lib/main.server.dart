@@ -25,7 +25,7 @@ void main() {
       eagerlyLoadAllPages: true,
       loaders: [
         DocsLoader(p.join(site.repo.root, 'docs')),
-        MemoryLoader(pages: homePages(site)),
+        PagesLoader(homePages(site)),
       ],
       configResolver: PageConfig.all(
         parsers: [MarkdownParser()],

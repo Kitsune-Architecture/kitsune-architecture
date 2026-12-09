@@ -24,7 +24,8 @@ Guía: [de la 2.0 a la 2.1](docs/es/migration/v2.0-to-v2.1.md). Ningún cambio r
   cadena completa (E8).
 - **Publicación**: la fuente pasa de `.docx` a Markdown, en español y en inglés, con un sitio, y
   se publica **Kitsune para Flutter**, la implementación normativa para Flutter,
-  con su guía paso a paso.
+  con su guía paso a paso. La 1.0 se conserva también en Markdown, solo en español, tal como
+  se escribió.
 
 ## 2.0
 
@@ -75,7 +76,7 @@ already complied; some ask for adjustments from those that did not comply with w
   full chain (E8).
 - **Publishing**: the source moves from `.docx` to Markdown, in Spanish and English, with a site,
   and **Kitsune for Flutter**, the normative implementation for Flutter, is published, with its
-  step-by-step guide.
+  step-by-step guide. Version 1.0 is also kept in Markdown, in Spanish only, as it was written.
 
 ### 2.0
 
