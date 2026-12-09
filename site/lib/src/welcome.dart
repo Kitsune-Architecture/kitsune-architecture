@@ -147,8 +147,10 @@ String _html(Site site, String lang, _Texts t) {
     b.write('''
     <svg class="w-flow-svg w-flow-${layout.name}" viewBox="${layout.viewBox}" role="img" aria-labelledby="w-flow-title-${layout.name}">
       <title id="w-flow-title-${layout.name}">${_e(t.flowTitle)}</title>
+      <path class="w-core" d="${layout.core}"/>
+      ${_svgLabel(layout.coreLabel, t.coreLabel, 'w-core-label')}
       <path class="w-frame" d="${layout.frame}"/>
-      <text class="w-frame-label" x="${layout.label.$1}" y="${layout.label.$2}" text-anchor="${layout.label.$3}">${_e(t.frameLabel)}</text>
+      ${_svgLabel(layout.label, t.frameLabel, 'w-frame-label')}
       <path class="w-wire" d="${layout.wires}"/>
       <path class="w-wire w-ask" d="${layout.ask}"/>
       <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
@@ -239,6 +241,9 @@ String _html(Site site, String lang, _Texts t) {
   return b.toString();
 }
 
+String _svgLabel(_Label l, String text, String cls) =>
+    '<text class="$cls" x="${l.$1}" y="${l.$2}" text-anchor="${l.$3}">${_e(text)}</text>';
+
 /// Boxes inside boxes, one per label, the outermost first. With [logo], the
 /// fox sits in the innermost one.
 String _nest(List<String> labels, String? logo) {
@@ -258,17 +263,22 @@ String _nest(List<String> labels, String? logo) {
 
 // The journey: where each box of the drawing is, and what each step does.
 // Every box is 170 × 72; the end of a step is the centre of its box, and the
-// points in between keep the dot on the wires. The dashed frame holds what
-// the service organizes; `ask` is the wire to the rules, which it consults
-// and which are not in the chain.
+// points in between keep the dot on the wires. Two frames: `core` holds
+// everything but the screen, and inside it `frame` holds what the service
+// organizes. `ask` is the wire to the rules, which the service consults and
+// which are not in the chain.
+
+typedef _Label = (int x, int y, String anchor);
 
 typedef _Layout = ({
   String name,
   String viewBox,
   String wires,
   String ask,
+  String core,
+  _Label coreLabel,
   String frame,
-  (int, int, String) label,
+  _Label label,
   (int, int) start,
   Map<String, (int, int)> nodes,
 });
@@ -276,35 +286,39 @@ typedef _Layout = ({
 const List<_Layout> _layouts = [
   (
     name: 'wide',
-    viewBox: '0 0 960 404',
+    viewBox: '0 0 960 452',
     wires:
-        'M190 60 H270 M440 60 H520 M690 60 H770 M855 96 V164 M855 236 V304 '
-        'M770 340 H690 M605 304 V200 H440 M355 164 V96',
-    ask: 'M520 340 H440',
-    frame: 'M246 140 H954 V396 H246 Z',
-    label: (462, 170, 'start'),
-    start: (105, 60),
+        'M190 96 H270 M440 96 H520 M605 132 V200 M690 236 H770 M855 272 V340 '
+        'M770 376 H690 M605 340 V306 H355 V272 M355 200 V132',
+    ask: 'M520 376 H440',
+    core: 'M245 12 H952 V444 H245 Z',
+    coreLabel: (264, 42, 'start'),
+    frame: 'M256 164 H940 V432 H256 Z',
+    label: (928, 190, 'end'),
+    start: (105, 96),
     nodes: {
-      'ui': (20, 24),
-      'door': (270, 24),
-      'service': (520, 24),
-      'outside': (770, 24),
-      'origin': (770, 164),
-      'adapter': (770, 304),
-      'data': (520, 304),
-      'policy': (270, 304),
-      'response': (270, 164),
+      'ui': (20, 60),
+      'door': (270, 60),
+      'service': (520, 60),
+      'outside': (520, 200),
+      'origin': (770, 200),
+      'adapter': (770, 340),
+      'data': (520, 340),
+      'policy': (270, 340),
+      'response': (270, 200),
     },
   ),
   (
     name: 'tall',
-    viewBox: '0 0 420 812',
+    viewBox: '0 0 420 822',
     wires:
         'M105 92 V160 M190 196 H230 M315 232 V300 M315 372 V440 M315 512 V580 '
         'M230 616 H190 M105 580 V372 M105 300 V232',
     ask: 'M105 652 V720',
-    frame: 'M6 280 H212 V420 H414 V806 H6 Z',
-    label: (315, 762, 'middle'),
+    core: 'M4 122 H416 V816 H4 Z',
+    coreLabel: (20, 148, 'start'),
+    frame: 'M12 270 H408 V808 H12 Z',
+    label: (400, 762, 'end'),
     start: (105, 56),
     nodes: {
       'ui': (20, 20),
@@ -323,53 +337,53 @@ const List<_Layout> _layouts = [
 typedef _Step = ({String node, String wide, String tall, bool answer});
 
 const List<_Step> _steps = [
-  (node: 'ui', wide: '105,60', tall: '105,56', answer: false),
-  (node: 'door', wide: '105,60 355,60', tall: '105,56 105,196', answer: false),
+  (node: 'ui', wide: '105,96', tall: '105,56', answer: false),
+  (node: 'door', wide: '105,96 355,96', tall: '105,56 105,196', answer: false),
   (
     node: 'service',
-    wide: '355,60 605,60',
+    wide: '355,96 605,96',
     tall: '105,196 315,196',
     answer: false,
   ),
   (
     node: 'outside',
-    wide: '605,60 855,60',
+    wide: '605,96 605,236',
     tall: '315,196 315,336',
     answer: false,
   ),
   (
     node: 'origin',
-    wide: '855,60 855,200',
+    wide: '605,236 855,236',
     tall: '315,336 315,476',
     answer: false,
   ),
   (
     node: 'adapter',
-    wide: '855,200 855,340',
+    wide: '855,236 855,376',
     tall: '315,476 315,616',
     answer: false,
   ),
   (
     node: 'data',
-    wide: '855,340 605,340',
+    wide: '855,376 605,376',
     tall: '315,616 105,616',
     answer: false,
   ),
   (
     node: 'policy',
-    wide: '605,340 355,340',
+    wide: '605,376 355,376',
     tall: '105,616 105,756',
     answer: false,
   ),
   (
     node: 'response',
-    wide: '355,340 605,340 605,200 355,200',
+    wide: '355,376 605,376 605,306 355,306 355,236',
     tall: '105,756 105,616 105,336',
     answer: true,
   ),
   (
     node: 'ui',
-    wide: '355,200 355,60 105,60',
+    wide: '355,236 355,96 105,96',
     tall: '105,336 105,196 105,56',
     answer: true,
   ),
@@ -419,6 +433,7 @@ final class _Texts {
     required this.why,
     required this.startTitle,
     required this.paths,
+    required this.coreLabel,
     required this.frameLabel,
   });
 
@@ -428,7 +443,7 @@ final class _Texts {
   final List<_Column> columns;
   final String levelsTitle, levelsText, door;
   final List<_Level> levels;
-  final String flowTitle, flowText, frameLabel, play, prev, next;
+  final String flowTitle, flowText, coreLabel, frameLabel, play, prev, next;
   final Map<String, (String, String)> nodes;
   final List<String> steps;
   final String whyTitle;
@@ -555,13 +570,16 @@ const _texts = <String, _Texts>{
     flowText:
         'Cuando alguien pulsa un botón, la petición hace *siempre el mismo '
         'recorrido*, sin atajos: cada pieza hace una sola cosa y le pasa el '
-        'testigo a la siguiente. Así, cuando algo falla, se sabe dónde mirar.',
-    frameLabel: 'Dentro de quien lo hace',
+        'testigo a la siguiente. La pantalla se queda fuera; todo lo demás '
+        'ocurre *dentro del corazón del proyecto*, `core/`. Así, cuando algo '
+        'falla, se sabe dónde mirar.',
+    coreLabel: 'core/ · el corazón del proyecto',
+    frameLabel: 'Lo que organiza quien lo hace',
     nodes: {
       'ui': ('La pantalla', 'interface/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
-      'outside': ('El exterior', 'infra/'),
+      'outside': ('La salida', 'core/infra/'),
       'origin': ('El dato crudo', 'Origin Use'),
       'adapter': ('El traductor', 'Adapter Use'),
       'data': ('El dato limpio', 'Data Rule'),
@@ -570,13 +588,14 @@ const _texts = <String, _Texts>{
     },
     steps: [
       'Alguien pulsa «Guardar tarea», y *la pantalla lo pide*.',
-      'Lo pide por *la única puerta* que tiene el corazón del proyecto. La '
-          'pantalla no sabe qué hay detrás.',
-      'Detrás, *quien sabe hacerlo* organiza el trabajo, paso a paso. Es el '
-          'único que coordina a los demás.',
-      'Para guardar o leer, *sale al exterior*: la base de datos, internet, '
-          'el disco. Vuelve con el dato tal como lo da la fuente, o con un '
-          'error.',
+      'Lo pide por *la única puerta* del corazón del proyecto. La pantalla '
+          'no sabe qué hay detrás: desde aquí, todo ocurre dentro de `core/`.',
+      'Detrás, *quien sabe hacerlo* organiza el trabajo, paso a paso. Todo '
+          'lo que viene ahora lo hace por encargo suyo: es el único que '
+          'coordina a los demás.',
+      'Para guardar o leer, usa *la salida*: la única pieza que habla con el '
+          'exterior, sea la base de datos, internet o el disco. Vuelve con el '
+          'dato tal como lo da la fuente, o con un error.',
       '*El dato crudo* se guarda tal cual llegó, sin cambiar nada: es la '
           'copia fiel de lo que dijo la fuente.',
       '*El traductor* lo convierte. Es el único sitio donde se traduce: de '
@@ -748,13 +767,16 @@ const _texts = <String, _Texts>{
     flowText:
         'When someone presses a button, the request *always takes the same '
         'route*, with no shortcuts: each piece does one thing and hands over '
-        'to the next. So when something fails, you know where to look.',
-    frameLabel: 'Inside the doer',
+        'to the next. The screen stays outside; everything else happens '
+        '*inside the heart of the project*, `core/`. So when something fails, '
+        'you know where to look.',
+    coreLabel: 'core/ · the heart of the project',
+    frameLabel: 'What the doer organizes',
     nodes: {
       'ui': ('The screen', 'interface/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
-      'outside': ('The outside', 'infra/'),
+      'outside': ('The way out', 'core/infra/'),
       'origin': ('The raw data', 'Origin Use'),
       'adapter': ('The translator', 'Adapter Use'),
       'data': ('The clean data', 'Data Rule'),
@@ -763,13 +785,15 @@ const _texts = <String, _Texts>{
     },
     steps: [
       'Someone presses "Save task", and *the screen asks for it*.',
-      'It asks through *the only door* the heart of the project has. The '
-          'screen does not know what is behind it.',
+      'It asks through *the only door* of the heart of the project. The '
+          'screen does not know what is behind it: from here on, everything '
+          'happens inside `core/`.',
       'Behind it, *the one who knows how* organizes the work, step by step. '
-          'It is the only one that coordinates the others.',
-      'To save or read, *it goes outside*: the database, the internet, the '
-          'disk. It comes back with the data as the source gives it, or with '
-          'an error.',
+          'Everything that comes next is done on its behalf: it is the only '
+          'one that coordinates the others.',
+      'To save or read, it uses *the way out*: the only piece that talks to '
+          'the outside, be it the database, the internet or the disk. It '
+          'comes back with the data as the source gives it, or with an error.',
       '*The raw data* is kept just as it came, without changing anything: a '
           'faithful copy of what the source said.',
       '*The translator* converts it. It is the only place where translating '

@@ -747,8 +747,14 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 .w-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 3; transition: fill 0.3s; }
 .w-dot.answer { fill: var(--tip); }
 .w-ask { stroke-dasharray: 7 7; }
+.w-core {
+  fill: color-mix(in srgb, var(--accent) 5%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 2.5;
+}
+.w-core-label { font: 700 15px var(--mono); fill: var(--accent); }
 .w-frame {
-  fill: color-mix(in srgb, var(--accent) 4%, transparent);
+  fill: color-mix(in srgb, var(--accent) 5%, transparent);
   stroke: color-mix(in srgb, var(--fg-faint) 45%, transparent);
   stroke-width: 2;
   stroke-dasharray: 9 7;
