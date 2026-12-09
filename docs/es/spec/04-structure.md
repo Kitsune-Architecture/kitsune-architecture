@@ -271,6 +271,14 @@ Todas las implementaciones de **interface/**, frontend o backend, comparten dos 
 
 Lo que sí es universal es lo que **interface/** hace. Además de conectarse con **core/** por los injections, toda **interface/** coordina casos de uso, en **logic/**. Un backend tiene además el presenter, que da forma a lo que entrega. Kitsune dice qué hace cada uno; la forma concreta es de cada implementación.
 
+### shared/: lo global de interface/
+
+**shared/** es la sub-capa donde vive todo lo que es global para **interface/**: lo que no pertenece a una sola pieza (una pantalla, una ruta, un comando), sino que se usa desde varias o desde toda la capa. Es la única sub-capa de **interface/** que existe en toda implementación, frontend o backend, y la única cuyo nombre fija la Base.
+
+Siempre contiene **injections/**, el punto de conexión con **core/**, y aloja el **logic/** global cuando lo hay. El resto de su contenido nace según la necesidad: una carpeta nueva aparece en **shared/** cuando algo empieza a compartirse. Por ejemplo, los componentes, los diálogos o las extensiones que usan varias pantallas de un frontend, o los presenters y la forma de responder a un fallo que comparten varias rutas de un backend.
+
+**Lo que decide si algo va en shared/ es su alcance**, igual que en **logic/**: lo que usa una sola pieza vive junto a ella, y lo que usan varias vive en **shared/**. **shared/** no es un cajón de sastre ni una excepción a las fronteras: tampoco contiene lógica de negocio. Y no es el shared kernel (§5.10), que pertenece a **core/** y es una declaración, no una carpeta.
+
 ### shared/injections/: el punto de conexión entre interface/ y core/
 
 Los injections son el mecanismo de inyección de dependencias del sistema. Es el único lugar donde **interface/** instancia los consumers con sus service uses concretos. Ningún otro elemento de **interface/** instancia services directamente, siempre consume a través de los injections de **shared/**.

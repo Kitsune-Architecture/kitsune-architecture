@@ -203,6 +203,12 @@ Implementación concreta del Service Rule. Vive en core/uses/services/. Coordina
 
 *Ver también: Service Rule, Origin Use, Adapter Use, Policy Rule, infra/, ResponseRule\<T>. Capítulo [5](05-data-flow.md).*
 
+### shared/
+
+Sub-capa de interface/ que reúne todo lo global de la capa: lo que se usa desde varias piezas de interface/ o desde toda ella. Existe en toda implementación, frontend o backend. Siempre contiene los injections y aloja el logic/ global; el resto de su contenido nace cuando algo empieza a compartirse. No contiene lógica de negocio. No es el shared kernel, que pertenece a core/.
+
+*Ver también: Injection, logic/, interface/. Capítulo [4](04-structure.md).*
+
 ### Sub-capa
 
 Segundo nivel de la jerarquía Kitsune. División interna de una Capa. Sus nombres son fijos y predefinidos por Kitsune. En core/: rules/, uses/, infra/. En interface/: varían según el tipo de proyecto y la tecnología utilizada, pero siempre incluyen shared/.

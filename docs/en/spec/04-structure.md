@@ -1,5 +1,5 @@
 ---
-source_hash: aa5e3919feefae655422c9559e36301e94b8f0240f2050055575ba866eb403c4
+source_hash: 3ebc31893177618f22bf0108625b63eb07c622bb7f5572e35fb163b01e8d261d
 title: "4. Project Structure"
 ---
 # 4. Project Structure
@@ -271,6 +271,14 @@ All implementations of **interface/**, frontend or backend, share two invariant 
 **Beyond that, interface/ has no default containers.** Its sub-layers and its structures are created according to what the project needs, and each implementation document defines its own: a frontend may be organized into screens and layouts; a backend, into routes, handlers or commands ([chapter 3](03-containers.md)). What an implementation document proposes is one valid way of applying the Base in that technology, not the only one: every implementation starts from this Base. The internal structure of **interface/** is the only aspect of Kitsune that is not universal.
 
 What is universal is what **interface/** does. Besides connecting to **core/** through the injections, every **interface/** coordinates use cases, in **logic/**. A backend also has the presenter, which shapes what it delivers. Kitsune says what each one does; the concrete form belongs to each implementation.
+
+### shared/: what is global to interface/
+
+**shared/** is the sub-layer where everything global to **interface/** lives: what does not belong to a single piece (a screen, a route, a command), but is used from several of them or from the whole layer. It is the only sub-layer of **interface/** that exists in every implementation, frontend or backend, and the only one whose name the Base fixes.
+
+It always contains **injections/**, the connection point with **core/**, and it holds the global **logic/** when there is one. The rest of its content is born as needed: a new folder appears in **shared/** when something starts being shared. For example, the components, dialogs or extensions that several screens of a frontend use, or the presenters and the way of responding to a failure that several routes of a backend share.
+
+**What decides whether something goes in shared/ is its scope**, just as in **logic/**: what a single piece uses lives next to it, and what several use lives in **shared/**. **shared/** is neither a catch-all nor an exception to the boundaries: it contains no business logic either. And it is not the shared kernel (§5.10), which belongs to **core/** and is a declaration, not a folder.
 
 ### shared/injections/: the connection point between interface/ and core/
 

@@ -19,8 +19,8 @@ Guía: [de la 2.0 a la 2.1](docs/es/migration/v2.0-to-v2.1.md). Ningún cambio r
 - **Aclarado**: el shared kernel es una declaración, no una carpeta (§5.10).
 - **Aclarado**: qué hace un barril compuesto, lo que el adapter no puede convertir, la operación
   puntual inmediata, las dos fronteras, las clases auxiliares, R19, R22 y R24.
-- **Aclarado**: `interface/` no tiene contenedores por defecto, y el presenter es una pieza del
-  backend (§4.4, R37).
+- **Aclarado**: `interface/` no tiene contenedores por defecto, `shared/` es lo global de
+  `interface/`, y el presenter es una pieza del backend (§4.4, R37).
 - **Errata**: E1–E8, entre ellas que un fallo propio vive en la taxonomía (E6), que el archivo
   único de un Dominio es su barril compuesto (E7) y que el nombre de un barril lleva siempre la
   cadena completa (E8).
@@ -73,8 +73,8 @@ already complied; some ask for adjustments from those that did not comply with w
 - **Clarified**: the shared kernel is a declaration, not a folder (§5.10).
 - **Clarified**: what a composite barrel does, what the adapter cannot convert, the immediate
   one-off operation, the two borders, auxiliary classes, R19, R22, and R24.
-- **Clarified**: `interface/` has no default containers, and the presenter is a backend piece
-  (§4.4, R37).
+- **Clarified**: `interface/` has no default containers, `shared/` is what is global to
+  `interface/`, and the presenter is a backend piece (§4.4, R37).
 - **Errata**: E1–E8, among them that a failure of its own lives in the taxonomy (E6), that the
   single file of a Domain is its composite barrel (E7), and that a barrel name always carries the
   full chain (E8).

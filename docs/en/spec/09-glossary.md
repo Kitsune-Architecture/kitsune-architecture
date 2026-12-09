@@ -1,5 +1,5 @@
 ---
-source_hash: e76da776dfbfb4d06a30d6b2a095123c3b5dbe6f21beebecd8cb616ccd70b654
+source_hash: b406f345f003406882ea48cf3ca8ee2c6d5d091c356414f44ba442ea8a3cd38f
 title: "Glossary"
 ---
 # Glossary
@@ -191,6 +191,12 @@ Abstract contract that defines the operations that every concrete implementation
 Concrete implementation of the Service Rule. It lives in core/uses/services/. It coordinates infra/, Origin Use, and Adapter Use to execute the operation, and consults the Policy Rules when there is a business decision. It always returns ResponseRule\<T>: it never throws exceptions outward. It is the only element of the system that accesses infra/ directly and the only one that invokes policy rules.
 
 *See also: Service Rule, Origin Use, Adapter Use, Policy Rule, infra/, ResponseRule\<T>. Chapter [5](05-data-flow.md).*
+
+### shared/
+
+Sub-layer of interface/ that gathers everything global to the layer: what is used from several pieces of interface/ or from the whole of it. It exists in every implementation, frontend or backend. It always contains the injections and holds the global logic/; the rest of its content is born when something starts being shared. It contains no business logic. It is not the shared kernel, which belongs to core/.
+
+*See also: Injection, logic/, interface/. Chapter [4](04-structure.md).*
 
 ### Structure
 
