@@ -370,15 +370,15 @@ La conexión o suscripción persistente es un recurso externo y vive en **infra/
 
 ## 5.7 Serialización de salida
 
-La entrada y la salida son simétricas. En la entrada, el origin vive en **core/uses/** como **DTO** desde la fuente y el **adapter** lo lleva al **data rule.** En la salida, un presenter vive en interface/ como DTO hacia el cliente y toma el data rule para producir la forma de transporte. El data rule es el pivote agnóstico en el medio: **core/** posee la lectura de fuentes e **interface/** posee la entrega al cliente.
+La entrada y la salida son simétricas. En la entrada, el origin vive en **core/uses/** como **DTO** desde la fuente y el **adapter** lo lleva al **data rule.** En la salida de un backend, un presenter vive en interface/ como DTO hacia el cliente y toma el data rule para producir la forma de transporte. El data rule es el pivote agnóstico en el medio: **core/** posee la lectura de fuentes e **interface/** posee la entrega al cliente.
 
 | Sentido | Elemento y ubicación |
 |---|---|
 | Entrada | origin (core/uses/origins/) convierte el dato de la fuente, y el adapter lo lleva al data rule. |
 | Pivote | data rule (core/rules/data/), agnóstico de la fuente y del transporte. |
-| Salida | presenter (interface/) convierte el data rule a la forma que espera el cliente. |
+| Salida (backend) | presenter (interface/) convierte el data rule a la forma que espera el cliente. |
 
-En frontend la lectura no requiere serialización, porque la vista lee directamente los campos del **data rule**. Solo se usa un modelo de presentación en **interface/** cuando hace falta formatear para mostrar.
+En frontend no hay presenter: la lectura no requiere serialización, porque la vista lee directamente los campos del **data rule**. Cuando hace falta dar formato para mostrar, ese formato vive en **interface/** y nunca en el data rule.
 
 ## 5.8 Coordinación de casos de uso
 

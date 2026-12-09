@@ -1,7 +1,7 @@
 ---
 title: "Kitsune for Flutter guide"
 spec: "2.1"
-source_hash: 0b9a71d22aad803868a9390a7da527749dc1a32ee6cd61e6a742600b3bd40142
+source_hash: ac7f336fe3ada826dcf094024272f6cf7d9561e882f50b213b79df2327978eb3
 ---
 # Kitsune for Flutter guide
 
@@ -25,7 +25,7 @@ Since the example is finished, each stage shows **the final form** of what it ad
 
 `kitsune_task_flow` manages projects, and each project has tasks. Small as it is, it forces the use of almost everything Kitsune offers: two domains that relate to each other, a local database, business rules, failures the person understands, lists that update themselves, a delete that touches both domains at once and several screens with navigation.
 
-**What does not appear, on purpose**, because this app does not need it: access control (there is no sign-in), a coordinating consumer, types shared between domains (*shared kernel*), proofs and the output towards a client (`presenters/`). They exist in Kitsune; forcing them here would make the guide more confusing. We will say so when we pass near each one.
+**What does not appear, on purpose**, because this app does not need it: access control (there is no sign-in), a coordinating consumer, types shared between domains (*shared kernel*), and proofs. They exist in Kitsune; forcing them here would make the guide more confusing. We will say so when we pass near each one. **The presenter does not appear either, but for another reason**: it is a backend piece, and in a frontend the view reads the data rule directly.
 
 ## The tools
 

@@ -255,7 +255,7 @@ Punto único donde una excepción se convierte en un fallo tipado. Está en uses
 
 ### logic/
 
-Contenedor de interface/ que coordina consumers y, en frontend, aloja el estado de presentación. Existe en dos alcances: global en shared/ y propio en una página o layout.
+Contenedor de interface/ que coordina consumers. En frontend, además, aloja el estado de la interfaz; en backend es pura orquestación. Existe en dos alcances: global en shared/ y propio junto a la pieza de interface/ que lo usa.
 
 *Ver también: Consumer Rule, Injection. Capítulo [4](04-structure.md).*
 
@@ -267,7 +267,7 @@ Operación que entrega un flujo de respuestas universales a lo largo del tiempo,
 
 ### Presenter
 
-Elemento de interface/ que convierte un data rule en la forma que espera el cliente externo. Mantiene el data rule agnóstico del transporte.
+Pieza de interface/ en un backend que convierte un data rule en la forma que espera el cliente externo. Mantiene el data rule agnóstico del transporte. Su ubicación la decide cada implementación. En un frontend no existe: la vista lee el data rule directamente.
 
 *Ver también: Data Rule, interface/. Capítulo [5](05-data-flow.md).*
 

@@ -1,5 +1,5 @@
 ---
-source_hash: 89696a02b804496f425d77aa78e4581b800ce0211cd38808be48720bbf0e716f
+source_hash: aa5e3919feefae655422c9559e36301e94b8f0240f2050055575ba866eb403c4
 title: "4. Project Structure"
 ---
 # 4. Project Structure
@@ -261,14 +261,16 @@ core/
 
 ## 4.4 interface/
 
-The interface/ layer is the entry and exit point of the system. It is the only layer that varies significantly between technologies; its internal structure depends on the framework and platform used. The core/ remains identical regardless of how interface/ is implemented.
+The interface/ layer is the entry and exit point of the system: it talks to whoever uses it (§4.5), whether a person from a screen or a command line, or another system through an API or a message queue. It receives what is asked of it, passes it to **core/** and delivers what **core/** answers. It is the only layer whose internal structure depends on the framework and platform used. The **core/** remains identical regardless of how **interface/** is implemented.
 
-All implementations of interface/ share two invariant characteristics:
+All implementations of **interface/**, frontend or backend, share two invariant characteristics:
 
-- It always contains a shared/ sub-layer that centralizes the injections, the only place in the system where it is decided which concrete implementation of a service rule is used.
-- It never contains business logic. Everything it needs from core/ it obtains through the consumers exposed by the injections in shared/.
+- It always contains a **shared/** sub-layer that centralizes the injections, the only place in the system where it is decided which concrete implementation of a service rule is used.
+- It never contains business logic. Everything it needs from **core/** it obtains through the consumers exposed by the injections in **shared/**.
 
-The rest of the sub-layers are defined by each technological implementation according to its needs. The internal structure of interface/ is the only aspect of Kitsune that is not universal; it is specific to each implementation document.
+**Beyond that, interface/ has no default containers.** Its sub-layers and its structures are created according to what the project needs, and each implementation document defines its own: a frontend may be organized into screens and layouts; a backend, into routes, handlers or commands ([chapter 3](03-containers.md)). What an implementation document proposes is one valid way of applying the Base in that technology, not the only one: every implementation starts from this Base. The internal structure of **interface/** is the only aspect of Kitsune that is not universal.
+
+What is universal is what **interface/** does. Besides connecting to **core/** through the injections, every **interface/** coordinates use cases, in **logic/**. A backend also has the presenter, which shapes what it delivers. Kitsune says what each one does; the concrete form belongs to each implementation.
 
 ### shared/injections/: the connection point between interface/ and core/
 
@@ -276,24 +278,28 @@ The injections are the system's dependency injection mechanism. It is the only p
 
 The concrete injection mechanism, providers, constructors, or a DI container, varies by technology. What does not vary is its position in the architecture or its responsibility.
 
-### shared/logic/: coordination and presentation state
+### logic/: the coordination of use cases
 
-**logic/** is the home of use-case coordination and interface state. It consumes one or more consumers through their injections and coordinates them. In frontend, it also manages the interface state. Kitsune defines where the state lives and what its responsibility is, but does not impose the concrete pattern, which is specific to the **interface/** technology.
+**logic/** is where **interface/** coordinates the use cases: it consumes one or more consumers through the injections and coordinates them (R34). What it does on top of that depends on who uses the system:
 
-**logic/** exists at two scopes, and the rule is that the scope decides the location. The global logic lives in **shared/** and covers the cross-cutting concerns. The local logic lives co-located where its scope is: in a standalone page, in a layout, or in a page of a layout.
-
-| Scope | Location |
+| Type of project | What logic/ does |
 |---|---|
-| Global | interface/shared/logic/, for state and coordination cross-cutting to the whole application. |
-| Local to a page | Inside the standalone page that uses it. |
-| Local to a layout | Inside the layout that uses it. |
-| Local to a page of a layout | Inside that specific page of the layout. |
+| Frontend | It coordinates and, in addition, holds the interface state: what the screen shows and how it changes. |
+| Backend | Pure orchestration, with no interface state. The entry point (a route, a command, a message) receives the request, passes it to **logic/** and delivers what comes back. |
 
-The boundary is firm: logic/ only consumes consumers and coordinates, and in frontend it holds the state. Any domain decision must be a service in core/, never live in logic/.
+Kitsune defines what **logic/** does and where it lives according to its scope, but does not impose the concrete pattern: the state manager in a frontend or the shape of the orchestrator in a backend belong to each implementation.
 
-### presenters/: the output toward the client
+**The scope decides the location.** The global logic covers what cuts across the whole system and lives in **shared/logic/**. The local logic lives next to what uses it: for example, a screen or a layout in a frontend, or a group of routes or a command in a backend. Which pieces of **interface/** may have a local logic is defined by each implementation.
 
-The form the external client sees, for example the body of an HTTP response, is a matter of delivery and not of domain. It lives in interface/, never in the data rule, which stays agnostic of transport. A presenter takes a data rule and produces the output form the client expects.
+The boundary is firm: **logic/** only consumes consumers and coordinates, and in frontend it holds the state. Any domain decision must be a service in **core/**, never live in **logic/**, and **logic/** never opens a transaction (R35).
+
+### The presenter: the form of what a backend delivers
+
+**The rule holds for everyone**: the form in which a piece of data is delivered is a matter of delivery and not of domain. It lives in **interface/**, never in the data rule, which stays agnostic of transport (R37).
+
+**In a backend, the piece that fulfils it is the presenter.** The client is another system, and what it receives has a transport form: the body of an HTTP response or a message in a queue. A presenter takes a data rule and produces the form the client expects. Each implementation decides where it lives and what its container is called.
+
+**In a frontend there is no presenter.** The client is the screen itself, which reads the fields of the data rule directly. All that remains of this responsibility is formatting for display, a date for example, and it also lives in **interface/**, in the form each implementation defines (§5.7).
 
 ## 4.5 The two borders with the outside
 

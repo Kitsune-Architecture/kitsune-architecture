@@ -1,7 +1,7 @@
 ---
 title: "Closing"
 spec: "2.1"
-source_hash: 87b3276cbfa344f8668630ee35f5b7989ce6b7c471c613d9ce94df42ca61f6fc
+source_hash: 8bf85993191a7974085d5ac87cbfb9a382e76e298f99dd66014df485885978d8
 ---
 # Closing
 
@@ -20,7 +20,7 @@ At the end of the stages, `kitsune_task_flow` uses the whole of Kitsune, except 
 | 6 | The layout with its navigation, and what is shared in `shared/` |
 | 7 | The doubles, the architecture tests and the screenshots by script |
 
-**What does not appear**, because the app does not need it: access control, the coordinating consumer, the *shared kernel*, proofs, the non-atomic side effect and `presenters/`. They are in the [Base](../../../spec/index.md).
+**What does not appear**, because the app does not need it: access control, the coordinating consumer, the *shared kernel*, proofs and the non-atomic side effect. They are in the [Base](../../../spec/index.md). The presenter does not appear because it is a backend piece.
 
 ## Annex A · The map of `interface/`
 

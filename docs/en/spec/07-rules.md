@@ -1,5 +1,5 @@
 ---
-source_hash: 2f5c590c5b0616e0fb8bc9810b14180f05a080d36bd749bebbcb7050856a43f7
+source_hash: e6d0e18bce86496027fc5b04d56f4dde1a4042abd88045b92073c93df332f15b
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -268,7 +268,7 @@ Real time does not change the response channel: each emission is a ResponseRule\
 
 ### R37 · The output toward the client lives in interface/, never in the data rule
 
-The data rule stays agnostic of transport. A presenter in interface/ produces the form the client expects.
+The data rule stays agnostic of transport. In a backend, a presenter in interface/ produces the form the client expects. In a frontend there is no presenter: the view reads the data rule, and formatting for display also lives in interface/.
 
 <a id="r38"></a>
 

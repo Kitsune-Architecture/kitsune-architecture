@@ -1,5 +1,5 @@
 ---
-source_hash: eae3894a4c4e22e86a0766170adcb78a6cabd20680be69cf0e9d2c9e6b3a6a7a
+source_hash: e76da776dfbfb4d06a30d6b2a095123c3b5dbe6f21beebecd8cb616ccd70b654
 title: "Glossary"
 ---
 # Glossary
@@ -256,13 +256,13 @@ Single point where an exception is converted into a typed failure. It is in uses
 
 ### logic/
 
-Container of interface/ that coordinates consumers and, in frontend, holds the presentation state. It exists at two scopes: global in shared/ and local to a page or layout.
+Container of interface/ that coordinates consumers. In frontend, it also holds the interface state; in backend it is pure orchestration. It exists at two scopes: global in shared/ and local, next to the piece of interface/ that uses it.
 
 *See also: Consumer Rule, Injection. Chapter [4](04-structure.md).*
 
 ### Presenter
 
-Element of interface/ that converts a data rule into the form the external client expects. It keeps the data rule agnostic of transport.
+Piece of interface/ in a backend that converts a data rule into the form the external client expects. It keeps the data rule agnostic of transport. Each implementation decides where it lives. In a frontend it does not exist: the view reads the data rule directly.
 
 *See also: Data Rule, interface/. Chapter [5](05-data-flow.md).*
 

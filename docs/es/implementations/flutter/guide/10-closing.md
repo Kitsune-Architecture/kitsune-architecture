@@ -19,7 +19,7 @@ Al terminar las etapas, `kitsune_task_flow` usa Kitsune entero, salvo lo que no 
 | 6 | El layout con su navegación, y lo que se comparte en `shared/` |
 | 7 | Los dobles, las pruebas de arquitectura y las capturas por script |
 
-**Lo que no aparece**, porque la app no lo necesita: el control de acceso, el consumer coordinador, el *shared kernel*, los comprobantes, el efecto secundario no atómico y `presenters/`. Están en la [Base](../../../spec/index.md).
+**Lo que no aparece**, porque la app no lo necesita: el control de acceso, el consumer coordinador, el *shared kernel*, los comprobantes y el efecto secundario no atómico. Están en la [Base](../../../spec/index.md). El presenter no aparece porque es una pieza del backend.
 
 ## Anexo A · El mapa de `interface/`
 

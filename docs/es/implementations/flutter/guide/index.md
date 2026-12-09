@@ -24,7 +24,7 @@ Como el ejemplo ya está terminado, cada etapa enseña **la forma final** de lo 
 
 `kitsune_task_flow` maneja proyectos, y cada proyecto tiene tareas. Siendo pequeña, obliga a usar casi todo lo que ofrece Kitsune: dos dominios que se relacionan, una base de datos local, reglas de negocio, fallos que la persona entiende, listas que se actualizan solas, un borrado que toca los dos dominios a la vez y varias pantallas con navegación.
 
-**Lo que no aparece, a propósito**, porque esta app no lo necesita: el control de acceso (no hay inicio de sesión), un consumer coordinador, los tipos compartidos entre dominios (*shared kernel*), los comprobantes y la salida hacia un cliente (`presenters/`). Existen en Kitsune; forzarlos aquí haría la guía más confusa. Lo diremos al pasar cerca de cada uno.
+**Lo que no aparece, a propósito**, porque esta app no lo necesita: el control de acceso (no hay inicio de sesión), un consumer coordinador, los tipos compartidos entre dominios (*shared kernel*), y los comprobantes. Existen en Kitsune; forzarlos aquí haría la guía más confusa. Lo diremos al pasar cerca de cada uno. **El presenter tampoco aparece, pero por otra razón**: es una pieza del backend, y en un frontend la vista lee el data rule directamente.
 
 ## Las herramientas
 

@@ -267,7 +267,7 @@ El tiempo real no cambia el canal de respuesta: cada emisión es un ResponseRule
 
 ### R37 · La salida hacia el cliente vive en interface/, nunca en el data rule
 
-El data rule permanece agnóstico del transporte. Un presenter en interface/ produce la forma que espera el cliente.
+El data rule permanece agnóstico del transporte. En un backend, un presenter en interface/ produce la forma que espera el cliente. En un frontend no hay presenter: la vista lee el data rule, y el formato para mostrar también vive en interface/.
 
 <a id="r38"></a>
 

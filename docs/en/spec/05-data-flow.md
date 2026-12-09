@@ -1,5 +1,5 @@
 ---
-source_hash: 680a9f5c08e6c3955f4842c48c65a3f129f168b53995aeb29bcfe4366a1be0fd
+source_hash: 04199a06aa0159e71b09b545fe992314ccdf1cae7f2859adc637cfb3b36d2e69
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -371,15 +371,15 @@ The persistent connection or subscription is an external resource and lives in *
 
 ## 5.7 Output serialization
 
-Input and output are symmetric. On input, the origin lives in **core/uses/** as a DTO from the source and the adapter takes it to the data rule. On output, a presenter lives in **interface/** as a DTO toward the client and takes the data rule to produce the transport form. The data rule is the agnostic pivot in the middle: **core/** owns the reading of sources and **interface/** owns the delivery to the client.
+Input and output are symmetric. On input, the origin lives in **core/uses/** as a DTO from the source and the adapter takes it to the data rule. On the output of a backend, a presenter lives in **interface/** as a DTO toward the client and takes the data rule to produce the transport form. The data rule is the agnostic pivot in the middle: **core/** owns the reading of sources and **interface/** owns the delivery to the client.
 
 | Direction | Element and location |
 |---|---|
 | Input | origin (core/uses/origins/) converts the data from the source, and the adapter takes it to the data rule. |
 | Pivot | data rule (core/rules/data/), agnostic of the source and of transport. |
-| Output | presenter (interface/) converts the data rule into the form the client expects. |
+| Output (backend) | presenter (interface/) converts the data rule into the form the client expects. |
 
-In frontend, reading requires no serialization, because the view reads the fields of the data rule directly. A presentation model in interface/ is used only when formatting for display is needed.
+In frontend there is no presenter: reading requires no serialization, because the view reads the fields of the **data rule** directly. When formatting for display is needed, that formatting lives in **interface/** and never in the data rule.
 
 ## 5.8 Use-case coordination
 

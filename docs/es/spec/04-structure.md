@@ -260,14 +260,16 @@ core/
 
 ## 4.4 interface/
 
-La capa interface/ es el punto de entrada y salida del sistema. Es la única capa que varía significativamente entre tecnologías, su estructura interna depende del framework y la plataforma utilizada. El **core/** permanece idéntico independientemente de cómo se implemente **interface/**.
+La capa interface/ es el punto de entrada y salida del sistema: habla con quien lo usa (§4.5), sea una persona desde una pantalla o una línea de comandos, u otro sistema por una API o una cola de mensajes. Recibe lo que se le pide, se lo pasa a **core/** y entrega lo que **core/** contesta. Es la única capa cuya estructura interna depende del framework y la plataforma utilizada. El **core/** permanece idéntico independientemente de cómo se implemente **interface/**.
 
-Todas las implementaciones de **interface/** comparten dos características invariantes:
+Todas las implementaciones de **interface/**, frontend o backend, comparten dos características invariantes:
 
 - Siempre contiene una sub-capa **shared/** que centraliza los injections, el único lugar del sistema donde se decide qué implementación concreta de un service rule se usa.
 - Nunca contiene lógica de negocio. Todo lo que necesita de **core/** lo obtiene a través de los consumers expuestos por los injections de **shared/**.
 
-El resto de sub-capas las define cada implementación tecnológica según sus necesidades. La estructura interna de **interface/** es el único aspecto de Kitsune que no es universal: es específico de cada documento de implementación.
+**Fuera de eso, interface/ no tiene contenedores por defecto.** Sus sub-capas y sus estructuras se crean según lo que el proyecto necesita, y cada documento de implementación define las suyas: un frontend puede organizarse en pantallas y layouts; un backend, en rutas, handlers o comandos ([capítulo 3](03-containers.md)). Lo que propone un documento de implementación es una forma válida de aplicar la Base en esa tecnología, no la única: toda implementación parte de esta Base. La estructura interna de **interface/** es el único aspecto de Kitsune que no es universal.
+
+Lo que sí es universal es lo que **interface/** hace. Además de conectarse con **core/** por los injections, toda **interface/** coordina casos de uso, en **logic/**. Un backend tiene además el presenter, que da forma a lo que entrega. Kitsune dice qué hace cada uno; la forma concreta es de cada implementación.
 
 ### shared/injections/: el punto de conexión entre interface/ y core/
 
@@ -275,24 +277,28 @@ Los injections son el mecanismo de inyección de dependencias del sistema. Es el
 
 El mecanismo concreto de inyección, providers, constructores o contenedor DI, varía según la tecnología. Lo que no varía es su posición en la arquitectura ni su responsabilidad.
 
-### shared/logic/: coordinación y estado de presentación
+### logic/: la coordinación de casos de uso
 
-**logic/** es el hogar de la coordinación de casos de uso y del estado de la interfaz. Consume uno o varios consumers a través de sus injections y los coordina. En frontend, además, maneja el estado de la interfaz. Kitsune define dónde vive el estado y cuál es su responsabilidad, pero no impone el patrón concreto, que es específico de la tecnología de **interface/**.
+**logic/** es donde **interface/** coordina los casos de uso: consume uno o varios consumers a través de los injections y los coordina (R34). Lo que hace además depende de quién usa el sistema:
 
-**logic/** existe en dos alcances y la regla es que el alcance decide la ubicación. El logic global vive en **shared/** y cubre lo transversal. El logic propio vive co-locado donde está su alcance: en una página independiente, en un layout, o en una página de un layout.
-
-| Alcance | Ubicación |
+| Tipo de proyecto | Qué hace logic/ |
 |---|---|
-| Global | interface/shared/logic/, para estado y coordinación transversales a toda la aplicación. |
-| Propio de una página | Dentro de la página independiente que lo usa. |
-| Propio de un layout | Dentro del layout que lo usa. |
-| Propio de una página de un layout | Dentro de esa página concreta del layout. |
+| Frontend | Coordina y, además, mantiene el estado de la interfaz: lo que la pantalla muestra y cómo cambia. |
+| Backend | Pura orquestación, sin estado de interfaz. El punto de entrada (una ruta, un comando, un mensaje) recibe la petición, la pasa a **logic/** y entrega lo que vuelve. |
 
-La frontera es firme: **logic/** solo consume consumers y coordina, y en frontend mantiene el estado. Cualquier decisión de dominio debe ser un service en **core/**, nunca vivir en **logic/**.
+Kitsune define qué hace **logic/** y dónde vive según su alcance, pero no impone el patrón concreto: el gestor de estado en un frontend o la forma del orquestador en un backend son de cada implementación.
 
-### presenters/: la salida hacia el cliente
+**El alcance decide la ubicación.** El logic global cubre lo transversal a todo el sistema y vive en **shared/logic/**. El logic propio vive junto a lo que lo usa: por ejemplo, una pantalla o un layout en un frontend, o un grupo de rutas o un comando en un backend. Qué piezas de **interface/** pueden tener un logic propio lo define cada implementación.
 
-La forma que ve el cliente externo, por ejemplo el cuerpo de una respuesta HTTP, es un asunto de entrega y no de dominio. Vive en **interface/**, nunca en el data rule, que permanece agnóstico del transporte. Un presenter toma un data rule y produce la forma de salida que el cliente espera.
+La frontera es firme: **logic/** solo consume consumers y coordina, y en frontend mantiene el estado. Cualquier decisión de dominio debe ser un service en **core/**, nunca vivir en **logic/**, y **logic/** nunca abre una transacción (R35).
+
+### El presenter: la forma de lo que entrega un backend
+
+**La regla vale para todos**: la forma en que se entrega un dato es un asunto de entrega y no de dominio. Vive en **interface/**, nunca en el data rule, que permanece agnóstico del transporte (R37).
+
+**En un backend, la pieza que la cumple es el presenter.** El cliente es otro sistema, y lo que recibe tiene una forma de transporte: el cuerpo de una respuesta HTTP o un mensaje en una cola. Un presenter toma un data rule y produce la forma que el cliente espera. Dónde vive y cómo se llama su contenedor lo decide cada implementación.
+
+**En un frontend no hay presenter.** El cliente es la propia pantalla, que lee directamente los campos del data rule. Lo único que queda de esta responsabilidad es dar formato para mostrar, por ejemplo una fecha, y también vive en **interface/**, en la forma que defina cada implementación (§5.7).
 
 ## 4.5 Las dos fronteras con el exterior
 
