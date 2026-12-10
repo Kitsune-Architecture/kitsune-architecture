@@ -1,26 +1,45 @@
 ---
-source_hash: b712a120a63dd2ce9e34a62f29d08aa298f8f51a81567923047f22aff81a0bab
+source_hash: a1d99d60fce34debc4bfba4970a51c92b073a8a2c0428dd65f9c3d56466ba3e7
 title: "6. Naming Conventions"
 ---
 # 6. Naming Conventions
 
 Kitsune defines precise naming rules for each type of element in the system. These rules are not style suggestions, they are part of the architecture. An incorrect name breaks the predictability of the system and can produce conflicts in the barrel files.
 
-The conventions are agnostic to technology and language. They apply the same regardless of the framework, platform, or programming language used. They are divided into three areas: folders, files, and classes. Barrel files are files and follow exactly the same rules as any other file in the system.
+The conventions separate two things:
+
+- **What Kitsune sets, the same in every language**: which segments make up a name, the exact name of each folder, and **the order, from specific to general**.
+- **The format, which the language sets**: lowercase or uppercase, and underscore, hyphen, or nothing between the segments. Each language has its own, and the [Kitsune implementation](index.md#to-bring-it-into-a-project) of each technology says which one is used. The examples in this chapter are in snake_case, Dart's format.
+
+The same file, in three languages. These are the usual formats of each language, not Kitsune norms:
+
+| Language | Folder | File | Class |
+|---|---|---|---|
+| Dart | `secret_questions/` | `reader_tasks_service_use.dart` | `ReaderTasksServiceUse` |
+| TypeScript | `secret-questions/` | `reader-tasks-service-use.ts` | `ReaderTasksServiceUse` |
+| Java | `secretquestions/` | `ReaderTasksServiceUse.java` | `ReaderTasksServiceUse` |
+
+The form changes, never the segments or their order: always `reader → tasks → service → use`. **Within a project there is a single format** for folders and a single one for files.
+
+The conventions are divided into four areas: folders, files, classes, and methods and functions. Barrel files are files and follow exactly the same rules as any other file in the system.
 
 ## 6.1 Folders
 
-All folders in the system are containers. Their name always uses lowercase snake_case with no uppercase, no hyphens, no spaces.
+All folders in the system are containers. Their name uses the language's folder format, the same for all of them, and never has spaces.
 
-- lowercase snake_case for all folders without exception.
+- A single format for all folders, without exception: the language's.
 - The name reflects the purpose of the container, not its technical implementation.
 - The names are always nouns or compound nouns, never verbs.
 - The generic container is always named container/ with no variations.
 
+The fixed names (the layers, the sub-layers, the structures, and container/) are also written in that format: what is fixed is the name, not its form.
+
+In Dart, for example:
+
 | ✓ Correct | ✗  Incorrect |
 |---|---|
 | `tasks/` | `Tasks/  or  TASKS/` |
-| `taskde_tails/` | `taskDetails/  or  task-details/` |
+| `task_details/` | `taskDetails/  or  task-details/` |
 | `secret_questions/` | `secretQuestions/  or  SecretQuestions/` |
 | `container/` | `containers/  or  cont/  or  generic/` |
 
@@ -28,7 +47,7 @@ Layer, Sub-layer, and Structure containers are predefined by Kitsune; their name
 
 ## 6.2 Files
 
-All the system's code files and barrel files use the same naming convention: snake_case built by hierarchical position, ordered from specific to general.
+All the system's code files and barrel files use the same naming convention: a name built by hierarchical position, ordered from specific to general, in the language's file format.
 
 ### The positional rule: from specific to general
 
@@ -42,7 +61,7 @@ Each segment takes the exact name of its corresponding folder, respecting singul
 >
 > \[immediate_container]\_\[parent]\_\[grandparent].dart
 >
-> It is built from the file outward. Each segment is the exact name of the containing folder.
+> It is built from the file outward. Each segment is the exact name of the containing folder. The pattern is in Dart; the separator and the capitals are the language's.
 
 ### Examples of construction by position
 
@@ -189,6 +208,12 @@ The only case where a file contains multiple primary classes is the system's res
 
 Methods and functions follow the same positional rule as files and classes: the name is built from specific to general, describing first the most immediate action or element and adding context outward as needed to be unique.
 
+**The order from specific to general is mandatory in every name that is seen outside the body where it is declared**: files, classes (the primary one and the auxiliary ones), methods and functions, and the fields and constants of a class or a file, **public or private**. There is no exception for what is private or for what never leaves its file: today's private may be tomorrow's public, and a private field is read by several methods. A single-segment name, such as `_service`, already complies: it has no order to apply.
+
+**Local variables and parameters are left out** of a method or a function: they are born and die in its body and nobody else names them (`row`, `result`, `i`). Their names are decided by the language and the team. **Folders do not need the rule either**: each one is a single segment, and its path already orders them.
+
+The limit is a single one, so nothing is decided case by case: **if the name is seen outside the body where it is declared, it carries the order**.
+
 Kitsune does not dictate the capitalization format for methods and functions; that is the responsibility of the language or the team. What Kitsune defines is the order of construction of the name and the amount of context needed.
 
 ### The positional rule applied to methods
@@ -243,12 +268,14 @@ The same uniqueness rule that applies to files applies to methods: segments are 
 >
 > **Kitsune's unifying rule**
 >
-> Folders: snake_case, nouns, no uppercase or hyphens.
+> Folders: language format, a single one for all, nouns.
 >
-> Files: snake_case, specific → general, exact name of each folder, always the full chain of domains up to the structure.
+> Files: language format, specific → general, exact name of each folder, always the full chain of domains up to the structure.
 >
 > Classes: language format, same specific → general order.
 >
-> Methods/functions:  language format, same specific → general order.
+> Methods/functions: language format, same specific → general order, private ones too.
 >
-> Variables: outside the scope of CMI, defined by the language and the team.
+> Fields and constants: language format, same specific → general order, private ones too.
+>
+> Local variables and parameters: outside the scope of Kitsune, named by the language and the team.

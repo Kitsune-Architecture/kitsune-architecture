@@ -1,7 +1,7 @@
 ---
 title: "Adopting Kitsune"
 spec: "2.1"
-source_hash: ed84412a6a95228c5f6fb4dd27167d5d89d0d5ab054039e65563872c0aa44f58
+source_hash: 3c2065de3ca747dcc17d384f91de9c0170c5bb4db6a8b3d013c2325e6c3e0e29
 ---
 # Adopting Kitsune
 
@@ -18,7 +18,7 @@ source_hash: ed84412a6a95228c5f6fb4dd27167d5d89d0d5ab054039e65563872c0aa44f58
 - **what it declares**: the *shared kernel*, the coordinating consumers, the atomic cases;
 - **the open cases** waiting for an answer from the specification.
 
-**When in doubt about structure, look at the example project first** —[`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow), with [its guide](../implementations/flutter/guide/index.md)—: it is small, complete, and its comments explain why each file lives where it lives. It resolves more doubts than any explanation.
+**When in doubt about structure, look at the example project first** —[`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow), with [its tutorial](../tutorials/flutter/index.md)—: it is small, complete, and its comments explain why each file lives where it lives. It resolves more doubts than any explanation.
 
 ## The version it adopts
 

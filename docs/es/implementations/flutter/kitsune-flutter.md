@@ -1,25 +1,28 @@
 ---
 title: "Kitsune para Flutter"
+version: "1.0"
 spec: "2.1"
 ---
 # Kitsune para Flutter
 
-**La implementación de Kitsune para [Flutter](https://flutter.dev)**: lo que la [Documentación Base 2.1](../../spec/index.md) deja a cada tecnología, escrito para esta. Es normativa: un proyecto Kitsune en Flutter la cumple como cumple la Base.
+**La implementación de Kitsune para [Flutter](https://flutter.dev), versión 1.0**: lo que la [Documentación Base 2.1](../../spec/index.md) deja a cada tecnología, escrito para esta. Es normativa: un proyecto Kitsune en Flutter la cumple como cumple la Base.
 
 ## Qué es este documento
 
-La Base de Kitsune deja una sola cosa a cada tecnología: **la estructura interna de `interface/`**, que *«es el único aspecto de Kitsune que no es universal»* (§4.4). Todo lo demás —las tres capas, `core/` entero, la jerarquía, los barriles, los nombres, el flujo, la respuesta universal— es igual en Flutter que en cualquier otra tecnología, y aquí no se repite.
+La Base de Kitsune deja una sola cosa a cada tecnología: **la estructura interna de `interface/`**, que *«es el único aspecto de Kitsune que no es universal»* (§4.4). Todo lo demás —las tres capas, `core/` entero, la jerarquía, los barriles, los nombres salvo su formato, el flujo, la respuesta universal— es igual en Flutter que en cualquier otra tecnología, y aquí no se repite.
 
 Este documento hace dos cosas:
 
-1. **Fija lo que la Base deja abierto**: las sub-capas de `interface/`, las piezas de la pantalla y sus niveles, cómo navega cada una, dónde vive cada nivel y cómo se llama.
+1. **Fija lo que la Base deja abierto**: el formato de los nombres, las sub-capas de `interface/`, las piezas de la pantalla y sus niveles, cómo navega cada una, dónde vive cada nivel y cómo se llama.
 2. **Traduce las reglas de la Base a lo que se ve en Flutter**: qué es un barril cuando hay `part`, qué es una pieza cuando puede ser una clase, un método o una función.
 
 **Manda la Base.** Una regla de este documento que contradiga la Base está mal escrita, no es una excepción. Y lo que ni la Base ni este documento cubren **no se resuelve por criterio propio**: se le pregunta a quien mantiene la arquitectura y se apunta como caso abierto.
 
+**Tiene su propia versión.** Kitsune para Flutter cambia de versión cuando cambia lo que fija para Flutter, aunque la Base no cambie, y cada versión dice qué versión de la Base implementa: la 1.0 implementa la 2.1. Un proyecto declara las dos, por ejemplo *Kitsune 2.1 y Kitsune para Flutter 1.0*. **Su [agente](with-an-agent.md) va en pareja con ella**: el agente 1.0 trabaja con Kitsune para Flutter 1.0.
+
 Los ejemplos usan los nombres del proyecto de ejemplo de Kitsune: un layout `home` con las páginas `projects` y `about`, y una página independiente `project_detail`.
 
-**Para aprenderla construyendo**, la [Guía de Kitsune para Flutter](guide/index.md) levanta ese proyecto paso a paso, con su código real.
+**Para aprenderla construyendo**, el [tutorial de Kitsune para Flutter 1.0](../../tutorials/flutter/index.md) levanta ese proyecto paso a paso, con su código real.
 
 ## Las sub-capas de `interface/`
 
@@ -267,6 +270,8 @@ Una sub-vista o una parte puede ser **una clase, un método o una función priva
 - **Lo que se da por contexto lo leen las vistas y las páginas** (caso F4). Un componente puede darlo; si el que lo necesita es otro componente, se lo pasa por parámetro quien lo pone.
 
 ### Los nombres: el dueño va en el nombre
+
+**El formato es el de Dart** (§6 de la Base): carpetas y archivos en snake_case (`task_list_view_project_detail.dart`), clases y tipos en UpperCamelCase (`TaskListViewProjectDetail`), y métodos y funciones en lowerCamelCase (`_formViewLogin()`). El orden de los segmentos es el de la Base, también en lo privado y en los campos y constantes; las variables locales y los parámetros quedan fuera.
 
 **La nomenclatura es la que protege que una pieza no se use donde no corresponde**, porque dice de quién es. **La regla posicional de la Base se lleva hasta donde está el dueño en `interface/`**: la cadena de dominios llega **hasta la sub-capa**, no se corta en la estructura.
 

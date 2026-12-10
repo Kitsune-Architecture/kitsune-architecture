@@ -1,11 +1,14 @@
 ---
-source_hash: 1ac98fa8240a683ceda0e8e9f2ee0c08ed403ec147739b1db1fdfac0803f8fbe
-title: "AGENTS.md template"
+source_hash: a5c9c5ae70a8a2e214f368f8a874aa12909e257e9b356cd1154ac02e3bc0b275
+title: "AGENTS.md template 1.0"
+version: "1.0"
 spec: "2.1"
 ---
 # `AGENTS.md` template
 
-**The `AGENTS.md` of a project that follows Kitsune**, to copy to the root of its repository. It carries the norms of [Kitsune with agents](index.md) and leaves gaps, between `<` and `>`, for what changes from one project to another. Whatever does not apply to the project, for example the implementation line if there is none for its technology, is deleted.
+**The `AGENTS.md` of a project that follows Kitsune**, to copy to the root of its repository. It carries the norms of [Kitsune with agents](index.md) and leaves gaps, between `<` and `>`, for what changes from one project to another. Whatever does not apply to the project is deleted: if there is an implementation for its technology, the lines of *If the project writes its implementation*; if there is none, the line that links it.
+
+**It is needed with a ready agent too**, like the [Kitsune for Flutter one](flutter/index.md): the agent lives in each person's working folder, and the `AGENTS.md` in the repository, with the code, for whoever opens it. Its setup creates it from this template if the app has none.
 
 **It is written in the team's language.** This template is in English, and the Spanish version of this page has it in Spanish. Agents understand both.
 
@@ -20,8 +23,8 @@ spec: "2.1"
 ```markdown
 # AGENTS.md
 
-<Project name> follows **Kitsune Architecture <version>** and **Kitsune for <technology>**.
-The version is declared in <where: `pubspec.yaml` (`kitsune: spec: "<version>"`), the README…>.
+<Project name> follows **Kitsune Architecture <version>** and **Kitsune for <technology> <version>**.
+The versions are declared in <where: `pubspec.yaml` (`kitsune: spec: "<version>"`), the README…>.
 
 ## Before writing code
 
@@ -57,6 +60,17 @@ The version is declared in <where: `pubspec.yaml` (`kitsune: spec: "<version>"`)
 - **The shared kernel, the coordinator consumers and the atomic cases** are in `<path>`, each entry
   with its reason. Adding one is a design decision: propose it and ask.
 
+## If the project writes its implementation
+
+- <Technology> has no Kitsune implementation: **this project writes it**, in <path of
+  `kitsune-<technology>.md`>, shaped like Kitsune for Flutter. It only covers what the Base leaves
+  open: the inside of `interface/` and the format of names.
+- **The agent proposes each part and <who maintains the architecture> approves it.** A piece that is
+  not in the document is asked, and the answer is written there.
+- **At the start and at the end of the project, the agent reminds** that this document can be sent to
+  the Kitsune repository (https://github.com/Kitsune-Architecture/kitsune-architecture) as a
+  contribution, so it is reviewed, tested and incorporated as the implementation for <technology>.
+
 ## Commands
 
 - Install: `<command>`
@@ -68,9 +82,9 @@ The version is declared in <where: `pubspec.yaml` (`kitsune: spec: "<version>"`)
 
 | Gap | What goes there | In the example project |
 |---|---|---|
-| The version | The one the project declares and checks | `2.1`, in `pubspec.yaml` and in the README |
+| The versions | The one of the Base and the one of the implementation, which the project declares and checks | `2.1`, in `pubspec.yaml` and in the README, and Kitsune for Flutter 1.0 |
 | The specification | The page of that version on the site | 2.1 |
-| The implementation | The one for its technology, if there is one | Kitsune for Flutter |
+| The implementation | The one for its technology with its version, or the path of the document the project writes if there is none | Kitsune for Flutter 1.0 |
 | The project's document | The one that explains how it applies Kitsune ([Adopting Kitsune](../guides/adopting-kitsune.md#a-single-source-of-truth)) | Its README and the comments in the code |
 | The tests | The command that runs them | `flutter test test/architecture` |
 | The exceptions | The file of the list | `test/architecture/exceptions_architecture.dart` |

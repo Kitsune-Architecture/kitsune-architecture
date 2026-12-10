@@ -118,7 +118,7 @@ class TasksOriginUse {
 
 ### Adapter Use: core/uses/adapters/
 
-Convierte un origin use en un data rule. Es el único punto de transformación entre el dato crudo y el modelo de dominio limpio. Un adapter use puede también realizar la conversión inversa de data rule a origin use cuando el flujo lo requiere, como en operaciones de escritura.
+Convierte un origin use en un data rule, o, cuando lo que sale es un solo valor, el dato crudo en un valor del lenguaje (§5.4). Es el único punto de transformación entre el dato crudo y lo que core/ entrega. Un adapter use puede también realizar la conversión inversa de data rule a origin use cuando el flujo lo requiere, como en operaciones de escritura.
 
 ```dart
 // core/uses/adapters/tasks/tasks_adapter_use.dart
@@ -315,7 +315,21 @@ final data   = TasksAdapterUse.toDataRule(origin); // firewall: data rule agnós
 return SuccessResponseRule(data: data);
 ```
 
-El adapter es condicional: solo aparece cuando el resultado es una entidad del negocio. Si la operación devuelve un valor simple, como un número o un texto, no hay adapter ni data rule y el valor viaja directamente dentro de la respuesta.
+**Todo lo que sale de infra/ hacia la respuesta pasa por un adapter, sea cual sea la cantidad de datos**: una entidad, una lista o un solo valor.
+
+- **Si es una entidad**, el adapter la convierte en su data rule, a partir del origin.
+- **Si es un solo valor**, el adapter lo convierte en un valor del lenguaje, aunque la fuente ya lo entregue en ese tipo. No hace falta un origin, porque un solo valor no tiene estructura que reflejar: el adapter recibe el crudo. En cuanto lo que entrega la fuente tiene estructura, como dos campos o más, hay origin. La conversión puede ser una sola línea, pero el adapter sigue siendo el único sitio que conoce la fuente, y si mañana la fuente cambia su formato, solo cambia él.
+
+```dart
+// un solo valor, dentro del service use
+final raw   = await _infra.dailyMessage();          // el crudo de la fuente
+final value = MessagesAdapterUse.toValue(raw);      // un String del lenguaje
+return SuccessResponseRule(data: value);
+```
+
+**Lo que no viene de infra/ no lo necesita**: `Unit`, un valor que calcula el service o una policy, o un valor de infra/ que el service solo usa para decidir y que no sale en la respuesta, como el número de filas que cambió una escritura.
+
+**Lo que lo decide no es cuánto vive el dato ni si se guarda, sino si cruza de la fuente hacia core/.** Un dato que solo se muestra y desaparece con la pantalla también vino de infra/, y pasa por su adapter como cualquier otro.
 
 ### Lo que el adapter no puede convertir
 
@@ -384,7 +398,7 @@ En frontend no hay presenter: la lectura no requiere serialización, porque la v
 
 Los service uses son atómicos: un service use nunca coordina con otros service uses. La coordinación de varios casos de uso vive en **logic/**, que consume varios consumers y los coordina. En frontend, **logic/** además maneja el estado de la interfaz. En backend es simétrico pero sin estado de interfaz, es decir pura orquestación, con puntos de entrada finos.
 
-La comunicación entre dominios se resuelve también en **logic/**. Si un flujo necesita datos o efectos de varios dominios, **logic/** consume los consumers correspondientes a través de los injections y los coordina de forma explícita. Kitsune privilegia el flujo explícito y trazable, y por eso no introduce un bus de eventos en la documentación base. Una mensajería asíncrona fuera de proceso puede añadirse como extensión deliberada y documentada si un sistema realmente lo requiere. Cuando una operación necesita algo de otro dominio, el mecanismo lo decide la tabla del §5.8 bis.
+La comunicación entre dominios se resuelve también en **logic/**. Si un flujo necesita datos o efectos de varios dominios, **logic/** consume los consumers correspondientes a través de los injections y los coordina de forma explícita. Kitsune privilegia el flujo explícito y trazable, y por eso no introduce un bus de eventos en la documentación base. Una mensajería asíncrona fuera de proceso puede añadirse como extensión deliberada y documentada si un sistema realmente lo requiere. Cuando una operación necesita algo de otro dominio, el mecanismo lo decide la tabla del §5.8.1.
 
 **Quién coordina:**
 
@@ -398,18 +412,17 @@ coordinador    dominios: llama a los contratos declarados, en orden, y no decide
 logic/       → coordina varios consumers y, en frontend, mantiene el estado.
 ```
 
-## 5.8 bis La tabla entre dominios
+### 5.8.1 La tabla entre dominios
 
-**Cuando una operación necesita algo de otro dominio, el mecanismo lo decide una pregunta, no el caso:**
+Cuando una operación necesita algo de otro dominio, no se inventa un mecanismo para cada caso. Se contestan tres preguntas, en orden, y la primera que encaja decide:
 
-```text
-1. ¿Solo LEER sus datos?                          → MODELO DE LECTURA (R44)
-2. ¿Lo que cambias allí tiene que confirmarse o
-   deshacerse JUNTO con tu operación?              → ATÓMICO en tu service (§5.9)
-3. Si no: ¿es un CASO DE USO del otro dominio?     → CONSUMER COORDINADOR (§2.3)
-      y si tu operación no puede hacerse sin él    →   + COMPROBANTE en la firma (R48)
-   ¿o solo DEJAR CONSTANCIA de un hecho?           → VALORES SIMPLES por infra/ (R47)
-```
+1. **¿Solo necesitas leer sus datos?**
+   Usa un **modelo de lectura** (R44).
+2. **¿Lo que cambias allí tiene que confirmarse o deshacerse junto con tu operación?**
+   Hazlo **atómico, en tu service** (§5.9).
+3. **Si no, ¿qué necesitas del otro dominio?**
+   - **Que ejecute uno de sus casos de uso**: un **consumer coordinador** (§2.3, R49). Si tu operación no puede hacerse sin ese caso de uso, además exige un **comprobante** en su firma (R45, R48).
+   - **Solo dejar constancia de un hecho**: un **efecto no atómico**, que tu service escribe con valores simples a través de infra/ (R47).
 
 **Son cuatro situaciones distintas, no cuatro excepciones.** Un caso nuevo no necesita una regla nueva: necesita contestar las tres preguntas.
 
@@ -447,6 +460,20 @@ El aislamiento entre dominios se sostiene con dos reglas. La primera es la refer
 | `logic/ combina tarea y usuario para la vista` | `El data rule de tasks importa el de users` |
 
 **El shared kernel es una declaración común, no una carpeta.** Cada concepto transversal **sigue siendo su propio Dominio**, con su nombre posicional de siempre, y **se declara como kernel** en una lista del proyecto, junto a la de pares declarados del §8.4, **cada uno con su porqué**. Lo que la regla protege es **la dirección de la dependencia**: que dos dominios dependan de algo común y no uno del otro. Una carpeta común obligaría a renombrar cada concepto y acabaría siendo el cajón de sastre que se quiere evitar.
+
+**Dónde está.** El shared kernel pertenece a **core/**, en concreto a **core/rules/**. Un dominio del kernel tiene sus data rules en `core/rules/data/` y, si las tiene, sus policies en `core/rules/policies/`, en una carpeta de Dominio como la de cualquier otro. Lo que lo hace kernel no es su sitio, sino estar en la lista, que vive con las pruebas de arquitectura (§8.4; en Dart, en `test/architecture/`).
+
+```text
+core/rules/
+├── data/
+│   ├── money/       ← un Dominio declarado como kernel
+│   ├── tasks/       ← su data rule puede importar el de money/
+│   └── users/       ← el de tasks/ no puede importar este
+└── policies/
+    └── money/       ← las policies del kernel, si las tiene
+```
+
+**No tiene nada que ver con shared/ de interface/** (§4.4). El nombre viene del *shared kernel* de DDD, un núcleo que comparten varios dominios, y lo que comparte son tipos y reglas del negocio, no piezas de la interfaz.
 
 - **Los criterios de admisión**, estrictos y escritos: **sin estado**, **sin identidad propia** (un value object o una regla, nunca una entidad), **idéntico para todos sus usuarios**, y **sin conocer a ningún otro dominio salvo otro del kernel**.
 - **Puede tener data rules y policies.** Lo transversal en un proyecto real es sobre todo reglas: comparar dos listas, heredar un valor por defecto.

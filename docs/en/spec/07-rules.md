@@ -1,5 +1,5 @@
 ---
-source_hash: e6d0e18bce86496027fc5b04d56f4dde1a4042abd88045b92073c93df332f15b
+source_hash: f42d72e13dec6785f6a3260640c4e6b97597b24cbea51a4ca73a6921df82912b
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -188,9 +188,9 @@ The origin use reflects the structure of the external source (table, API respons
 
 <a id="r24"></a>
 
-### R24 · Adapter use: only transform origin use ↔ data rule
+### R24 · Adapter use: the only conversion from the source
 
-The adapter use does not access infra/, has no state, makes no business decisions. It only converts structures: toDataRule() on read and, if the payload justifies it, toWriteOrigin() on write, which contains only write fields. **Faced with what it cannot convert, it declares it with a typed result and does not decide what is done with it** (§5.4).
+The adapter use does not access infra/, has no state, makes no business decisions. It only converts: toDataRule() takes an origin use to its data rule; toValue() takes the raw data of a single value to a value of the language; and, if the payload justifies it, toWriteOrigin() prepares the write, which contains only write fields. **Everything that comes out of infra/ toward the response passes through an adapter, however much data there is** (§5.4). **Faced with what it cannot convert, it declares it with a typed result and does not decide what is done with it** (§5.4).
 
 <a id="r25"></a>
 
@@ -250,7 +250,7 @@ Only the internal implementation of the service use methods varies. The consumer
 
 ### R34 · Service uses are atomic and coordination lives in logic/
 
-A service use never calls another service use. Coordinating several use cases, including communication between domains, is the responsibility of logic/. When an operation needs something from another domain, the mechanism is decided by the table in §5.8 bis.
+A service use never calls another service use. Coordinating several use cases, including communication between domains, is the responsibility of logic/. When an operation needs something from another domain, the mechanism is decided by the table in §5.8.1.
 
 <a id="r35"></a>
 
@@ -328,7 +328,7 @@ Maintenance (pruning, repairing, compacting) **is an operation of the service's 
 
 ### R47 · A non-atomic side effect in another domain is written by the service that owns the operation, only with plain values and through infra/
 
-Without elements of the other domain. **Its failure does not break the operation and is logged at the service's error boundary.** It never conditions the result of the operation: if it does, it is atomic (§5.9) or a precondition (R45). Which one applies is told by the table in §5.8 bis.
+Without elements of the other domain. **Its failure does not break the operation and is logged at the service's error boundary.** It never conditions the result of the operation: if it does, it is atomic (§5.9) or a precondition (R45). Which one applies is told by the table in §5.8.1.
 
 <a id="r48"></a>
 

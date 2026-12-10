@@ -6,7 +6,9 @@ in Markdown, the site made from it and the checks that keep it consistent.
 **To apply Kitsune in another project**, this is not the file: read
 [Kitsune with agents](docs/en/agents/index.md) and copy its
 [`AGENTS.md` template](docs/en/agents/agents-template.md), or install the
-[skills](skills/).
+[skills](skills/). In a Flutter project, the
+[agent for Flutter](docs/en/agents/flutter/index.md)
+sets up the whole working folder.
 
 ## What is where
 
@@ -15,12 +17,14 @@ in Markdown, the site made from it and the checks that keep it consistent.
 | `docs/es/`, `docs/en/` | **The source.** Spanish is the source; English is its translation |
 | `docs/<lang>/spec/` | The version being written (see `versions.yaml`) |
 | `docs/<lang>/archive/<version>/` | A published version, **frozen** |
-| `docs/<lang>/implementations/flutter/` | Kitsune for Flutter (normative) and its step-by-step guide |
+| `docs/<lang>/implementations/flutter/` | Kitsune for Flutter (normative), with its entry page and a short page on its agent |
+| `docs/<lang>/tutorials/flutter/` | The Kitsune for Flutter tutorial: step by step, building the example. It goes in pair with Kitsune for Flutter (`tutorial` in `versions.yaml`) |
 | `docs/<lang>/guides/`, `migration/`, `agents/` | Guides, not normative |
 | `versions.yaml` | The versions, which one is current, and the example the guides take code from |
 | `site/` | The site (Jaspr), made from `docs/` |
 | `tool/docs_check/` | The checks; CI runs them on every pull request |
 | `skills/` | Agent skills, one per technology, that point to the docs |
+| `agents/flutter/` | The Kitsune for Flutter agent: its setup, tools and templates. Its `VERSION` goes in pair with Kitsune for Flutter's (`versions.yaml`); its pages are in `docs/<lang>/agents/flutter/`, with a short one in `implementations/flutter/with-an-agent.md` |
 
 ## Changing the docs
 
@@ -39,7 +43,7 @@ in Markdown, the site made from it and the checks that keep it consistent.
   guides are not. Something is a **norm** when it holds for every project in
   its scope, ignoring it breaks a principle, there is one correct form and it
   can be checked; it is a **guide** when it is one valid way among several.
-- **The Flutter guide does not copy code.** Its code blocks come from
+- **The Flutter tutorial does not copy code.** Its code blocks come from
   `kitsune_task_flow` at the tag `versions.yaml` names, through
   `<!-- include kitsune_task_flow:path#region -->` markers. Never edit an
   included block by hand: change the example, move its tag, and run

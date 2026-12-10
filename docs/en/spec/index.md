@@ -1,5 +1,5 @@
 ---
-source_hash: 582df5cdfa236029b9a1cc15b81c18be7cfcf3843fbe8fa7ed2615cf76b73ede
+source_hash: b1ccd94517e07c638498910c958f206c27a0a707b3dac9e38ad491bd11b69a98
 title: "Kitsune Architecture 2.1 · Base Documentation"
 ---
 ![Kitsune Architecture](images/cover.png)
@@ -27,7 +27,7 @@ Version 2.1 · 2026
 ## To bring it into a project
 
 - [Kitsune for Flutter](../implementations/flutter/kitsune-flutter.md): the implementation for Flutter, normative.
-- [Kitsune for Flutter guide](../implementations/flutter/guide/index.md): step by step, building the example project.
+- [Kitsune for Flutter tutorial](../tutorials/flutter/index.md): step by step, building the example project.
 - [Adopting Kitsune](../guides/adopting-kitsune.md): how Kitsune is brought into a project and how it is kept there.
 - [Kitsune with agents](../agents/index.md): how to work on a Kitsune project with AI agents, with the template of its `AGENTS.md`.
 - [Migrating from 2.0 to 2.1](../migration/v2.0-to-v2.1.md).

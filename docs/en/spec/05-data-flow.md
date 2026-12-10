@@ -1,5 +1,5 @@
 ---
-source_hash: 881b1bff0c8d06255fdbf37441430ce6d8b3b54c59dd258e693a04990cb07cc1
+source_hash: 3d756fa96faa42bcfba49a8a63b316c92512d639faef7236dccd78b268e96348
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -119,7 +119,7 @@ class TasksOriginUse {
 
 ### Adapter Use: core/uses/adapters/
 
-It converts an origin use into a data rule. It is the only point of transformation between the raw data and the clean domain model. An adapter use can also perform the reverse conversion from data rule to origin use when the flow requires it, as in write operations.
+It converts an origin use into a data rule, or, when what goes out is a single value, the raw data into a value of the language (§5.4). It is the only point of transformation between the raw data and what core/ delivers. An adapter use can also perform the reverse conversion from data rule to origin use when the flow requires it, as in write operations.
 
 ```dart
 // core/uses/adapters/tasks/tasks_adapter_use.dart
@@ -316,7 +316,21 @@ final data   = TasksAdapterUse.toDataRule(origin); // firewall: agnostic data ru
 return SuccessResponseRule(data: data);
 ```
 
-The adapter is conditional: it only appears when the result is a business entity. If the operation returns a simple value, such as a number or a text, there is no adapter or data rule and the value travels directly inside the response.
+**Everything that comes out of infra/ toward the response passes through an adapter, however much data there is**: an entity, a list, or a single value.
+
+- **If it is an entity**, the adapter converts it into its data rule, from the origin.
+- **If it is a single value**, the adapter converts it into a value of the language, even when the source already delivers it in that type. No origin is needed, because a single value has no structure to reflect: the adapter receives the raw data. As soon as what the source delivers has structure, such as two fields or more, there is an origin. The conversion may be a single line, but the adapter is still the only place that knows the source, and if the source changes its format tomorrow, only the adapter changes.
+
+```dart
+// a single value, inside the service use
+final raw   = await _infra.dailyMessage();          // the raw data from the source
+final value = MessagesAdapterUse.toValue(raw);      // a String of the language
+return SuccessResponseRule(data: value);
+```
+
+**What does not come from infra/ does not need one**: `Unit`, a value the service or a policy computes, or a value from infra/ that the service only uses to decide and that does not go out in the response, such as the number of rows a write changed.
+
+**What decides it is not how long the data lives or whether it is stored, but whether it crosses from the source into core/.** A piece of data that is only shown and disappears with the screen also came from infra/, and goes through its adapter like any other.
 
 ### What the adapter cannot convert
 
@@ -385,7 +399,7 @@ In frontend there is no presenter: reading requires no serialization, because th
 
 Service uses are atomic: a service use never coordinates with other service uses. The coordination of several use cases lives in **logic/**, which consumes several consumers and coordinates them. In frontend, **logic/** also manages the interface state. In backend it is symmetric but without interface state, that is pure orchestration, with thin entry points.
 
-Communication between domains is also resolved in **logic/**. If a flow needs data or effects from several domains, **logic/** consumes the corresponding consumers through the injections and coordinates them explicitly. Kitsune favors the explicit, traceable flow, and that is why it does not introduce an event bus in the base documentation. An out-of-process asynchronous messaging can be added as a deliberate and documented extension if a system truly requires it. When an operation needs something from another domain, the mechanism is decided by the table in §5.8 bis.
+Communication between domains is also resolved in **logic/**. If a flow needs data or effects from several domains, **logic/** consumes the corresponding consumers through the injections and coordinates them explicitly. Kitsune favors the explicit, traceable flow, and that is why it does not introduce an event bus in the base documentation. An out-of-process asynchronous messaging can be added as a deliberate and documented extension if a system truly requires it. When an operation needs something from another domain, the mechanism is decided by the table in §5.8.1.
 
 **Who coordinates:**
 
@@ -399,18 +413,17 @@ consumer       domains: it calls the declared contracts, in order, and does not 
 logic/       → coordinates several consumers and, in frontend, holds the state.
 ```
 
-## 5.8 bis The table between domains
+### 5.8.1 The table between domains
 
-**When an operation needs something from another domain, the mechanism is decided by a question, not by the case:**
+When an operation needs something from another domain, no mechanism is invented for each case. Three questions are answered, in order, and the first one that fits decides:
 
-```text
-1. Only READ its data?                            → READ MODEL (R44)
-2. Must what you change there be committed or
-   undone TOGETHER with your operation?            → ATOMIC in your service (§5.9)
-3. If not: is it a USE CASE of the other domain?   → COORDINATING CONSUMER (§2.3)
-      and if your operation cannot happen without it → + RECEIPT in the signature (R48)
-   or only RECORD a fact?                          → PLAIN VALUES through infra/ (R47)
-```
+1. **Do you only need to read its data?**
+   Use a **read model** (R44).
+2. **Must what you change there be committed or undone together with your operation?**
+   Make it **atomic, in your service** (§5.9).
+3. **If not, what do you need from the other domain?**
+   - **That it runs one of its use cases**: a **coordinating consumer** (§2.3, R49). If your operation cannot happen without that use case, it also requires a **receipt** in its signature (R45, R48).
+   - **Only to record a fact**: a **non-atomic side effect**, which your service writes with simple values through infra/ (R47).
 
 **They are four distinct situations, not four exceptions.** A new case does not need a new rule: it needs to answer the three questions.
 
@@ -448,6 +461,20 @@ The isolation between domains is upheld by two rules. The first is reference by 
 | `logic/ combines task and user for the view` | `The tasks data rule imports the users one` |
 
 **The shared kernel is a common declaration, not a folder.** Each cross-cutting concept **is still its own Domain**, with its usual positional name, and **is declared as kernel** in a project list, next to the list of declared pairs in §8.4, **each one with its reason**. What the rule protects is **the direction of the dependency**: that two domains depend on something common and not one on the other. A common folder would force renaming each concept and would end up being the catch-all it is meant to avoid.
+
+**Where it is.** The shared kernel belongs to **core/**, specifically to **core/rules/**. A kernel domain has its data rules in `core/rules/data/` and, if it has any, its policies in `core/rules/policies/`, in a Domain folder like any other. What makes it kernel is not where it is, but being on the list, which lives with the architecture tests (§8.4; in Dart, in `test/architecture/`).
+
+```text
+core/rules/
+├── data/
+│   ├── money/       ← a Domain declared as kernel
+│   ├── tasks/       ← its data rule may import money/'s
+│   └── users/       ← tasks/'s may not import this one
+└── policies/
+    └── money/       ← the kernel's policies, if it has any
+```
+
+**It has nothing to do with interface/'s shared/** (§4.4). The name comes from DDD's *shared kernel*, a core that several domains share, and what it shares are business types and rules, not pieces of the interface.
 
 - **The admission criteria**, strict and written: **no state**, **no identity of its own** (a value object or a rule, never an entity), **identical for all its users**, and **knowing no other domain except another from the kernel**.
 - **It can have data rules and policies.** What is cross-cutting in a real project is mostly rules: comparing two lists, inheriting a default value.

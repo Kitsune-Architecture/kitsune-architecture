@@ -1,5 +1,5 @@
 ---
-source_hash: bef78886eae4fa47baa8c0fdb0aeb94b933c5e657ae44e0321de25e46fc24b8a
+source_hash: 95c4c9f43657d377a13e3c5dafb47fcfe6c814b598f4071807bb9dffc657f233
 title: "2. Architecture Principles"
 ---
 # 2. Architecture Principles
@@ -94,7 +94,7 @@ The consumer is a fixed standard, independent of the technology, and stricter th
 
 ### The coordinating consumer
 
-Besides the consumer of a domain, one to one with its service and exactly as just defined, there can be a **coordinating consumer** for **a use case that needs other domains** (§5.8 bis, question 3):
+Besides the consumer of a domain, one to one with its service and exactly as just defined, there can be a **coordinating consumer** for **a use case that needs other domains** (§5.8.1, question 3):
 
 - **It is a member of the domain that owns the operation, and its name states the use case**: `<Case><Domain>ConsumerRule` (`RemovalProjectsConsumerRule`), by the same positional rule as data rules and policies. The bare domain name is left for the one-to-one consumer, so you can tell which is which without opening it.
 - **It receives the service rules it needs, each one named after its domain** (`projects`, `backups`). The word `service` exists only in the one-to-one consumer.

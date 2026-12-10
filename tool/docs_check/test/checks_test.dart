@@ -455,6 +455,120 @@ void main() {
         contains('does not name the current version'),
       );
     });
+    group('an implementation and the agents', () {
+      // Kitsune for `demo` 1.0, for spec 2.0, and the agents written for it.
+      void addEditions({
+        String pageVersion = '1.0',
+        String skill = '1.0',
+        String agent = '1.0',
+        String agentPage = '1.0',
+        String tutorialPage = '1.0',
+      }) {
+        write(
+          'versions.yaml',
+          '${read('versions.yaml')}implementations:\n'
+              '  - name: demo\n    path: implementations/demo\n'
+              '    version: "1.0"\n    spec: "2.0"\n'
+              '    agent: agents/demo\n'
+              '    tutorial: tutorials/demo\n'
+              'agents:\n  path: agents\n  version: "1.0"\n  spec: "2.0"\n'
+              '  implementations:\n    demo: "1.0"\n',
+        );
+        writePair(
+          'implementations/demo/norm.md',
+          '---\ntitle: Norma\nversion: "$pageVersion"\nspec: "2.0"\n---\n# Norma\n',
+          '---\ntitle: Norm\nversion: "$pageVersion"\nspec: "2.0"\n---\n# Norm\n',
+        );
+        writePair(
+          'agents/index.md',
+          '---\ntitle: Agentes\nversion: "1.0"\nspec: "2.0"\n---\n# Agentes\n',
+          '---\ntitle: Agents\nversion: "1.0"\nspec: "2.0"\n---\n# Agents\n',
+        );
+        write(
+          'skills/kitsune-demo/SKILL.md',
+          '---\nname: kitsune-demo\nmetadata:\n  version: "$skill"\n'
+              '  spec: "2.0"\n  demo: "1.0"\n---\n# Demo\n',
+        );
+        writePair(
+          'agents/demo/index.md',
+          '---\ntitle: Agente\nversion: "$agentPage"\nspec: "2.0"\n---\n# Agente\n',
+          '---\ntitle: Agent\nversion: "$agentPage"\nspec: "2.0"\n---\n# Agent\n',
+        );
+        writePair(
+          'tutorials/demo/index.md',
+          '---\ntitle: Tutorial\nversion: "$tutorialPage"\nspec: "2.0"\n---\n# Tutorial\n',
+          '---\ntitle: Tutorial\nversion: "$tutorialPage"\nspec: "2.0"\n---\n# Tutorial\n',
+        );
+        write('agents/demo/VERSION', '$agent\n');
+        write('agents/demo/setup.dart', 'void main() {}\n');
+      }
+
+      test('pass when every page and skill says its version', () {
+        addEditions();
+        expect(run('versions'), isEmpty);
+      });
+      test('a page with another version', () {
+        addEditions(pageVersion: '0.9');
+        expect(run('versions').map((v) => v.file), [
+          'docs/es/implementations/demo/norm.md',
+          'docs/en/implementations/demo/norm.md',
+        ]);
+      });
+      test('an agent that does not go in pair with its implementation', () {
+        addEditions(agent: '1.1');
+        final v = run('versions').single;
+        expect(v.file, 'agents/demo/VERSION');
+        expect(v.message, contains('they go in pair'));
+      });
+      test("a page of an agent without its implementation's version", () {
+        addEditions(agentPage: '0.9');
+        final found = run('versions');
+        expect(found.map((v) => v.file), [
+          'docs/es/agents/demo/index.md',
+          'docs/en/agents/demo/index.md',
+        ]);
+        expect(found.first.message, contains('demo agent 1.0'));
+      });
+      test("a page of a tutorial without its implementation's version", () {
+        addEditions(tutorialPage: '0.9');
+        final found = run('versions');
+        expect(found.map((v) => v.file), [
+          'docs/es/tutorials/demo/index.md',
+          'docs/en/tutorials/demo/index.md',
+        ]);
+        expect(found.first.message, contains('demo tutorial 1.0'));
+      });
+      test('a skill with another version', () {
+        addEditions(skill: '0.9');
+        expect(run('versions').single.file, 'skills/kitsune-demo/SKILL.md');
+      });
+      test(
+        'agents written for a version of the implementation that is not it',
+        () {
+          addEditions();
+          write(
+            'versions.yaml',
+            read('versions.yaml')
+                .replaceFirst('    demo: "1.0"', '    demo: "2.0"'),
+          );
+          expect(
+            run('versions').map((v) => v.message),
+            contains(contains('agents are written for demo 2.0')),
+          );
+        },
+      );
+    });
+    test('a migration guide that does not say where it goes', () {
+      writePair(
+        'migration/old.md',
+        '---\ntitle: Migrar\nspec: none\nfrom: "2.0"\n---\n# Migrar\n',
+        '---\ntitle: Migrate\nspec: none\nfrom: "2.0"\n---\n# Migrate\n',
+      );
+      expect(
+        run('versions').map((v) => v.message),
+        everyElement(contains('needs `to:`')),
+      );
+    });
     test('a README that does not link the site', () {
       write('README.md', '# Kitsune\n\nCurrent: **Kitsune 2.0**.\n');
       expect(

@@ -93,7 +93,7 @@ El consumer es un estándar fijo e independiente de la tecnología, y más estri
 
 ### El consumer coordinador
 
-Además del consumer de un dominio, uno a uno con su service y exactamente como se acaba de definir, puede existir un **consumer coordinador** para **un caso de uso que necesita a otros dominios** (§5.8 bis, pregunta 3):
+Además del consumer de un dominio, uno a uno con su service y exactamente como se acaba de definir, puede existir un **consumer coordinador** para **un caso de uso que necesita a otros dominios** (§5.8.1, pregunta 3):
 
 - **Es miembro del dominio que posee la operación, y su nombre dice el caso de uso**: `<Caso><Dominio>ConsumerRule` (`RemovalProjectsConsumerRule`), por la misma regla posicional que los data rules y las policies. El nombre del dominio solo queda para el consumer uno a uno, y así se sabe cuál es cuál sin abrirlo.
 - **Recibe los service rules que necesita, cada uno nombrado por su dominio** (`projects`, `backups`). La palabra `service` solo existe en el consumer uno a uno.

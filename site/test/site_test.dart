@@ -28,14 +28,82 @@ void main() {
     });
 
     test('in a folder: its index, its files, then its folders', () {
-      final flutter = site
-          .navOf('es', site.current)
-          .firstWhere((g) => g.pages.any((d) => d.area == 'implementations'))
-          .pages
-          .map((d) => d.path)
-          .toList();
-      expect(flutter.first, 'implementations/flutter/kitsune-flutter.md');
-      expect(flutter[1], 'implementations/flutter/guide/index.md');
+      // Inside an implementation, the sidebar is its own index: the way
+      // back, its files, then a group for each of its folders.
+      final nav = site.navOf(
+        'es',
+        site.current,
+        at: 'implementations/flutter/kitsune-flutter.md',
+      );
+      expect(nav.map((g) => g.title).toList(), [
+        'Volver',
+        'Kitsune para Flutter 1.0',
+      ]);
+      expect(nav.first.back, isTrue);
+      expect(nav.first.pages.single.path, 'spec/index.md');
+      expect(nav[1].pages.map((d) => d.path), [
+        'implementations/flutter/index.md',
+        'implementations/flutter/kitsune-flutter.md',
+        'implementations/flutter/with-an-agent.md',
+      ]);
+      expect(nav[1].labelOf(site, nav[1].pages.first), 'Introducción');
+    });
+
+    test('inside a tutorial, its own index', () {
+      final nav = site.navOf(
+        'es',
+        site.current,
+        at: 'tutorials/flutter/01-the-ground.md',
+      );
+      expect(nav.map((g) => g.title).toList(), [
+        'Volver',
+        'Tutorial de Kitsune para Flutter 1.0',
+      ]);
+      expect(nav[1].pages.first.path, 'tutorials/flutter/index.md');
+      expect(nav[1].pages[1].path, 'tutorials/flutter/01-the-ground.md');
+    });
+
+    test('inside an agent, its own index', () {
+      final nav = site.navOf(
+        'es',
+        site.current,
+        at: 'agents/flutter/method.md',
+      );
+      expect(nav.map((g) => g.title).toList(), [
+        'Volver',
+        'El agente de Kitsune para Flutter 1.0',
+      ]);
+      expect(nav.last.pages.map((d) => d.path), [
+        'agents/flutter/index.md',
+        'agents/flutter/method.md',
+      ]);
+    });
+
+    test('the sidebar of a version shows only what is written for it', () {
+      Map<String, List<String>> navAt(String version) => {
+        for (final g in site.navOf(
+          'es',
+          site.specs.firstWhere((s) => s.version == version),
+        ))
+          if (g.pages.isNotEmpty) g.title: [for (final d in g.pages) d.path],
+      };
+      final old = navAt('1.0');
+      expect(old.keys, ['Especificación 1.0', 'Migración']);
+      expect(old['Migración'], ['migration/v1.0-to-v2.1.md']);
+      expect(navAt('2.0')['Migración'], ['migration/v2.0-to-v2.1.md']);
+      final current = navAt('2.1');
+      // Each implementation and each agent, a single entry.
+      expect(current['Implementaciones'], ['implementations/flutter/index.md']);
+      expect(current['Tutoriales'], ['tutorials/flutter/index.md']);
+      // The general apart from the agents by implementation.
+      expect(current['Con agentes'], [
+        'agents/index.md',
+        'agents/agents-template.md',
+      ]);
+      expect(current['Agentes por implementación'], [
+        'agents/flutter/index.md',
+      ]);
+      expect(current['Migración'], hasLength(2));
     });
   });
 
@@ -68,8 +136,8 @@ void main() {
         resolveLink(
           site,
           'es',
-          'implementations/flutter/guide/index.md',
-          '../../../../../CONTRIBUTING.md',
+          'tutorials/flutter/index.md',
+          '../../../../CONTRIBUTING.md',
         ),
         '$repoUrl/blob/main/CONTRIBUTING.md',
       );
@@ -173,8 +241,9 @@ void main() {
       for (final lang in Site.languages) {
         final h = html(lang);
         expect(RegExp('role="tab"').allMatches(h), hasLength(6));
-        // The journey: eleven steps, and a button for each part and the overview.
-        expect(RegExp('<li data-scene').allMatches(h), hasLength(11));
+        // The journey: thirteen steps, and a button for each part and the
+        // overview.
+        expect(RegExp('<li data-scene').allMatches(h), hasLength(13));
         expect(RegExp(' data-step=').allMatches(h), hasLength(4));
       }
     });

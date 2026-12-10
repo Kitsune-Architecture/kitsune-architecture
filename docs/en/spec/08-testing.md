@@ -1,5 +1,5 @@
 ---
-source_hash: 198684d4e3b63b65e29815b88c0a35d2d6874b88e15507ed28795dab5efb91c7
+source_hash: 99a2a8c03c4e8b7911ffa97bb45a755aaec8c71d4425366e67c82c9ec438c09e
 title: "8. Testing"
 ---
 # 8. Testing
@@ -12,6 +12,8 @@ The tests live in their own folder at the root of the package, a sibling of the 
 
 A tests layer is not created inside the production code. Doing so would put the test code into the final packaging and drag its dependencies into the production graph, besides contradicting the convention of most ecosystems.
 
+**The example is from a Dart project**: the production code in `lib/`, the tests in `test/`, and the `_test.dart` suffix. Each language has its own convention for the tests folder and the name of its files, and its own is followed; what does not change is that the tests zone mirrors the production path.
+
 ```text
 root/
 ├── lib/  (or the production code directory)
@@ -20,9 +22,10 @@ root/
 │   └── interface/
 └── test/                        ← non-container zone, outside the hierarchy
     └── core/
-        └── services/
-            └── tasks/
-                └── tasks_service_use_test.dart   ← mirrors the production path
+        └── uses/
+            └── services/
+                └── tasks/
+                    └── tasks_service_use_test.dart   ← mirrors core/uses/services/tasks/
 ```
 
 **The mirror has one declared exception: architecture tests** (§8.4). They walk all the production code and mirror no container, so **they live in a folder of their own in the test zone, outside the mirror and exempt from the hierarchy**, just like the test zone as a whole.

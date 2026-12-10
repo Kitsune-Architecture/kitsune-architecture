@@ -34,7 +34,8 @@ final class DocPage {
   /// Route without the base: `/es/spec/07-rules/`, `/es/spec/`.
   String get route => routeOf(lang, path);
 
-  /// Top folder: `spec`, `archive`, `guides`, `implementations`, `migration`.
+  /// Top folder: `spec`, `archive`, `guides`, `implementations`, `tutorials`,
+  /// `agents`, `migration`.
   String get area => path.split('/').first;
 }
 
@@ -53,10 +54,24 @@ String routeOf(String lang, String path) {
 
 /// A group of pages in the sidebar.
 final class NavGroup {
-  const NavGroup(this.title, this.pages);
+  const NavGroup(
+    this.title,
+    this.pages, {
+    this.labels = const {},
+    this.back = false,
+  });
 
   final String title;
   final List<DocPage> pages;
+
+  /// What an entry says when it is not its page's title, by its path.
+  final Map<String, String> labels;
+
+  /// The way back to the spec from inside an implementation or an agent:
+  /// not part of the reading order.
+  final bool back;
+
+  String labelOf(Site site, DocPage d) => labels[d.path] ?? site.navTitleOf(d);
 }
 
 final class Site {
@@ -163,20 +178,98 @@ final class Site {
     return _compareVersions(v.version, cur.version) > 0 ? 'draft' : 'archived';
   }
 
-  /// The sidebar: the spec of [version] and the pages that are not
-  /// versioned, in the order of their files.
-  List<NavGroup> navOf(String lang, SpecVersion version) {
+  /// The folders that are entries of their own, with their own index
+  /// inside: each implementation (`implementations/flutter`), its tutorial
+  /// (`tutorials/flutter`) and its agent (`agents/flutter`).
+  List<String> get sections => [
+    for (final i in repo.implementations) i.path,
+    for (final i in repo.implementations) ?i.tutorial,
+    for (final i in repo.implementations) ?i.agent,
+  ];
+
+  /// The sidebar of [version], with only the pages written for it: those
+  /// whose frontmatter `spec` is that version, and the migration guides that
+  /// go `from` or `to` it. In the order of their files.
+  ///
+  /// Each implementation and each agent is a single entry, its first page;
+  /// on a page inside one of them ([at]), the sidebar is that one's own
+  /// index instead, with the way back to the spec.
+  List<NavGroup> navOf(String lang, SpecVersion version, {String? at}) {
     final t = texts[lang]!;
     final all = pagesOf(lang);
-    List<DocPage> under(String folder) => [
+    final v = version.version;
+    bool isFor(DocPage d) {
+      final fm = repo.doc(d.file).frontmatter;
+      return fm?['spec']?.toString() == v ||
+          fm?['from']?.toString() == v ||
+          fm?['to']?.toString() == v;
+    }
+
+    List<DocPage> under(String folder, {bool all_ = false}) => [
       for (final d in all)
-        if (p.posix.isWithin(folder, d.path)) d,
+        if (p.posix.isWithin(folder, d.path) && (all_ || isFor(d))) d,
     ]..sort(compareFiles);
+
+    final section = at == null
+        ? null
+        : sections.where((s) => p.posix.isWithin(s, at)).firstOrNull;
+    if (section != null) {
+      final spec = page(lang, '${version.path}/index.md');
+      final pages = under(section);
+      final groups = <String, List<DocPage>>{};
+      for (final d in pages) {
+        final rel = p.posix.relative(d.path, from: section).split('/');
+        groups.putIfAbsent(rel.length == 1 ? '' : rel.first, () => []).add(d);
+      }
+      String titleOf(String folder) =>
+          page(lang, p.posix.join(section, folder, 'index.md'))?.title ??
+          folder;
+      return [
+        if (spec != null)
+          NavGroup(
+            t['back']!,
+            [spec],
+            labels: {spec.path: '${t['spec']} $v'},
+            back: true,
+          ),
+        for (final MapEntry(key: folder, value: inside) in groups.entries)
+          NavGroup(
+            titleOf(folder),
+            inside,
+            labels: {p.posix.join(section, folder, 'index.md'): t['intro']!},
+          ),
+      ];
+    }
+
+    // The first page of each implementation and of each agent written for
+    // this version: its index, which carries its name and version.
+    List<DocPage> entries(Iterable<String> folders) => [
+      for (final f in folders)
+        if (page(lang, '$f/index.md') case final d? when isFor(d)) d,
+    ];
+    // With agents, the general apart from the agents by implementation:
+    // one doesn't replace the other.
+    final agents = [
+      for (final d in under('agents'))
+        if (!sections.any((s) => p.posix.isWithin(s, d.path))) d,
+    ];
+    final byImplementation = entries([
+      for (final s in sections)
+        if (p.posix.isWithin('agents', s)) s,
+    ]);
     return [
-      NavGroup('${t['spec']} ${version.version}', under(version.path)),
+      NavGroup('${t['spec']} $v', under(version.path, all_: true)),
       NavGroup(t['guides']!, under('guides')),
-      NavGroup(t['flutter']!, under('implementations/flutter')),
-      NavGroup(t['agents']!, under('agents')),
+      NavGroup(
+        t['implementations']!,
+        entries([for (final i in repo.implementations) i.path]),
+      ),
+      NavGroup(
+        t['tutorials']!,
+        entries([for (final i in repo.implementations) ?i.tutorial]),
+      ),
+      NavGroup(t['agents']!, agents),
+      NavGroup(t['agentsByImplementation']!, byImplementation),
       NavGroup(t['migration']!, under('migration')),
     ];
   }
@@ -202,7 +295,11 @@ const texts = <String, Map<String, String>>{
   'es': {
     'spec': 'Especificación',
     'guides': 'Llevarla a un proyecto',
-    'flutter': 'Implementación en Flutter',
+    'implementations': 'Implementaciones',
+    'tutorials': 'Tutoriales',
+    'agentsByImplementation': 'Agentes por implementación',
+    'back': 'Volver',
+    'intro': 'Introducción',
     'agents': 'Con agentes',
     'migration': 'Migración',
     'overview': 'Portada e índice',
@@ -235,7 +332,11 @@ const texts = <String, Map<String, String>>{
   'en': {
     'spec': 'Specification',
     'guides': 'Bringing it into a project',
-    'flutter': 'Flutter implementation',
+    'implementations': 'Implementations',
+    'tutorials': 'Tutorials',
+    'agentsByImplementation': 'Agents by implementation',
+    'back': 'Back',
+    'intro': 'Introduction',
     'agents': 'With agents',
     'migration': 'Migration',
     'overview': 'Overview and contents',

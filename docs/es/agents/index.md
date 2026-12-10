@@ -1,12 +1,26 @@
 ---
-title: "Kitsune con agentes"
+title: "Kitsune con agentes 1.0"
+version: "1.0"
 spec: "2.1"
 ---
-# Kitsune con agentes
+# Kitsune con agentes 1.0
 
 **Cómo se trabaja en un proyecto Kitsune con agentes de IA**: qué leen, qué se les pide y cómo se comprueba lo que hacen. **No es normativa**: no añade reglas a la [Base](../spec/index.md). Lo que dice para un agente vale igual para una persona nueva en el equipo. La diferencia es que un agente no pregunta si no se le dice que pregunte, y escribe mucho código muy deprisa.
 
 Completa [Adoptar Kitsune](../guides/adopting-kitsune.md), que explica cómo se lleva Kitsune a un proyecto. Para dárselo a un agente, la [plantilla de `AGENTS.md`](agents-template.md).
+
+**Esta es Kitsune con agentes 1.0**, escrita para la [Base 2.1](../spec/index.md) y [Kitsune para Flutter 1.0](../implementations/flutter/kitsune-flutter.md). Como cada implementación, tiene su propia versión: cambia cuando cambia lo que se le pide a un agente, y cada versión dice para qué versiones está escrita. Las *skills* lo dicen también, en su cabecera.
+## Lo general y los agentes por implementación
+
+Con agentes hay tres cosas, en dos niveles. **Ninguna sustituye a otra**: se usan juntas.
+
+| | Qué es | Dónde va | Para quién |
+|---|---|---|---|
+| **Esta página** | Lo que vale para cualquier agente y cualquier tecnología: qué lee, qué se le pide, cómo se comprueba | En ningún sitio: se lee | Todos |
+| [**La plantilla de `AGENTS.md`**](agents-template.md) | El `AGENTS.md` de un proyecto: dónde está su documentación y cómo aplica Kitsune | **En el repositorio del proyecto**, con el código | Cualquier agente o persona que abra el repositorio, tenga o no un agente preparado |
+| **Un agente por implementación** | Una forma de trabajar completa y montada: su método, un setup que prepara la carpeta de trabajo y los ganchos que la hacen cumplir | **En la carpeta de trabajo de cada persona**, fuera del repositorio | Quien lo instala |
+
+**Un agente por implementación aplica lo de esta página**, no lo cambia, y va en pareja con la implementación de su tecnología: cada versión del agente trabaja con la versión de la implementación del mismo número. Hoy hay uno: [el agente de Kitsune para Flutter 1.0](flutter/index.md). **Una tecnología sin agente preparado** se trabaja con esta página y la plantilla.
 
 ## Qué lee un agente
 
@@ -20,7 +34,7 @@ Completa [Adoptar Kitsune](../guides/adopting-kitsune.md), que explica cómo se 
 
 **Ninguno se escribe a mano**: se generan a partir de la especificación cada vez que se publica el sitio, y por eso no se quedan viejos. Un resumen de las reglas que alguien copia en las instrucciones de un agente sí se queda viejo, en cuanto sale una versión nueva.
 
-**Antes de escribir una pantalla, la implementación de su tecnología**: [Kitsune para Flutter](../implementations/flutter/kitsune-flutter.md), en un proyecto Flutter. Dice cómo se reparten la interfaz, las piezas y los nombres, que la Base deja abiertos.
+**Antes de escribir una pantalla, la implementación de su tecnología**: [Kitsune para Flutter](../implementations/flutter/kitsune-flutter.md), en un proyecto Flutter. Dice cómo se reparten la interfaz, las piezas y los nombres, que la Base deja abiertos. Si su tecnología no tiene implementación, el proyecto escribe la suya (abajo).
 
 **Las reglas se citan por su identificador** (R41, §5.9). Un identificador no cambia nunca de número, en ninguna versión ni en ningún idioma: una cita de hoy sigue siendo válida mañana.
 
@@ -47,7 +61,7 @@ Y ante cualquier decisión, la [pregunta de validación](../spec/07-rules.md#76-
 - **La lista de excepciones solo encoge.** Un agente no añade una excepción para que las pruebas pasen. Si una falta no cabe en el trabajo en curso, lo dice y pregunta: **declararla es una decisión de una persona**, con el trabajo que la resolverá escrito al lado.
 - **Las listas que crecen** (el *shared kernel*, los consumers coordinadores, los casos atómicos) **llevan cada entrada con su porqué**. Añadir una es una decisión de diseño, así que el agente la propone y pregunta antes de escribirla.
 
-El [proyecto de ejemplo](https://github.com/Kitsune-Architecture/kitsune_task_flow) tiene estas pruebas en `test/architecture/`, y la [guía de Flutter](../implementations/flutter/guide/08-the-tests.md) explica cómo están hechas.
+El [proyecto de ejemplo](https://github.com/Kitsune-Architecture/kitsune_task_flow) tiene estas pruebas en `test/architecture/`, y el [tutorial de Flutter](../tutorials/flutter/08-the-tests.md) explica cómo están hechas.
 
 ## Una sola fuente
 
@@ -56,13 +70,23 @@ El [proyecto de ejemplo](https://github.com/Kitsune-Architecture/kitsune_task_fl
 - **Las *skills* de Kitsune** (en `skills/`, en el [repositorio de la especificación](https://github.com/Kitsune-Architecture/kitsune-architecture/tree/main/skills)) son **una por tecnología**: `kitsune`, para la Base, y `kitsune-flutter`. **Solo dicen dónde leer** y qué pedir. Se instalan copiando su carpeta donde el agente busca las *skills*, por ejemplo `.claude/skills/` en Claude Code.
 - **No se instalan *skills* ni instrucciones de un framework que contradigan Kitsune.** Las guías de un framework enseñan su propia forma de organizar el código: cargar los datos desde la pantalla, por ejemplo, que rompe [R13](../spec/07-rules.md#r13). Si el agente tiene las dos, en algún momento elige la equivocada. Si hacen falta por otro motivo, el `AGENTS.md` dice que **en la estructura manda Kitsune**.
 
+## Si su tecnología no tiene implementación
+
+**La Base vale entera en cualquier tecnología.** Lo único que deja a cada una es la estructura interna de `interface/` ([§4.4](../spec/04-structure.md#44-interface)), con dos invariantes: `shared/` centraliza los injections, y en `interface/` no hay lógica de negocio. Hoy hay implementación para Flutter. Para otra tecnología, **el proyecto escribe la suya**:
+
+- **Un documento de implementación**, `kitsune-<tecnología>.md`, con la forma de [Kitsune para Flutter](../implementations/flutter/kitsune-flutter.md): el formato de los nombres en su lenguaje, las sub-capas de `interface/`, sus piezas y sus niveles, cómo navega cada una, dónde vive y cómo se llama.
+- **El agente lo propone, pero no lo decide.** Cada parte la aprueba quien mantiene la arquitectura del proyecto, como cualquier caso que la especificación no cubre, y lo que queda en duda se anota como caso abierto.
+- **El documento crece con el proyecto.** Cuando aparece una pieza que no está en él, se pregunta, y la respuesta se escribe ahí.
+
+**Y se puede compartir.** El agente se lo recuerda a la persona **al empezar y al terminar el proyecto**: ese documento se puede enviar al [repositorio de Kitsune](https://github.com/Kitsune-Architecture/kitsune-architecture) como aporte ([cómo](../../../CONTRIBUTING.md)). Quien mantiene Kitsune lo revisa, lo prueba en un proyecto y, si funciona, lo incorpora como la implementación de esa tecnología, con su primera versión. Así la experiencia de un proyecto sirve a los siguientes.
+
 ## El `AGENTS.md` del proyecto
 
 `AGENTS.md`, en la raíz del repositorio, es el archivo que leen los agentes al empezar. Claude Code lee `CLAUDE.md`, que puede contener solo una línea, `@AGENTS.md`, para que haya un único archivo que mantener.
 
 **Corto y sin copiar la especificación.** Dice:
 
-- **qué versión de Kitsune sigue el proyecto** y qué implementación, con sus enlaces;
+- **qué versión de Kitsune sigue el proyecto** y qué implementación, con su versión y sus enlaces, o dónde escribe la suya si su tecnología no tiene;
 - **las normas** de esta página;
 - **dónde están sus listas**: las excepciones, los pares y el *shared kernel*, la tabla de dominios y los casos abiertos;
 - **los comandos** para analizar y probar, con las pruebas de arquitectura entre ellos.

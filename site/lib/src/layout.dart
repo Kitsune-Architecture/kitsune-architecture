@@ -40,7 +40,9 @@ final class SiteLayout implements PageLayout {
             ? null
             : site.repo.specOf(lang!, path, site.repo.doc(doc.file))) ??
         site.current;
-    final nav = lang == null ? const <NavGroup>[] : site.navOf(lang, shown);
+    final nav = lang == null
+        ? const <NavGroup>[]
+        : site.navOf(lang, shown, at: path);
     final isHome = page.data.page['home'] == true;
 
     return Document(
@@ -69,6 +71,9 @@ final class SiteLayout implements PageLayout {
               attributes: {'hreflang': other},
             ),
         script(src: site.url('site.js'), defer: true),
+        // The maps with a camera (the welcome's and chapter 5's); before
+        // welcome.js, which uses its autoplay.
+        if (lang != null) script(src: site.url('map.js'), defer: true),
         if (isHome && lang != null)
           script(src: site.url('welcome.js'), defer: true),
       ],
@@ -226,7 +231,7 @@ final class SiteLayout implements PageLayout {
                     attributes: {
                       if (d.path == doc?.path) 'aria-current': 'page',
                     },
-                    [Component.text(site.navTitleOf(d))],
+                    [Component.text(g.labelOf(site, d))],
                   ),
                 ]),
             ]),
@@ -255,7 +260,12 @@ final class SiteLayout implements PageLayout {
   }
 
   Component _pager(List<NavGroup> nav, DocPage doc, Map<String, String> t) {
-    final flat = [for (final g in nav) ...g.pages];
+    final flat = [
+      for (final g in nav)
+        if (!g.back) ...g.pages,
+    ];
+    String label(DocPage d) =>
+        nav.firstWhere((g) => g.pages.contains(d)).labelOf(site, d);
     final i = flat.indexWhere((d) => d.path == doc.path);
     if (i < 0) return Component.fragment([]);
     final prev = i > 0 ? flat[i - 1] : null;
@@ -264,14 +274,14 @@ final class SiteLayout implements PageLayout {
       if (prev != null)
         a(href: site.url(prev.route), classes: 'prev', [
           span(classes: 'label', [Component.text(t['previous']!)]),
-          span(classes: 'title', [Component.text(site.navTitleOf(prev))]),
+          span(classes: 'title', [Component.text(label(prev))]),
         ])
       else
         span([]),
       if (next != null)
         a(href: site.url(next.route), classes: 'next', [
           span(classes: 'label', [Component.text(t['next']!)]),
-          span(classes: 'title', [Component.text(site.navTitleOf(next))]),
+          span(classes: 'title', [Component.text(label(next))]),
         ]),
     ]);
   }

@@ -1,17 +1,22 @@
 ---
 name: kitsune
 description: Kitsune Architecture, the structure of a software project in containers (core/, interface/, configs/; rules, uses, infra; domains; barrels) with numbered rules. Use it when writing, moving, reviewing or naming code in a project that follows Kitsune, or when deciding where something belongs.
+metadata:
+  version: "1.0"
+  spec: "2.1"
 ---
 
 # Kitsune Architecture
 
 This skill does not copy the specification: it says where to read it, so it
-does not go stale when a new version comes out.
+does not go stale when a new version comes out. It is part of Kitsune with
+agents 1.0, written for the spec 2.1; its `metadata` says so.
 
 ## Read first
 
-1. **The version the project follows.** Its `AGENTS.md` says it, or its
-   `pubspec.yaml` (`kitsune: spec: "<version>"`), or its README.
+1. **The versions the project follows**: the spec's and its
+   implementation's. Its `AGENTS.md` says them, or its `pubspec.yaml`
+   (`kitsune: spec: "<version>"`), or its README.
 2. **The rules of that version, in one file**, generated from the
    specification:
    `https://kitsune-architecture.github.io/kitsune-architecture/en/spec/kitsune-rules.md`
@@ -39,6 +44,23 @@ does not go stale when a new version comes out.
 - **In the structure, Kitsune wins** over a framework's own guides or skills.
 - Before any decision: *is this element doing exactly what it should, and only
   that, in the place where it should?*
+
+## When the technology has no implementation
+
+The spec holds whole; it leaves only the inside of `interface/` to each
+technology (§4.4). Kitsune for Flutter is the only implementation today. For
+another technology, the project writes its own: `kitsune-<technology>.md`,
+shaped like Kitsune for Flutter (the format of names, the sub-layers of
+`interface/`, its pieces, how they navigate, where they live and how they are
+named).
+
+- **Propose each part; whoever maintains the architecture approves it.** A
+  piece that is not in the document is asked, and the answer written there.
+- **Remind the person, at the start and at the end of the project**, that the
+  document can be sent to the Kitsune repository
+  (`https://github.com/Kitsune-Architecture/kitsune-architecture`, see its
+  `CONTRIBUTING.md`) as a contribution: it is reviewed, tested and
+  incorporated as the implementation for that technology.
 
 ## Before calling the work finished
 

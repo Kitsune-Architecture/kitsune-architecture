@@ -1,6 +1,6 @@
 /// What the site does to each page after the Markdown is parsed: the ids
-/// of its headings, its links and images, the titles of its alerts and the
-/// colours of its Dart code.
+/// of its headings, its links and images, the titles of its alerts, the
+/// colours of its Dart code and the map of the data flow (`flowmap.dart`).
 library;
 
 import 'package:docs_check/docs_check.dart';
@@ -8,6 +8,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:path/path.dart' as p;
 import 'package:syntax_highlight_lite/syntax_highlight_lite.dart' as hl;
 
+import 'flowmap.dart';
 import 'site.dart';
 
 /// Where a page comes from: its language and its path inside it.
@@ -112,6 +113,15 @@ final class DocsExtension implements PageExtension {
             c,
         ],
       );
+    }
+    // The static diagram of the data flow: on the site, the map in its place.
+    if (n
+        case ElementNode(
+          tag: 'p',
+          children: [ElementNode(tag: 'img', :final attributes)],
+        )
+        when isDataFlowDiagram(site, lang, path, attributes['src'] ?? '')) {
+      return TextNode(dataFlowMap(site, lang), raw: true);
     }
     final attrs = {...n.attributes};
     if (n.tag == 'a' && attrs['href'] != null) {

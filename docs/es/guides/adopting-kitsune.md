@@ -17,7 +17,7 @@ spec: "2.1"
 - **lo que declara**: el *shared kernel*, los consumers coordinadores, los casos atómicos;
 - **los casos abiertos** que esperan respuesta de la especificación.
 
-**Ante una duda de estructura, mira antes el proyecto de ejemplo** —[`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow), con [su guía](../implementations/flutter/guide/index.md)—: es pequeño, completo, y sus comentarios explican por qué cada archivo vive donde vive. Resuelve más dudas que cualquier explicación.
+**Ante una duda de estructura, mira antes el proyecto de ejemplo** —[`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow), con [su tutorial](../tutorials/flutter/index.md)—: es pequeño, completo, y sus comentarios explican por qué cada archivo vive donde vive. Resuelve más dudas que cualquier explicación.
 
 ## La versión que adopta
 

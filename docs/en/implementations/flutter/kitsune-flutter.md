@@ -1,26 +1,29 @@
 ---
-source_hash: 3cda41374ad6e8083591bbed6e9383a93c48910cd2bbb8414fdc5e2d3aadd156
+source_hash: 0aebf9521fd409d17cb334e2c03baee7aecb551ea18bce56eb4872091f066873
 title: "Kitsune for Flutter"
+version: "1.0"
 spec: "2.1"
 ---
 # Kitsune for Flutter
 
-**The implementation of Kitsune for [Flutter](https://flutter.dev)**: what the [Base Documentation 2.1](../../spec/index.md) leaves to each technology, written for this one. It is normative: a Kitsune project in Flutter complies with it as it complies with the Base.
+**The implementation of Kitsune for [Flutter](https://flutter.dev), version 1.0**: what the [Base Documentation 2.1](../../spec/index.md) leaves to each technology, written for this one. It is normative: a Kitsune project in Flutter complies with it as it complies with the Base.
 
 ## What this document is
 
-The Kitsune Base leaves a single thing to each technology: **the internal structure of `interface/`**, which *"is the only aspect of Kitsune that is not universal"* (§4.4). Everything else —the three layers, all of `core/`, the hierarchy, the barrels, the names, the flow, the universal response— is the same in Flutter as in any other technology, and is not repeated here.
+The Kitsune Base leaves a single thing to each technology: **the internal structure of `interface/`**, which *"is the only aspect of Kitsune that is not universal"* (§4.4). Everything else —the three layers, all of `core/`, the hierarchy, the barrels, the names except their format, the flow, the universal response— is the same in Flutter as in any other technology, and is not repeated here.
 
 This document does two things:
 
-1. **It fixes what the Base leaves open**: the sub-layers of `interface/`, the pieces of the screen and their levels, how each one navigates, where each level lives, and what it is called.
+1. **It fixes what the Base leaves open**: the format of names, the sub-layers of `interface/`, the pieces of the screen and their levels, how each one navigates, where each level lives, and what it is called.
 2. **It translates the rules of the Base into what is seen in Flutter**: what a barrel is when there is `part`, what a piece is when it can be a class, a method, or a function.
 
 **The Base prevails.** A rule in this document that contradicts the Base is badly written, not an exception. And what neither the Base nor this document covers **is not resolved by one's own judgment**: it is asked of whoever maintains the architecture and recorded as an open case.
 
+**It has its own version.** Kitsune for Flutter changes version when what it fixes for Flutter changes, even if the Base does not, and each version says which version of the Base it implements: 1.0 implements 2.1. A project declares both, for example *Kitsune 2.1 and Kitsune for Flutter 1.0*. **Its [agent](with-an-agent.md) goes in pair with it**: agent 1.0 works with Kitsune for Flutter 1.0.
+
 The examples use the names of the Kitsune example project: a `home` layout with the pages `projects` and `about`, and a standalone page `project_detail`.
 
-**To learn it by building**, the [Kitsune for Flutter guide](guide/index.md) puts that project together step by step, with its real code.
+**To learn it by building**, the [Kitsune for Flutter tutorial 1.0](../../tutorials/flutter/index.md) puts that project together step by step, with its real code.
 
 ## The sub-layers of `interface/`
 
@@ -268,6 +271,8 @@ A sub-view or a part can be **a class, a method, or a private function of the fi
 - **What is provided through context is read by views and pages** (case F4). A component can provide it; if the one that needs it is another component, whoever places it passes it through a parameter.
 
 ### Names: the owner goes in the name
+
+**The format is Dart's** (§6 of the Base): folders and files in snake_case (`task_list_view_project_detail.dart`), classes and types in UpperCamelCase (`TaskListViewProjectDetail`), and methods and functions in lowerCamelCase (`_formViewLogin()`). The order of the segments is the Base's, in private names and in fields and constants too; local variables and parameters are left out.
 
 **Naming is what protects a piece from being used where it does not belong**, because it says whose it is. **The positional rule of the Base is carried up to where the owner is in `interface/`**: the chain of domains reaches **up to the sub-layer**, it is not cut at the structure.
 

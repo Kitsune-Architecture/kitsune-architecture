@@ -5,21 +5,40 @@ title: "6. Convenciones de Nomenclatura"
 
 Kitsune define reglas de nomenclatura precisas para cada tipo de elemento del sistema. Estas reglas no son sugerencias de estilo, son parte de la arquitectura. Un nombre incorrecto rompe la predictibilidad del sistema y puede producir conflictos en los barrel files.
 
-Las convenciones son agnósticas a la tecnología y al lenguaje. Se aplican igual independientemente del framework, la plataforma o el lenguaje de programación utilizado. Se dividen en tres áreas: carpetas, archivos y clases. Los barrel files son archivos y siguen exactamente las mismas reglas que cualquier otro archivo del sistema.
+Las convenciones separan dos cosas:
+
+- **Lo que fija Kitsune, igual en todos los lenguajes**: qué segmentos forman un nombre, el nombre exacto de cada carpeta y **el orden, de específico a general**.
+- **El formato, que lo pone el lenguaje**: minúsculas o mayúsculas, y guion bajo, guion o nada entre los segmentos. Cada lenguaje tiene el suyo, y la [implementación de Kitsune](index.md#para-llevarla-a-un-proyecto) de cada tecnología dice cuál se usa. Los ejemplos de este capítulo están en snake_case, el formato de Dart.
+
+El mismo archivo, en tres lenguajes. Son formatos habituales de cada lenguaje, no normas de Kitsune:
+
+| Lenguaje | Carpeta | Archivo | Clase |
+|---|---|---|---|
+| Dart | `secret_questions/` | `reader_tasks_service_use.dart` | `ReaderTasksServiceUse` |
+| TypeScript | `secret-questions/` | `reader-tasks-service-use.ts` | `ReaderTasksServiceUse` |
+| Java | `secretquestions/` | `ReaderTasksServiceUse.java` | `ReaderTasksServiceUse` |
+
+Cambia la forma, nunca los segmentos ni su orden: siempre `reader → tasks → service → use`. **Dentro de un proyecto hay un solo formato** para las carpetas y uno solo para los archivos.
+
+Las convenciones se dividen en cuatro áreas: carpetas, archivos, clases, y métodos y funciones. Los barrel files son archivos y siguen exactamente las mismas reglas que cualquier otro archivo del sistema.
 
 ## 6.1 Carpetas
 
-Todas las carpetas del sistema son contenedores. Su nombre siempre usa snake_case en minúsculas sin mayúsculas, sin guiones, sin espacios.
+Todas las carpetas del sistema son contenedores. Su nombre usa el formato de carpetas del lenguaje, el mismo para todas, y nunca lleva espacios.
 
-- snake_case en minúsculas para todas las carpetas sin excepción.
+- Un solo formato para todas las carpetas, sin excepción: el del lenguaje.
 - El nombre refleja el propósito del contenedor, no su implementación técnica.
 - Los nombres son siempre sustantivos o sustantivos compuestos, nunca verbos.
 - El contenedor genérico siempre se llama container/  sin variaciones.
 
+Los nombres fijos (las capas, las sub-capas, las estructuras y container/) también se escriben en ese formato: lo fijo es el nombre, no su forma.
+
+En Dart, por ejemplo:
+
 | ✓  Correcto | ✗  Incorrecto |
 |---|---|
 | `tasks/` | `Tasks/  o  TASKS/` |
-| `taskde_tails/` | `taskDetails/  o  task-details/` |
+| `task_details/` | `taskDetails/  o  task-details/` |
 | `secret_questions/` | `secretQuestions/  o  SecretQuestions/` |
 | `container/` | `containers/  o  cont/  o  generic/` |
 
@@ -27,7 +46,7 @@ Los contenedores de Capa, Sub-capa y Estructura son predefinidos por Kitsune, su
 
 ## 6.2 Archivos
 
-Todos los archivos del sistema de código y barrel files usan la misma convención de nomenclatura: snake_case construido por posición jerárquica, ordenado de específico a general.
+Todos los archivos del sistema de código y barrel files usan la misma convención de nomenclatura: un nombre construido por posición jerárquica, ordenado de específico a general, en el formato de archivos del lenguaje.
 
 ### La regla de posición: de específico a general
 
@@ -41,7 +60,7 @@ Cada segmento toma el nombre exacto de su carpeta correspondiente, respetando si
 >
 > \[contenedor_inmediato]\_\[padre]\_\[abuelo].dart
 >
-> Se construye desde el archivo hacia afuera. Cada segmento es el nombre exacto de la carpeta contenedora.
+> Se construye desde el archivo hacia afuera. Cada segmento es el nombre exacto de la carpeta contenedora. El patrón está en Dart; el separador y las mayúsculas son los del lenguaje.
 
 ### Ejemplos de construcción por posición
 
@@ -188,6 +207,12 @@ El único caso donde un archivo contiene múltiples clases principales es el arc
 
 Los métodos y funciones siguen la misma regla posicional que archivos y clases: el nombre se construye de específico a general, describiendo primero la acción o elemento más inmediato y añadiendo contexto hacia afuera según sea necesario para ser unívoco.
 
+**El orden de específico a general es obligatorio en todo nombre que se ve fuera del cuerpo donde se declara**: archivos, clases (la principal y las auxiliares), métodos y funciones, y los campos y constantes de una clase o de un archivo, **públicos o privados**. No hay excepción para lo privado ni para lo que no sale de su archivo: lo privado de hoy puede ser lo público de mañana, y un campo privado lo leen varios métodos. Un nombre de un solo segmento, como `_service`, ya cumple: no tiene orden que aplicar.
+
+**Quedan fuera las variables locales y los parámetros** de un método o una función: nacen y mueren en su cuerpo y nadie más los nombra (`row`, `result`, `i`). Sus nombres los deciden el lenguaje y el equipo. **Las carpetas tampoco necesitan la regla**: cada una es un solo segmento, y su ruta ya las ordena.
+
+El límite es uno solo, para no decidir caso por caso: **si el nombre se ve fuera del cuerpo donde se declara, lleva el orden**.
+
 Kitsune no dicta el formato de capitalización para métodos y funciones, eso es responsabilidad del lenguaje o del equipo. Lo que Kitsune define es el orden de construcción del nombre y la cantidad de contexto necesario.
 
 ### La regla posicional aplicada a métodos
@@ -242,12 +267,14 @@ La misma regla de unicidad que aplica a archivos aplica a métodos: se añaden s
 >
 > **La regla unificadora de Kitsune**
 >
-> Carpetas: snake_case, sustantivos, sin mayúsculas ni guiones.
+> Carpetas: formato del lenguaje, uno solo para todas, sustantivos.
 >
-> Archivos: snake_case, específico → general, nombre exacto de cada carpeta, siempre la cadena completa de dominios hasta la estructura.
+> Archivos: formato del lenguaje, específico → general, nombre exacto de cada carpeta, siempre la cadena completa de dominios hasta la estructura.
 >
 > Clases: formato del lenguaje, mismo orden específico → general.
 >
-> Métodos/funciones:  formato del lenguaje, mismo orden específico → general.
+> Métodos/funciones: formato del lenguaje, mismo orden específico → general, también los privados.
 >
-> Variables: fuera del alcance de CMI, las define el lenguaje y el equipo.
+> Campos y constantes: formato del lenguaje, mismo orden específico → general, también los privados.
+>
+> Variables locales y parámetros: fuera del alcance de Kitsune, los nombran el lenguaje y el equipo.

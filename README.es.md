@@ -32,12 +32,15 @@ una, el [CHANGELOG](CHANGELOG.md).
 
 - [Adoptar Kitsune](docs/es/guides/adopting-kitsune.md): cómo se lleva a un proyecto, nuevo o con
   código previo, y cómo se mantiene ahí.
-- [Kitsune para Flutter](docs/es/implementations/flutter/kitsune-flutter.md) y
-  [su guía paso a paso](docs/es/implementations/flutter/guide/index.md), que construye la app de
-  ejemplo [`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow).
-- [Kitsune con agentes](docs/es/agents/index.md): qué leer y qué pedirle a un agente, con una
+- [Kitsune para Flutter 1.0](docs/es/implementations/flutter/kitsune-flutter.md), sobre la Base 2.1, y
+  [su tutorial, el tutorial de Kitsune para Flutter 1.0](docs/es/tutorials/flutter/index.md), que
+  construye la app de ejemplo [`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow).
+- [Kitsune con agentes 1.0](docs/es/agents/index.md): qué leer y qué pedirle a un agente, con una
   plantilla de `AGENTS.md`.
-- Migración: [de la 1 a la 2](docs/es/migration/v1-to-v2.md) y
+  - [El agente de Kitsune para Flutter 1.0](docs/es/agents/flutter/index.md): un agente de
+    código preparado para un proyecto Flutter, con su método y un setup que prepara la carpeta de
+    trabajo. Va en pareja con Kitsune para Flutter: el agente 1.0, Kitsune para Flutter 1.0.
+- Migración: [de la 1.0 a la 2.1](docs/es/migration/v1.0-to-v2.1.md) y
   [de la 2.0 a la 2.1](docs/es/migration/v2.0-to-v2.1.md).
 
 ## Este repositorio

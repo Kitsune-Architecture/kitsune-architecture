@@ -142,134 +142,9 @@ String _html(Site site, String lang, _Texts t) {
     <h2>${_e(t.flowTitle)}</h2>
     <p>${_rich(t.flowText)}</p>
   </div>
-  <figure class="w-flow-fig" data-scene="all">
-    <div class="w-tabs w-scenes" role="group" aria-label="${_e(t.flowTitle)}">
 ''');
-  for (final (i, (scene, step)) in _scenes.indexed) {
-    b.write(
-      '      <button type="button" data-scene="$scene" data-step="$step" '
-      'aria-pressed="${i == 0}">${_e(t.scenes[i])}</button>\n',
-    );
-  }
-  String marker(String kind, String id) =>
-      '<marker id="$id" viewBox="0 0 10 10" refX="9" refY="5" '
-      'markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
-      '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker>';
-  String wire(String kind, String d) =>
-      '<path class="w-wire w-$kind" d="$d" marker-end="url(#w-$kind)"'
-      '${kind == 'ask' ? ' marker-start="url(#w-ask)"' : ''}/>';
-  String wires(String kind, List<String> paths) =>
-      paths.map((d) => '      ${wire(kind, d)}\n').join();
-  String node(String id, (int, int) at) {
-    final (x, y) = at;
-    final (title, sub) = t.nodes[id]!;
-    return '''
-        <g class="w-node" data-node="$id" transform="translate($x $y)">
-          <rect width="170" height="72" rx="14"/>
-          <text class="w-node-t" x="85" y="33">${_e(title)}</text>
-          <text class="w-node-s" x="85" y="55">${_e(sub)}</text>
-        </g>
-''';
-  }
-
-  b.write('''
-    </div>
-    <svg class="w-map" viewBox="${_world.join(' ')}" role="img" aria-labelledby="w-map-title">
-      <title id="w-map-title">${_e(t.flowTitle)}</title>
-      <defs>${marker('go', 'w-go')}${marker('back', 'w-back')}${marker('ask', 'w-ask')}${marker('plug', 'w-plug')}</defs>
-''');
-  // The three parts, each with its name in big letters for the far view.
-  for (final MapEntry(key: id, value: (x, y, w, h)) in _zones.entries) {
-    final (title, sub) = t.zones[id]!;
-    final (cx, cy) = _zoneNames[id]!;
-    b.write('''
-      <g class="w-zone" data-zone="$id">
-        <rect class="${id == 'core' ? 'w-core' : 'w-zone-box'}" x="$x" y="$y" width="$w" height="$h" rx="18"/>
-        <text class="w-zone-t" x="$cx" y="$cy">${_e(title)}</text>
-        <text class="w-zone-s" x="$cx" y="${cy + 44}">${_e(sub)}</text>
-      </g>
-''');
-  }
-  // Inside the heart, behind the dot: its name, the frame of what the doer
-  // organizes and the wires between its pieces.
-  b.write('''
-      <g class="w-detail" data-zone="core">
-        <text class="w-core-label" x="440" y="290">${_e(t.coreLabel)}</text>
-        <path class="w-frame" d="M860 310 H1280 V702 H650 V590 H860 Z"/>
-        <text class="w-frame-label" x="1175" y="640"><tspan x="1175">${_e(t.frameLabel.$1)}</tspan><tspan x="1175" dy="1.25em">${_e(t.frameLabel.$2)}</tspan></text>
-  ${wires('go', _coreGo)}  ${wires('back', _coreBack)}  ${wires('ask', _coreAsk)}      </g>
-      <g class="w-detail" data-zone="configs">
-        <text class="w-core-label" x="970" y="54">configs/</text>
-''');
-  for (final (i, (x, y)) in _chips.indexed) {
-    b.write(
-      '        <rect class="w-chip" x="$x" y="$y" width="150" height="40" rx="10"/>'
-      '<text class="w-chip-t" x="${x + 75}" y="${y + 26}">${_e(t.chips[i])}</text>\n',
-    );
-  }
-  b.write('''
-      </g>
-      <g class="w-detail" data-zone="ui">
-        <text class="w-core-label" x="60" y="280">interface/</text>
-        <rect class="w-phone" x="85" y="292" width="210" height="256" rx="24"/>
-        <text class="w-phone-t" x="190" y="330">${_e(t.appName)}</text>
-        <rect class="w-phone-row" x="108" y="348" width="164" height="28" rx="8"/>
-        <rect class="w-phone-row" x="108" y="388" width="164" height="28" rx="8"/>
-        <rect class="w-phone-row" x="108" y="428" width="120" height="28" rx="8"/>
-        <!-- The wiring hands the screen the door, already built. -->
-        <path class="w-wire w-plug" d="$_plug" marker-end="url(#w-plug)"/>
-      </g>
-      <!-- Between the parts: always there. -->
-${wires('go', _outerGo)}${wires('back', _outerBack)}${wires('ask', _outerAsk)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
-      <circle class="w-dot" r="9" cx="190" cy="504"/>
-      <g class="w-detail" data-zone="ui">
-        <g class="w-node w-press" data-node="button" transform="translate(110 482)">
-          <rect width="160" height="44" rx="12"/>
-          <text class="w-press-t" x="80" y="28">${_e(t.button)}</text>
-        </g>
-${node('injection', (105, 598))}      </g>
-${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
-''');
-  for (final MapEntry(key: id, value: at) in _nodes.entries) {
-    if (id != 'door') b.write(node(id, at));
-  }
-  // The legend has its own arrows: markers are looked up by id.
-  String sample(String kind) =>
-      '<svg viewBox="0 0 44 12" aria-hidden="true"><defs>'
-      '${marker(kind, 'w-$kind-legend')}</defs>'
-      '<path class="w-wire w-$kind" d="${kind == 'ask' ? 'M6' : 'M2'} 6 H38" '
-      'marker-end="url(#w-$kind-legend)"'
-      '${kind == 'ask' ? ' marker-start="url(#w-ask-legend)"' : ''}/></svg>';
-  b.write('''
-      </g>
-    </svg>
-    <ul class="w-legend">
-      <li>${sample('go')} ${_e(t.legend[0])}</li>
-      <li>${sample('back')} ${_e(t.legend[1])}</li>
-      <li>${sample('ask')} ${_e(t.legend[2])}</li>
-      <li>${sample('plug')} ${_e(t.legend[3])}</li>
-    </ul>
-    <figcaption>
-      <ol class="w-steps">
-''');
-  for (final (i, s) in _steps.indexed) {
-    b.write(
-      '        <li data-scene="${s.scene}" data-on="${s.on}" data-dot="${s.dot}" '
-      'data-path="${s.path}" data-wide="${s.wide}" data-close="${s.close}">'
-      '${_rich(t.steps[i])}</li>\n',
-    );
-  }
-  b.write('''
-      </ol>
-      <div class="w-flow-controls">
-        <button type="button" class="w-btn w-btn-main" data-flow="play">${_e(t.play)}</button>
-        <button type="button" class="w-btn" data-flow="prev" aria-label="${_e(t.prev)}">‹</button>
-        <button type="button" class="w-btn" data-flow="next" aria-label="${_e(t.next)}">›</button>
-      </div>
-    </figcaption>
-  </figure>
-</section>
-''');
+  b.write(journeyMap(lang));
+  b.write('</section>\n');
 
   // ------------------------------------------------------------ why it helps
   b.write('''
@@ -295,7 +170,7 @@ ${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
   // ----------------------------------------------------------- where to go
   final paths = [
     (t.paths[0], spec),
-    (t.paths[1], page('implementations/flutter/guide/index.md')),
+    (t.paths[1], page('tutorials/flutter/index.md')),
     (t.paths[2], page('guides/adopting-kitsune.md')),
     (t.paths[3], page('agents/index.md')),
   ];
@@ -374,8 +249,6 @@ const _nodes = <String, (int, int)>{
 /// What the settings hold, two by two.
 const _chips = [(965, 74), (1125, 74), (965, 126), (1125, 126)];
 
-const _outerGo = ['M340 356 H460'];
-const _outerBack = ['M460 386 H340'];
 const _outerAsk = ['M190 250 V105 H950', 'M965 330 V190'];
 const _coreGo = [
   'M630 366 H670',
@@ -387,17 +260,29 @@ const _coreGo = [
 const _coreBack = ['M880 646 H840', 'M670 646 H545 V402'];
 const _coreAsk = ['M965 542 V610'];
 
-/// The wiring of the screen: from it to the door, dotted.
-const _plug = 'M275 634 H500 V402';
+// Inside the screen, top to bottom: the view (y 292–410, its button at 352),
+// logic/ (450) and the injection (600), all centred on x 190. Down to logic/
+// at x 210 and back at x 170. The injection reaches the door from below
+// (x 500), and the answer comes back from the door to logic/ (y 486).
+const _uiNodes = <String, (int, int)>{
+  'logic': (105, 450),
+  'injection': (105, 600),
+};
+const _uiGo = ['M210 410 V450', 'M190 522 V600'];
+const _uiBack = ['M170 450 V410'];
+const _outerGo = ['M275 636 H500 V402'];
+const _outerBack = ['M460 386 H380 V486 H275'];
 
 /// The buttons above the map: each part, and the step where it starts.
-const _scenes = [('all', 0), ('ui', 1), ('core', 4), ('configs', 10)];
+const _scenes = [('all', 0), ('ui', 1), ('core', 5), ('configs', 12)];
 
-/// A step: the part the camera looks at, the boxes that light up, the
-/// colour of the dot, its way along the wires, and what the camera frames
-/// (x y width height) on a wide screen and on a phone.
+/// A step: the part the camera looks at, the parts whose inside is shown if
+/// they are not just that one, the boxes that light up, the colour of the
+/// dot, its way along the wires, and what the camera frames (x y width
+/// height) on a wide screen and on a phone.
 typedef _Step = ({
   String scene,
+  String? zone,
   String on,
   String dot,
   String path,
@@ -408,38 +293,52 @@ typedef _Step = ({
 const List<_Step> _steps = [
   (
     scene: 'all',
+    zone: null,
     on: 'ui core configs',
     dot: 'go',
-    path: '960,105 190,105 190,504',
+    path: '960,105 190,105 190,250',
     wide: '0 0 1330 760',
     close: '0 0 1330 760',
   ),
   (
     scene: 'ui',
+    zone: null,
     on: 'button',
     dot: 'go',
-    path: '190,504',
+    path: '190,374',
     wide: '20 230 630 500',
     close: '30 240 320 490',
   ),
   (
     scene: 'ui',
-    on: 'injection door',
+    zone: null,
+    on: 'logic',
     dot: 'go',
-    path: '190,504',
+    path: '190,374 210,374 210,486 190,486',
     wide: '20 230 630 500',
-    close: '90 320 560 370',
+    close: '30 240 320 490',
+  ),
+  (
+    scene: 'ui',
+    zone: null,
+    on: 'injection',
+    dot: 'go',
+    path: '190,486 190,636',
+    wide: '20 230 630 500',
+    close: '30 240 320 490',
   ),
   (
     scene: 'all',
+    zone: 'ui',
     on: 'door',
     dot: 'go',
-    path: '190,504 190,356 545,356',
-    wide: '0 0 1330 760',
+    path: '190,636 500,636 500,366 545,366',
+    wide: '20 230 650 500',
     close: '30 240 640 490',
   ),
   (
     scene: 'core',
+    zone: null,
     on: 'service',
     dot: 'go',
     path: '545,356 545,366 755,366',
@@ -448,6 +347,7 @@ const List<_Step> _steps = [
   ),
   (
     scene: 'core',
+    zone: null,
     on: 'outside',
     dot: 'go',
     path: '755,366 965,366 965,190 965,366',
@@ -456,6 +356,7 @@ const List<_Step> _steps = [
   ),
   (
     scene: 'core',
+    zone: null,
     on: 'origin adapter data',
     dot: 'go',
     path: '965,366 1175,366 1175,646 965,646',
@@ -464,6 +365,7 @@ const List<_Step> _steps = [
   ),
   (
     scene: 'core',
+    zone: null,
     on: 'policy data',
     dot: 'go',
     path: '965,646 965,506',
@@ -472,6 +374,7 @@ const List<_Step> _steps = [
   ),
   (
     scene: 'core',
+    zone: null,
     on: 'response',
     dot: 'back',
     path: '965,506 965,646 755,646',
@@ -480,17 +383,28 @@ const List<_Step> _steps = [
   ),
   (
     scene: 'all',
-    on: 'ui',
+    zone: 'ui core',
+    on: 'door logic',
     dot: 'back',
-    path: '755,646 545,646 545,386 190,386 190,504',
+    path: '755,646 545,646 545,386 380,386 380,486 190,486',
     wide: '0 0 1330 760',
-    close: '30 240 640 480',
+    close: '30 240 640 490',
+  ),
+  (
+    scene: 'ui',
+    zone: null,
+    on: 'button',
+    dot: 'back',
+    path: '190,486 170,486 170,374 190,374',
+    wide: '20 230 630 500',
+    close: '30 240 320 490',
   ),
   (
     scene: 'configs',
+    zone: null,
     on: 'configs',
     dot: 'ask',
-    path: '190,504 190,105 960,105',
+    path: '190,374 190,105 960,105',
     wide: '300 0 1030 590',
     close: '940 10 360 190',
   ),
@@ -546,7 +460,7 @@ final class _Texts {
     required this.scenes,
     required this.zones,
     required this.chips,
-    required this.appName,
+    required this.view,
     required this.button,
   });
 
@@ -557,7 +471,8 @@ final class _Texts {
   final String levelsTitle, levelsText, door;
   final List<_Level> levels;
   final String flowTitle, flowText, coreLabel, play, prev, next;
-  final String appName, button;
+  final String button;
+  final (String, String) view;
   final (String, String) frameLabel;
   final Map<String, (String, String)> zones;
   final List<String> scenes, chips;
@@ -698,17 +613,13 @@ const _texts = <String, _Texts>{
       'configs': ('Los ajustes', 'configs/'),
     },
     chips: ['Nombre de la app', 'Versión', 'Servidor', 'Entorno'],
-    appName: 'Tareas',
+    view: ('La vista', 'page o view'),
     button: 'Guardar tarea',
     coreLabel: 'core/ · el corazón del proyecto',
     frameLabel: ('Lo que organiza', 'quien lo hace'),
-    legend: [
-      'Ida',
-      'Vuelta',
-      'Consulta: va y vuelve',
-      'Conecta: monta la puerta',
-    ],
+    legend: ['Ida', 'Vuelta', 'Consulta: va y vuelve'],
     nodes: {
+      'logic': ('La coordinación', 'logic/'),
       'injection': ('La conexión', 'shared/injections/'),
       'door': ('La puerta', 'Consumer Rule'),
       'service': ('Quien lo hace', 'Service Use'),
@@ -725,15 +636,18 @@ const _texts = <String, _Texts>{
           '(`core/`), donde se hace el trabajo; y *los ajustes* '
           '(`configs/`), lo global de la app. La pantalla pide, el corazón '
           'responde, y los ajustes los leen los dos.',
-      'De cerca, *la pantalla* muestra la app y recibe lo que hace la '
-          'persona. Cuando alguien pulsa «Guardar tarea», la pantalla no '
-          'guarda nada ella misma: *lo pide*.',
-      '¿Y cómo llega a la puerta del corazón? Se la da *la conexión* '
+      'De cerca, en *la pantalla*, *la vista* (una page, o una view dentro '
+          'de una page) muestra la app y recibe lo que hace la persona. '
+          'Cuando alguien pulsa «Guardar tarea», la vista no guarda nada ella '
+          'misma: *se lo pide a su logic/*.',
+      '*logic/* coordina lo que pide la vista. Puede ser *el logic/ local* '
+          'de esa page o *el global*, en `shared/logic/`: lo decide el '
+          'alcance. En una app, además, guarda el estado de la pantalla.',
+      'logic/ no construye la puerta del corazón: *la toma de la conexión* '
           '(`shared/injections/`), el único sitio que decide qué pieza '
-          'concreta hay detrás de cada puerta. La monta una vez, y la pantalla '
-          'solo la usa: nunca la construye por su cuenta.',
-      'La petición sale de la pantalla y entra en el corazón por *su única '
-          'puerta*. La pantalla no sabe qué hay detrás.',
+          'concreta hay detrás de cada puerta.',
+      'A través de la conexión, la petición entra en el corazón por *su '
+          'única puerta*. La pantalla no sabe qué hay detrás.',
       'Dentro del corazón, la puerta se la pasa a *quien lo hace*, que '
           'organiza el trabajo paso a paso: es el único que coordina a los '
           'demás.',
@@ -747,8 +661,10 @@ const _texts = <String, _Texts>{
           'deciden.',
       'Al final hay *una respuesta, siempre con la misma forma*: salió bien, '
           'con el dato; o salió mal, con el motivo.',
-      'La respuesta sale del corazón *por la misma puerta* y vuelve a *la '
-          'pantalla*, que decide qué mostrar.',
+      'La respuesta sale del corazón *por la misma puerta* y vuelve a '
+          '*logic/*, que la recibe y decide qué hacer con ella.',
+      'Y *la vista* muestra el resultado que le da logic/, sin saber nada '
+          'del corazón.',
       'Y *los ajustes*: el nombre de la app, su versión, la dirección del '
           'servidor, el entorno. *No dependen de nadie*: la pantalla y el '
           'corazón solo los leen.',
@@ -919,17 +835,13 @@ const _texts = <String, _Texts>{
       'configs': ('The settings', 'configs/'),
     },
     chips: ['App name', 'Version', 'Server', 'Environment'],
-    appName: 'Tasks',
+    view: ('The view', 'page or view'),
     button: 'Save task',
     coreLabel: 'core/ · the heart of the project',
     frameLabel: ('What the doer', 'organizes'),
-    legend: [
-      'There',
-      'Back',
-      'Consultation: there and back',
-      'Wires up: builds the door',
-    ],
+    legend: ['There', 'Back', 'Consultation: there and back'],
     nodes: {
+      'logic': ('Coordination', 'logic/'),
       'injection': ('The wiring', 'shared/injections/'),
       'door': ('The door', 'Consumer Rule'),
       'service': ('The doer', 'Service Use'),
@@ -946,14 +858,17 @@ const _texts = <String, _Texts>{
           '(`core/`), where the work is done; and *the settings* '
           '(`configs/`), what is global to the app. The screen asks, the '
           'heart answers, and both read the settings.',
-      'Up close, *the screen* shows the app and takes what people do. When '
-          'someone presses "Save task", the screen saves nothing itself: *it '
-          'asks*.',
-      'And how does it reach the door of the heart? *The wiring* '
-          '(`shared/injections/`) hands it over: the only place that decides '
-          'which concrete piece sits behind each door. It builds the door '
-          'once, and the screen only uses it: it never builds one itself.',
-      'The request leaves the screen and enters the heart through *its only '
+      'Up close, in *the screen*, *the view* (a page, or a view inside a '
+          'page) shows the app and takes what people do. When someone '
+          'presses "Save task", the view saves nothing itself: *it asks its '
+          'logic/*.',
+      '*logic/* coordinates what the view asks for. It can be *the local '
+          'logic/* of that page or *the global one*, in `shared/logic/`: the '
+          'scope decides. In an app, it also keeps the state of the screen.',
+      'logic/ does not build the door of the heart: *it takes it from the '
+          'wiring* (`shared/injections/`), the only place that decides which '
+          'concrete piece sits behind each door.',
+      'Through the wiring, the request enters the heart through *its only '
           'door*. The screen does not know what is behind it.',
       'Inside the heart, the door hands it to *the doer*, who organizes the '
           'work step by step: the only one that coordinates the others.',
@@ -969,7 +884,9 @@ const _texts = <String, _Texts>{
       'In the end there is *an answer, always in the same shape*: it went '
           'well, with the data; or it went wrong, with the reason.',
       'The answer leaves the heart *through the same door* and goes back to '
-          '*the screen*, which decides what to show.',
+          '*logic/*, which receives it and decides what to do with it.',
+      'And *the view* shows the result logic/ gives it, knowing nothing '
+          'about the heart.',
       'And *the settings*: the name of the app, its version, the address of '
           'the server, the environment. *They depend on nobody*: the screen '
           'and the heart only read them.',
@@ -1016,3 +933,144 @@ const _texts = <String, _Texts>{
     ],
   ),
 };
+
+/// The map of the journey, with its camera, its scenes and its steps:
+/// `web/map.js` drives it. It is also the map of the data flow in the
+/// specification (§5.1, through `flowmap.dart`).
+String journeyMap(String lang) {
+  final t = _texts[lang]!;
+  assert(t.steps.length == _steps.length);
+  final b = StringBuffer();
+  b.write('''
+  <figure class="w-flow-fig" data-scene="all">
+    <div class="w-tabs w-scenes" role="group" aria-label="${_e(t.flowTitle)}">
+''');
+  for (final (i, (scene, step)) in _scenes.indexed) {
+    b.write(
+      '      <button type="button" data-scene="$scene" data-step="$step" '
+      'aria-pressed="${i == 0}">${_e(t.scenes[i])}</button>\n',
+    );
+  }
+  String marker(String kind, String id) =>
+      '<marker id="$id" viewBox="0 0 10 10" refX="9" refY="5" '
+      'markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
+      '<path class="w-arrow-$kind" d="M0 0 L10 5 L0 10 z"/></marker>';
+  String wire(String kind, String d) =>
+      '<path class="w-wire w-$kind" d="$d" marker-end="url(#w-$kind)"'
+      '${kind == 'ask' ? ' marker-start="url(#w-ask)"' : ''}/>';
+  String wires(String kind, List<String> paths) =>
+      paths.map((d) => '      ${wire(kind, d)}\n').join();
+  String node(String id, (int, int) at) {
+    final (x, y) = at;
+    final (title, sub) = t.nodes[id]!;
+    return '''
+        <g class="w-node" data-node="$id" transform="translate($x $y)">
+          <rect width="170" height="72" rx="14"/>
+          <text class="w-node-t" x="85" y="33">${_e(title)}</text>
+          <text class="w-node-s" x="85" y="55">${_e(sub)}</text>
+        </g>
+''';
+  }
+
+  b.write('''
+    </div>
+    <svg class="w-map" viewBox="${_world.join(' ')}" role="img" aria-labelledby="w-map-title">
+      <title id="w-map-title">${_e(t.flowTitle)}</title>
+      <defs>${marker('go', 'w-go')}${marker('back', 'w-back')}${marker('ask', 'w-ask')}</defs>
+''');
+  // The three parts, each with its name in big letters for the far view.
+  for (final MapEntry(key: id, value: (x, y, w, h)) in _zones.entries) {
+    final (title, sub) = t.zones[id]!;
+    final (cx, cy) = _zoneNames[id]!;
+    b.write('''
+      <g class="w-zone" data-zone="$id">
+        <rect class="${id == 'core' ? 'w-core' : 'w-zone-box'}" x="$x" y="$y" width="$w" height="$h" rx="18"/>
+        <text class="w-zone-t" x="$cx" y="$cy">${_e(title)}</text>
+        <text class="w-zone-s" x="$cx" y="${cy + 44}">${_e(sub)}</text>
+      </g>
+''');
+  }
+  // Inside the heart, behind the dot: its name, the frame of what the doer
+  // organizes and the wires between its pieces.
+  b.write('''
+      <g class="w-detail" data-zone="core">
+        <text class="w-core-label" x="440" y="290">${_e(t.coreLabel)}</text>
+        <path class="w-frame" d="M860 310 H1280 V702 H650 V590 H860 Z"/>
+        <text class="w-frame-label" x="1175" y="640"><tspan x="1175">${_e(t.frameLabel.$1)}</tspan><tspan x="1175" dy="1.25em">${_e(t.frameLabel.$2)}</tspan></text>
+  ${wires('go', _coreGo)}  ${wires('back', _coreBack)}  ${wires('ask', _coreAsk)}      </g>
+      <g class="w-detail" data-zone="configs">
+        <text class="w-core-label" x="970" y="54">configs/</text>
+''');
+  for (final (i, (x, y)) in _chips.indexed) {
+    b.write(
+      '        <rect class="w-chip" x="$x" y="$y" width="150" height="40" rx="10"/>'
+      '<text class="w-chip-t" x="${x + 75}" y="${y + 26}">${_e(t.chips[i])}</text>\n',
+    );
+  }
+  // Inside the screen: the view asks its logic/, logic/ takes the door from
+  // the injection, and the answer comes back the same way.
+  b.write('''
+      </g>
+      <g class="w-detail" data-zone="ui">
+        <text class="w-core-label" x="60" y="280">interface/</text>
+        <rect class="w-phone" x="85" y="292" width="210" height="118" rx="20"/>
+        <text class="w-phone-t" x="190" y="320">${_e(t.view.$1)}</text>
+        <text class="w-node-s" x="190" y="342" text-anchor="middle">${_e(t.view.$2)}</text>
+${wires('go', _uiGo)}${wires('back', _uiBack)}      </g>
+      <!-- Between the parts: always there. -->
+${wires('go', _outerGo)}${wires('back', _outerBack)}${wires('ask', _outerAsk)}      <!-- Behind the boxes: the dot runs on the wires and goes into each box. -->
+      <circle class="w-dot" r="9" cx="190" cy="250"/>
+      <g class="w-detail" data-zone="ui">
+        <g class="w-node w-press" data-node="button" transform="translate(110 352)">
+          <rect width="160" height="44" rx="12"/>
+          <text class="w-press-t" x="80" y="28">${_e(t.button)}</text>
+        </g>
+''');
+  for (final MapEntry(key: id, value: at) in _uiNodes.entries) {
+    b.write(node(id, at));
+  }
+  b.write('''
+      </g>
+${node('door', _nodes['door']!)}      <g class="w-detail" data-zone="core">
+''');
+  for (final MapEntry(key: id, value: at) in _nodes.entries) {
+    if (id != 'door') b.write(node(id, at));
+  }
+  // The legend has its own arrows: markers are looked up by id.
+  String sample(String kind) =>
+      '<svg viewBox="0 0 44 12" aria-hidden="true"><defs>'
+      '${marker(kind, 'w-$kind-legend')}</defs>'
+      '<path class="w-wire w-$kind" d="${kind == 'ask' ? 'M6' : 'M2'} 6 H38" '
+      'marker-end="url(#w-$kind-legend)"'
+      '${kind == 'ask' ? ' marker-start="url(#w-ask-legend)"' : ''}/></svg>';
+  b.write('''
+      </g>
+    </svg>
+    <ul class="w-legend">
+      <li>${sample('go')} ${_e(t.legend[0])}</li>
+      <li>${sample('back')} ${_e(t.legend[1])}</li>
+      <li>${sample('ask')} ${_e(t.legend[2])}</li>
+    </ul>
+    <figcaption>
+      <ol class="w-steps">
+''');
+  for (final (i, step) in _steps.indexed) {
+    b.write(
+      '        <li data-scene="${step.scene}"'
+      '${step.zone == null ? '' : ' data-zone="${step.zone}"'} data-on="${step.on}" '
+      'data-dot="${step.dot}" data-path="${step.path}" data-wide="${step.wide}" '
+      'data-close="${step.close}">${_rich(t.steps[i])}</li>\n',
+    );
+  }
+  b.write('''
+      </ol>
+      <div class="w-flow-controls">
+        <button type="button" class="w-btn w-btn-main" data-flow="play">${_e(t.play)}</button>
+        <button type="button" class="w-btn" data-flow="prev" aria-label="${_e(t.prev)}">‹</button>
+        <button type="button" class="w-btn" data-flow="next" aria-label="${_e(t.next)}">›</button>
+      </div>
+    </figcaption>
+  </figure>
+''');
+  return b.toString();
+}

@@ -187,9 +187,9 @@ El origin use refleja la estructura de la fuente externa (tabla, respuesta de AP
 
 <a id="r24"></a>
 
-### R24 · Adapter use: solo transformar origin use ↔ data rule
+### R24 · Adapter use: la única conversión desde la fuente
 
-El adapter use no accede a infra/, no tiene estado, no toma decisiones de negocio. Solo convierte estructuras: toDataRule() en lectura y, si el payload lo justifica, toWriteOrigin() en escritura, que contiene únicamente campos de escritura. **Ante lo que no puede convertir, lo declara con un resultado tipado y no decide qué se hace con ello** (§5.4).
+El adapter use no accede a infra/, no tiene estado, no toma decisiones de negocio. Solo convierte: toDataRule() lleva un origin use a su data rule; toValue() lleva el crudo de un solo valor a un valor del lenguaje; y, si el payload lo justifica, toWriteOrigin() prepara la escritura, que contiene únicamente campos de escritura. **Todo lo que sale de infra/ hacia la respuesta pasa por un adapter, sea cual sea la cantidad de datos** (§5.4). **Ante lo que no puede convertir, lo declara con un resultado tipado y no decide qué se hace con ello** (§5.4).
 
 <a id="r25"></a>
 
@@ -249,7 +249,7 @@ Solo varía la implementación interna de los métodos del service use. El consu
 
 ### R34 · Los service uses son atómicos y la coordinación vive en logic/
 
-Un service use nunca llama a otro service use. Coordinar varios casos de uso, incluida la comunicación entre dominios, es responsabilidad de logic/. Cuando una operación necesita algo de otro dominio, el mecanismo lo decide la tabla del §5.8 bis.
+Un service use nunca llama a otro service use. Coordinar varios casos de uso, incluida la comunicación entre dominios, es responsabilidad de logic/. Cuando una operación necesita algo de otro dominio, el mecanismo lo decide la tabla del §5.8.1.
 
 <a id="r35"></a>
 
@@ -327,7 +327,7 @@ El mantenimiento (podar, reparar, compactar) **es una operación propia del serv
 
 ### R47 · Un efecto secundario no atómico en otro dominio lo escribe el service que posee la operación, solo con valores simples y a través de infra/
 
-Sin elementos del otro dominio. **Su fallo no rompe la operación y se registra en la frontera de error del service.** Nunca condiciona el resultado de la operación: si lo condiciona, es atómico (§5.9) o es una precondición (R45). Cuál toca lo dice la tabla del §5.8 bis.
+Sin elementos del otro dominio. **Su fallo no rompe la operación y se registra en la frontera de error del service.** Nunca condiciona el resultado de la operación: si lo condiciona, es atómico (§5.9) o es una precondición (R45). Cuál toca lo dice la tabla del §5.8.1.
 
 <a id="r48"></a>
 

@@ -47,6 +47,44 @@ final class SpecVersion {
   bool isIn(String language) => languages.contains(language);
 }
 
+/// Docs with a version of their own, written for one version of the spec:
+/// an implementation (`implementations` in `versions.yaml`) or Kitsune with
+/// agents (`agents`).
+final class Edition {
+  const Edition(
+    this.name,
+    this.path,
+    this.version,
+    this.spec, {
+    this.implementations = const {},
+    this.agent,
+    this.tutorial,
+  });
+
+  /// `flutter`, or `agents`.
+  final String name;
+
+  /// Folder inside `docs/<language>/`.
+  final String path;
+  final String version;
+
+  /// The version of the spec it implements or is written for.
+  final String spec;
+
+  /// For the agents: the version of each implementation it is written for.
+  final Map<String, String> implementations;
+
+  /// For an implementation: the folder of its agent, from the root of the
+  /// repository (`agents/flutter`), if it has one. Its `VERSION` goes in pair
+  /// with the implementation's.
+  final String? agent;
+
+  /// For an implementation: the folder of its tutorial inside
+  /// `docs/<language>/` (`tutorials/flutter`), if it has one. Its pages carry
+  /// the implementation's version.
+  final String? tutorial;
+}
+
 /// The repository the checks look at.
 final class DocsRepo {
   /// [examplesDir] is where the clones of the examples are (see
@@ -170,6 +208,40 @@ final class DocsRepo {
                 : languages,
           ),
     ];
+  }
+
+  /// The implementations `versions.yaml` lists, each with its version.
+  List<Edition> get implementations {
+    final list = versions?['implementations'];
+    if (list is! YamlList) return const [];
+    return [
+      for (final e in list)
+        ?_edition(e, e is YamlMap ? e['name']?.toString() : null),
+    ];
+  }
+
+  /// Kitsune with agents, as `versions.yaml` declares it, if it does.
+  Edition? get agents => _edition(versions?['agents'], 'agents');
+
+  static Edition? _edition(Object? e, String? name) {
+    if (e is! YamlMap || name == null) return null;
+    final path = e['path'], version = e['version'], spec = e['spec'];
+    if (path == null || version == null || spec == null) return null;
+    final impls = e['implementations'];
+    return Edition(
+      name,
+      path.toString(),
+      version.toString(),
+      spec.toString(),
+      implementations: impls is YamlMap
+          ? {
+              for (final MapEntry(:key, :value) in impls.entries)
+                key.toString(): value.toString(),
+            }
+          : const {},
+      agent: e['agent']?.toString(),
+      tutorial: e['tutorial']?.toString(),
+    );
   }
 
   /// The spec version a document cites rules of: its frontmatter `spec`, the

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "kitsune/method.md",
+    "notebook/profile.md",
+    "notebook/project.md",
+    "notebook/CONTEXT.md",
+    "notebook/seal.json"
+  ]
+}

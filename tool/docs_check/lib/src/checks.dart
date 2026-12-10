@@ -605,6 +605,197 @@ List<Violation> checkVersions(DocsRepo repo) {
       }
     }
   }
+  out
+    ..addAll(_checkEditions(repo, v))
+    ..addAll(_checkMigrations(repo));
+  return out;
+}
+
+/// The implementations and Kitsune with agents: each one has a version, is
+/// written for a listed spec, and every page of it says both.
+List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
+  final out = <Violation>[];
+  const where = 'versions.yaml';
+  bool listed(String version) => repo.specs.any((s) => s.version == version);
+
+  final implementations = repo.implementations;
+  final raw = v['implementations'];
+  final rawCount = raw is YamlList ? raw.length : (raw == null ? 0 : 1);
+  if (raw != null && (raw is! YamlList || implementations.length != rawCount)) {
+    out.add(
+      const Violation(
+        'versions',
+        where,
+        'each implementation needs `name`, `path`, `version` and `spec`',
+      ),
+    );
+  }
+  if (v.containsKey('agents') && repo.agents == null) {
+    out.add(
+      const Violation(
+        'versions',
+        where,
+        '`agents` needs `path`, `version` and `spec`',
+      ),
+    );
+  }
+  final editions = [...implementations, ?repo.agents];
+  // The pages of an implementation's agent, in `docs/<language>/<agent>`,
+  // carry that implementation's version, not that of the agents; and so do
+  // the pages of its tutorial.
+  final pairedPages = [
+    for (final impl in implementations) ...[
+      if (impl.agent case final agent?)
+        Edition('${impl.name} agent', agent, impl.version, impl.spec),
+      if (impl.tutorial case final tutorial?)
+        Edition('${impl.name} tutorial', tutorial, impl.version, impl.spec),
+    ],
+  ];
+  final owners = [...editions, ...pairedPages];
+  final names = <String>{};
+  for (final ed in owners) {
+    if (pairedPages.contains(ed)) {
+      // Its name and spec are its implementation's, checked there.
+    } else if (!names.add(ed.name)) {
+      out.add(Violation('versions', where, '${ed.name} is listed twice'));
+    }
+    if (!pairedPages.contains(ed) && !listed(ed.spec)) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${ed.name} ${ed.version} is for spec ${ed.spec}, which is not one of `specs`',
+        ),
+      );
+    }
+    for (final language in DocsRepo.languages) {
+      if (!Directory(p.join(repo.docsDir, language, ed.path)).existsSync()) {
+        out.add(
+          Violation(
+            'versions',
+            where,
+            'the folder of ${ed.name} does not exist: docs/$language/${ed.path}',
+          ),
+        );
+        continue;
+      }
+      repo.markdownOf(language).forEach((path, file) {
+        if (!p.posix.isWithin(ed.path, path)) return;
+        // A page belongs to the most specific of them.
+        final inner = owners.any(
+          (o) =>
+              o != ed &&
+              p.posix.isWithin(ed.path, o.path) &&
+              p.posix.isWithin(o.path, path),
+        );
+        if (inner) return;
+        final fm = repo.doc(file).frontmatter;
+        final version = fm?['version']?.toString();
+        final spec = fm?['spec']?.toString();
+        if (version != ed.version || spec != ed.spec) {
+          out.add(
+            Violation(
+              'versions',
+              'docs/$language/$path',
+              'it is part of ${ed.name} ${ed.version}, for spec ${ed.spec}: its frontmatter needs `version: "${ed.version}"` and `spec: "${ed.spec}"`',
+            ),
+          );
+        }
+      });
+    }
+  }
+  // An implementation's agent goes in pair with it: the same version.
+  for (final impl in implementations) {
+    final agent = impl.agent;
+    if (agent == null) continue;
+    final version = File(p.join(repo.root, agent, 'VERSION'));
+    final setup = File(p.join(repo.root, agent, 'setup.dart'));
+    if (!version.existsSync() || !setup.existsSync()) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          'the agent of ${impl.name} needs `$agent/VERSION` and `$agent/setup.dart`',
+        ),
+      );
+      continue;
+    }
+    final got = version.readAsStringSync().trim();
+    if (got != impl.version) {
+      out.add(
+        Violation(
+          'versions',
+          '$agent/VERSION',
+          'the agent of ${impl.name} is $got, but ${impl.name} is ${impl.version}: they go in pair',
+        ),
+      );
+    }
+  }
+  final agents = repo.agents;
+  if (agents == null) return out;
+  agents.implementations.forEach((name, version) {
+    final impl = implementations.where((i) => i.name == name).firstOrNull;
+    if (impl == null || impl.version != version) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          'agents are written for $name $version, but versions.yaml has ${impl == null ? 'no $name' : '$name ${impl.version}'}',
+        ),
+      );
+    }
+  });
+  // Each skill says what it is written for, as the agents do.
+  final skills = p.join(repo.root, 'skills');
+  for (final f in repo.filesUnder(skills)) {
+    if (p.posix.basename(f) != 'SKILL.md') continue;
+    final file = 'skills/$f';
+    final meta = repo.doc(p.join(skills, f)).frontmatter?['metadata'];
+    final wanted = <String, String>{
+      'version': agents.version,
+      'spec': agents.spec,
+      // `kitsune-flutter` is written for Kitsune for Flutter.
+      for (final MapEntry(:key, :value) in agents.implementations.entries)
+        if (p.posix.dirname(f) == 'kitsune-$key') key: value,
+    };
+    for (final MapEntry(:key, :value) in wanted.entries) {
+      final got = meta is YamlMap ? meta[key]?.toString() : null;
+      if (got != value) {
+        out.add(
+          Violation(
+            'versions',
+            file,
+            'its `metadata` needs `$key: "$value"`, as versions.yaml says for the agents',
+          ),
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/// A migration guide says which version it goes from and to, so the site
+/// shows it next to both.
+List<Violation> _checkMigrations(DocsRepo repo) {
+  final out = <Violation>[];
+  for (final language in DocsRepo.languages) {
+    repo.markdownOf(language).forEach((path, file) {
+      if (!p.posix.isWithin('migration', path)) return;
+      final fm = repo.doc(file).frontmatter;
+      for (final key in ['from', 'to']) {
+        final version = fm?[key]?.toString();
+        if (version == null || !repo.specs.any((s) => s.version == version)) {
+          out.add(
+            Violation(
+              'versions',
+              'docs/$language/$path',
+              'a migration guide needs `$key:` in its frontmatter, a version of `specs`',
+            ),
+          );
+        }
+      }
+    });
+  }
   return out;
 }
 
@@ -631,10 +822,14 @@ List<String> _publicTextFiles(DocsRepo repo) {
     for (final name in [...DocsRepo.rootMarkdown, 'versions.yaml'])
       if (File(p.join(repo.root, name)).existsSync()) p.join(repo.root, name),
   ];
-  // The agent skills are read by agents outside this repository.
-  for (final f in repo.filesUnder(p.join(repo.root, 'skills'))) {
-    if (text.contains(p.extension(f).toLowerCase())) {
-      out.add(p.join(repo.root, 'skills', f));
+  // The agent skills and the agents are read and installed outside this
+  // repository.
+  for (final folder in ['skills', 'agents']) {
+    for (final f in repo.filesUnder(p.join(repo.root, folder))) {
+      if (text.contains(p.extension(f).toLowerCase()) ||
+          p.extension(f).isEmpty) {
+        out.add(p.join(repo.root, folder, f));
+      }
     }
   }
   final site = p.join(repo.root, 'site');

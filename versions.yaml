@@ -18,6 +18,32 @@ specs:
     path: spec          # the current version; it moves to archive/2.1 when the next one starts
     frozen: false
 
+# Kitsune for one technology has its own version, and says which version of
+# the spec it implements (`spec`). Every page under its `path` declares both in
+# its frontmatter (`version`, `spec`), and the site shows it only next to that
+# spec.
+implementations:
+  - name: flutter
+    path: implementations/flutter
+    version: "1.0"
+    spec: "2.1"
+    # Its agent goes in pair with it: agents/flutter/VERSION says the same.
+    agent: agents/flutter
+    # Its tutorial, inside docs/<language>/, goes in pair with it too: its
+    # pages carry its version.
+    tutorial: tutorials/flutter
+
+# Kitsune with agents (its pages, the AGENTS.md template and the skills) has
+# its own version too, and says what it is written for: a version of the spec
+# and a version of each implementation. Its pages declare `version` and `spec`
+# in their frontmatter, and each skill says the same in its `metadata`.
+agents:
+  path: agents
+  version: "1.0"
+  spec: "2.1"
+  implementations:
+    flutter: "1.0"
+
 # The examples the guides take their code from (check `includes`). A guide
 # reads each one at its tag, from a clone next to this repository or inside
 # the folder KITSUNE_EXAMPLES names; `implements` is what its pubspec.yaml
@@ -27,4 +53,4 @@ examples:
     repo: https://github.com/Kitsune-Architecture/kitsune_task_flow
     tag: v2.1.0
     implements: "2.1"
-    screenshots: implementations/flutter/guide/images
+    screenshots: tutorials/flutter/images

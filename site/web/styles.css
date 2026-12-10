@@ -743,7 +743,7 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 .w-scenes { margin: 0 0 1rem; }
 .w-scenes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .w-scenes button[aria-pressed="true"] { color: #1a1206; } }
-.welcome:not(.js) .w-scenes { display: none; }
+.w-flow-fig:not(.js) .w-scenes { display: none; }
 .w-wire {
   fill: none;
   stroke: color-mix(in srgb, var(--fg-faint) 55%, transparent);
@@ -759,8 +759,8 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 .w-arrow-back { fill: var(--tip); }
 .w-arrow-ask { fill: color-mix(in srgb, var(--fg-faint) 80%, transparent); }
 /* The wiring: dotted, in its own colour, because nothing travels on it. */
-.w-plug { stroke: color-mix(in srgb, var(--important) 75%, transparent); stroke-dasharray: calc(1px * var(--k)) calc(6px * var(--k)); stroke-linecap: round; }
-.w-arrow-plug { fill: var(--important); }
+/* Inside the figure of chapter 5, the code of the steps reads as in the text. */
+.w-flow-fig .w-steps code { font-size: 0.88em; }
 .w-node rect {
   fill: var(--bg);
   stroke: var(--line);
@@ -784,8 +784,8 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 }
 .w-core { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
 .w-zone.on .w-zone-box, .w-zone.on .w-core { stroke: var(--accent); }
-.welcome.js .w-zone { cursor: pointer; }
-.welcome.js .w-flow-fig:not([data-scene="all"]) .w-zone { cursor: default; }
+.w-flow-fig.js .w-zone { cursor: pointer; }
+.w-flow-fig.js:not([data-scene="all"]) .w-zone { cursor: default; }
 .w-zone-t, .w-zone-s { text-anchor: middle; transition: opacity 0.5s; }
 .w-zone-t { font: 700 40px var(--sans); fill: var(--fg); }
 .w-zone-s { font: 600 26px var(--mono); fill: var(--accent); }
@@ -801,7 +801,6 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 /* Inside the screen, a phone; inside the settings, what they hold. */
 .w-phone { fill: var(--bg); stroke: var(--line); stroke-width: 3; }
 .w-phone-t { font: 700 18px var(--sans); fill: var(--fg); text-anchor: middle; }
-.w-phone-row { fill: color-mix(in srgb, var(--fg-faint) 16%, transparent); }
 .w-press rect { fill: var(--accent); stroke: var(--accent); }
 .w-press.on rect { fill: color-mix(in srgb, var(--accent) 80%, #000); stroke: var(--accent); }
 .w-press-t { font: 700 16px var(--sans); fill: #fff !important; }
@@ -811,14 +810,10 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 
 /* With the script, the inside of a part shows only when the camera is near
    it, and its big name only when it is not. Without it, the whole map. */
-.welcome.js .w-detail { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
-.welcome.js [data-scene="ui"] .w-detail[data-zone="ui"],
-.welcome.js [data-scene="core"] .w-detail[data-zone="core"],
-.welcome.js [data-scene="configs"] .w-detail[data-zone="configs"] { opacity: 1; transition-delay: 0.35s; }
-.welcome.js [data-scene="ui"] [data-zone="ui"] :is(.w-zone-t, .w-zone-s),
-.welcome.js [data-scene="core"] [data-zone="core"] :is(.w-zone-t, .w-zone-s),
-.welcome.js [data-scene="configs"] [data-zone="configs"] :is(.w-zone-t, .w-zone-s) { opacity: 0; }
-.welcome:not(.js) :is(.w-zone-t, .w-zone-s) { display: none; }
+.w-flow-fig.js .w-detail { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.w-flow-fig.js .w-detail.shown { opacity: 1; transition-delay: 0.35s; }
+.w-flow-fig.js .w-zone.near :is(.w-zone-t, .w-zone-s) { opacity: 0; }
+.w-flow-fig:not(.js) :is(.w-zone-t, .w-zone-s) { display: none; }
 .w-legend {
   --k: 1;
   display: flex;
@@ -832,7 +827,7 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 }
 .w-legend li { display: flex; align-items: center; gap: 0.5rem; }
 .w-legend svg { width: 2.75rem; height: 0.75rem; overflow: visible; }
-.welcome:not(.js) .w-dot { display: none; }
+.w-flow-fig:not(.js) .w-dot { display: none; }
 .w-flow-fig figcaption {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -842,11 +837,11 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 }
 .w-steps { margin: 0; padding-left: 1.4rem; }
 .w-steps li { margin: 0.2rem 0; }
-.welcome.js .w-steps { list-style: none; padding: 0; counter-reset: none; }
-.welcome.js .w-steps li { display: none; font-size: 1.1rem; min-height: 4.8em; margin: 0; }
-.welcome.js .w-steps li.on { display: block; animation: w-fade 0.35s ease both; }
+.w-flow-fig.js .w-steps { list-style: none; padding: 0; counter-reset: none; }
+.w-flow-fig.js .w-steps li { display: none; font-size: 1.1rem; min-height: 4.8em; margin: 0; }
+.w-flow-fig.js .w-steps li.on { display: block; animation: w-fade 0.35s ease both; }
 .w-flow-controls { display: flex; gap: 0.5rem; }
-.welcome:not(.js) .w-flow-controls { display: none; }
+.w-flow-fig:not(.js) .w-flow-controls { display: none; }
 .w-flow-controls .w-btn { min-width: 2.75rem; padding-inline: 0.9rem; }
 
 /* --- why it helps, and where to start */
@@ -951,7 +946,7 @@ main { min-width: 0; padding: 1.5rem 2.5rem 4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome *, .w-landing-fox { animation: none !important; transition: none !important; }
+  .welcome *, .w-flow-fig *, .w-landing-fox { animation: none !important; transition: none !important; }
 }
 
 /* ------------------------------------------------------------ narrow ones */

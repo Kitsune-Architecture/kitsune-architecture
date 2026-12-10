@@ -11,7 +11,7 @@ Los términos se agrupan en tres secciones, cada una en orden alfabético: los f
 
 ### Adapter Use
 
-Elemento de core/uses/adapters/ responsable de transformar un Origin Use en un Data Rule, o viceversa. No tiene estado, no accede a infra/ y no toma decisiones de negocio. Es el único punto de transformación entre el dato crudo y el modelo de dominio. Lo que no puede convertir no lo inventa: lo declara.
+Elemento de core/uses/adapters/ responsable de transformar un Origin Use en un Data Rule, o viceversa, y el crudo de un solo valor en un valor del lenguaje. No tiene estado, no accede a infra/ y no toma decisiones de negocio. Es el único punto de transformación entre el dato crudo y lo que core/ entrega: todo lo que sale de infra/ hacia la respuesta pasa por él, sea cual sea la cantidad de datos. Lo que no puede convertir no lo inventa: lo declara.
 
 *Ver también: Origin Use, Data Rule, Service Use. Capítulo [5](05-data-flow.md).*
 
@@ -285,7 +285,7 @@ Regla de aislamiento entre dominios: un data rule referencia entidades de otros 
 
 ### Shared kernel
 
-Declaración común y acotada de los conceptos verdaderamente transversales: sin estado, sin identidad propia, idénticos para todos sus usuarios y sin conocer a ningún dominio que no sea del kernel. No es una carpeta: cada concepto sigue siendo su propio Dominio y se declara como kernel en una lista del proyecto, cada uno con su porqué. Puede tener data rules y policies.
+Declaración común y acotada de los conceptos verdaderamente transversales: sin estado, sin identidad propia, idénticos para todos sus usuarios y sin conocer a ningún dominio que no sea del kernel. No es una carpeta: cada concepto sigue siendo su propio Dominio y se declara como kernel en una lista del proyecto, cada uno con su porqué. Puede tener data rules y policies. Pertenece a core/rules/: sus data rules están en core/rules/data/ y sus policies en core/rules/policies/, como las de cualquier Dominio. No tiene relación con shared/ de interface/.
 
 *Ver también: Referencia por identificador, Dominio. Capítulo [5](05-data-flow.md).*
 

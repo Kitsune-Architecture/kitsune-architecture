@@ -11,6 +11,8 @@ Los tests viven en una carpeta propia en la raíz del paquete, hermana del códi
 
 No se crea una capa de tests dentro del código de producción. Hacerlo metería el código de prueba en el empaquetado final y arrastraría sus dependencias al grafo de producción, además de contradecir la convención de la mayoría de ecosistemas.
 
+**El ejemplo es de un proyecto Dart**: el código de producción en `lib/`, los tests en `test/` y el sufijo `_test.dart`. Cada lenguaje tiene su propia convención para la carpeta de tests y el nombre de sus archivos, y se sigue la suya; lo que no cambia es que la zona de tests espeja la ruta de producción.
+
 ```text
 raiz/
 ├── lib/  (o el directorio de código de producción)
@@ -19,9 +21,10 @@ raiz/
 │   └── interface/
 └── test/                        ← zona no contenedora, fuera de la jerarquía
     └── core/
-        └── services/
-            └── tasks/
-                └── tasks_service_use_test.dart   ← espeja la ruta de producción
+        └── uses/
+            └── services/
+                └── tasks/
+                    └── tasks_service_use_test.dart   ← espeja core/uses/services/tasks/
 ```
 
 **El espejo tiene una excepción declarada: las pruebas de arquitectura** (§8.4). Recorren todo el código de producción y no espejan ningún contenedor, así que **viven en una carpeta propia de la zona de tests, fuera del espejo y exenta de la jerarquía**, igual que la zona de tests en su conjunto.

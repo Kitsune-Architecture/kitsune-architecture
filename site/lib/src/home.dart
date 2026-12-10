@@ -117,10 +117,10 @@ String _home(Site site, String lang) {
   b.writeln();
   b.writeln(
     es
-        ? '''- [Kitsune para Flutter](implementations/flutter/kitsune-flutter.md): la implementación para Flutter, normativa.
-- Migración: [de la 1 a la 2](migration/v1-to-v2.md) y [de la 2.0 a la 2.1](migration/v2.0-to-v2.1.md).'''
-        : '''- [Kitsune for Flutter](implementations/flutter/kitsune-flutter.md): the implementation for Flutter, normative.
-- Migration: [from 1 to 2](migration/v1-to-v2.md) and [from 2.0 to 2.1](migration/v2.0-to-v2.1.md).''',
+        ? '''- [Kitsune para Flutter 1.0](implementations/flutter/kitsune-flutter.md): la implementación para Flutter, normativa, sobre la Base 2.1.
+- Migración a la 2.1: [desde la 1.0](migration/v1.0-to-v2.1.md) y [desde la 2.0](migration/v2.0-to-v2.1.md).'''
+        : '''- [Kitsune for Flutter 1.0](implementations/flutter/kitsune-flutter.md): the implementation for Flutter, normative, on the Base 2.1.
+- Migration to 2.1: [from 1.0](migration/v1.0-to-v2.1.md) and [from 2.0](migration/v2.0-to-v2.1.md).''',
   );
   b.writeln();
   b.writeln(es ? '## Descargas' : '## Downloads');

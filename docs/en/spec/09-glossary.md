@@ -1,5 +1,5 @@
 ---
-source_hash: b406f345f003406882ea48cf3ca8ee2c6d5d091c356414f44ba442ea8a3cd38f
+source_hash: 3f5d7de161f2104f4ca5d9c3944efe10f91447ccba3551eb6045a39015304c19
 title: "Glossary"
 ---
 # Glossary
@@ -12,7 +12,7 @@ The terms are grouped in three sections, each in alphabetical order: the fundame
 
 ### Adapter Use
 
-Element of core/uses/adapters/ responsible for transforming an Origin Use into a Data Rule, or vice versa. It has no state, does not access infra/, and makes no business decisions. It is the only point of transformation between the raw data and the domain model. What it cannot convert it does not invent: it declares it.
+Element of core/uses/adapters/ responsible for transforming an Origin Use into a Data Rule, or vice versa, and the raw data of a single value into a value of the language. It has no state, does not access infra/, and makes no business decisions. It is the only point of transformation between the raw data and what core/ delivers: everything that comes out of infra/ toward the response passes through it, however much data there is. What it cannot convert it does not invent: it declares it.
 
 *See also: Origin Use, Data Rule, Service Use. Chapter [5](05-data-flow.md).*
 
@@ -280,7 +280,7 @@ Rule of isolation between domains: a data rule references entities of other doma
 
 ### Shared kernel
 
-Common, bounded declaration of the concepts that are truly cross-cutting: no state, no identity of their own, identical for all their users, and knowing no domain that is not in the kernel. It is not a folder: each concept is still its own Domain and is declared as kernel in a project list, each one with its reason. It can have data rules and policies.
+Common, bounded declaration of the concepts that are truly cross-cutting: no state, no identity of their own, identical for all their users, and knowing no domain that is not in the kernel. It is not a folder: each concept is still its own Domain and is declared as kernel in a project list, each one with its reason. It can have data rules and policies. It belongs to core/rules/: its data rules are in core/rules/data/ and its policies in core/rules/policies/, like those of any Domain. It is unrelated to interface/'s shared/.
 
 *See also: Reference by identifier, Domain. Chapter [5](05-data-flow.md).*
 
