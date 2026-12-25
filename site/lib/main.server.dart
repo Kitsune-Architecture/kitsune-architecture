@@ -1,42 +1,37 @@
-/// The Kitsune Architecture site: the Markdown in `../docs`, rendered to
-/// static pages. `tool/after_build.dart` adds what is not a page: the
-/// images, the Markdown itself, the search index, `llms.txt`, the rules in
-/// one file and the downloads.
+/// The entry point of the generation: the content of `site/content`,
+/// rendered to static pages. `tool/after_build.dart` adds what is not a
+/// page: the images, the Markdown itself, the search index, `llms.txt`, the
+/// rules in one file and the downloads.
 library;
 
 import 'package:jaspr/server.dart';
-import 'package:jaspr_content/jaspr_content.dart';
-import 'package:jaspr_content/theme.dart';
-import 'package:path/path.dart' as p;
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+import 'package:kitsune_site/interface/interface.dart';
 
 import 'main.server.options.dart';
-import 'src/extensions.dart';
-import 'src/home.dart';
-import 'src/layout.dart';
-import 'src/loader.dart';
-import 'src/site.dart';
 
-void main() {
-  Jaspr.initializeApp(options: defaultServerOptions);
-
-  final site = Site.load();
-  runApp(
-    ContentApp.custom(
-      eagerlyLoadAllPages: true,
-      loaders: [
-        DocsLoader(p.join(site.repo.root, 'docs')),
-        PagesLoader(homePages(site)),
-      ],
-      configResolver: PageConfig.all(
-        parsers: [MarkdownParser()],
-        extensions: [
-          DocsExtension(site),
-          TableOfContentsExtension(maxHeaderDepth: 3),
-        ],
-        layouts: [SiteLayout(site)],
-        // The site has its own styles (web/styles.css).
-        theme: ContentTheme.none(),
-      ),
+Future<void> main() async {
+  final options = defaultServerOptions;
+  Jaspr.initializeApp(
+    // Without `clientId`: Jaspr would add the script of the browser from the
+    // root of the domain, and the site is served under a base (GitHub
+    // Pages). The frame declares it with the base in front.
+    options: ServerOptions(
+      clients: options.clients,
+      stylesId: options.stylesId,
+      styles: options.styles,
     ),
   );
+  final site = await SiteLogicShared.load();
+  // While writing, the server gives the images of the content too: the built
+  // site gets them from `tool/after_build.dart`. Once, though the code is
+  // reloaded: Jaspr keeps the middleware it was given.
+  if (kDebugMode && !_assetsServed) {
+    _assetsServed = true;
+    ServerApp.addMiddleware((inner) => assetsApp(site, inner));
+  }
+  runApp(ProviderScope(child: appSite(site)));
 }
+
+/// Whether the server already gives the images of the content.
+var _assetsServed = false;

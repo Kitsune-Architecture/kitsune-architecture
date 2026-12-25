@@ -12,7 +12,7 @@ void main() {
   final repo = DocsRepo(repoRoot());
   final source = ExampleSource(repo);
   var total = 0;
-  for (final e in repo.examples) {
+  for (final e in repo.examples.expand(withDraft)) {
     final copied = writeScreenshots(source, e);
     if (copied > 0) stdout.writeln('screenshots of ${e.name}: $copied');
     total += copied;
@@ -20,8 +20,12 @@ void main() {
   for (final language in repo.docsLanguages) {
     for (final MapEntry(key: path, value: file)
         in repo.markdownOf(language).entries) {
-      final changed = writeIncludes(source, file);
-      if (changed > 0) stdout.writeln('docs/$language/$path: $changed');
+      // A frozen version keeps the code it had.
+      if (repo.isFrozen(path)) continue;
+      final changed = writeIncludes(source, file, at: path);
+      if (changed > 0) {
+        stdout.writeln('${DocsRepo.docsFolder}/$language/$path: $changed');
+      }
       total += changed;
     }
   }

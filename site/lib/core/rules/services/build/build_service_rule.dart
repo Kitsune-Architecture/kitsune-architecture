@@ -1,0 +1,20 @@
+import 'package:kitsune_site/core/rules/responses/responses_rules.dart';
+
+/// What can be done with the folder the site is built into. Paths are inside
+/// it, with `/`.
+abstract class BuildServiceRule {
+  /// Whether the build is there to add to: a `NotFound` failure when it is
+  /// not.
+  Future<ResponseRule<Unit>> check();
+
+  /// Writes [bytes] at [path].
+  Future<ResponseRule<Unit>> write(String path, List<int> bytes);
+
+  /// Removes the file or folder at [path]: a `NotFound` failure when it is
+  /// not there.
+  Future<ResponseRule<Unit>> remove(String path);
+
+  /// Copies the file at [from] to [to]: a `NotFound` failure when [from] is
+  /// not there.
+  Future<ResponseRule<Unit>> copy(String from, String to);
+}

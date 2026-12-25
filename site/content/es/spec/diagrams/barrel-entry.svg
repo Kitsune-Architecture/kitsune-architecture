@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 630" width="760" height="630" role="img" aria-labelledby="title">
+  <title id="title">Por qué barril se entra: desde interface/ solo se importa core.dart, y cada barril re-exporta el de su hijo</title>
+  <!-- Escrito a mano para que git lo compare. -->
+  <style>
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #333; }
+    .t { font-size: 20px; font-weight: 600; fill: #111; }
+    .te { font-size: 20px; font-weight: 600; fill: #111; text-anchor: end; }
+    .s { font-size: 17px; fill: #555; }
+    .l { font-size: 17px; fill: #555; }
+    .c { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 18px; fill: #111; text-anchor: middle; }
+    .box { fill: #f3f4f6; stroke: #d1d5db; stroke-width: 2; }
+    .in1 { fill: #ffffff; stroke: #d1d5db; stroke-width: 2; }
+    .in2 { fill: #f3f4f6; stroke: #d1d5db; stroke-width: 2; }
+    .barrel { fill: #cfe2f8; stroke: #8ab4ea; stroke-width: 2; }
+    .file { fill: #ffffff; stroke: #8ab4ea; stroke-width: 2; }
+    .imp { stroke: #c08a3e; stroke-width: 3; fill: none; }
+    .rex { stroke: #8ab4ea; stroke-width: 3; fill: none; }
+  </style>
+  <defs>
+    <marker id="head-imp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c08a3e"/>
+    </marker>
+    <marker id="head-rex" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8ab4ea"/>
+    </marker>
+  </defs>
+  <rect width="760" height="630" fill="#ffffff"/>
+
+  <!-- Quien importa: el injection de tasks -->
+  <rect class="box" x="20" y="16" width="330" height="100"/>
+  <text class="t" x="36" y="46">interface/shared/injections/</text>
+  <rect class="file" x="36" y="60" width="298" height="40"/>
+  <text class="c" x="185" y="86">tasks_injection_shared</text>
+  <text class="s" x="380" y="48">Desde fuera de core/ solo se ve</text>
+  <text class="s" x="380" y="72">su barril: se importa core.dart,</text>
+  <text class="s" x="380" y="96">y nada más.</text>
+
+  <!-- core/ y sus contenedores, uno dentro de otro -->
+  <rect class="box" x="20" y="150" width="720" height="460"/>
+  <text class="te" x="724" y="180">core/</text>
+  <rect class="barrel" x="40" y="190" width="200" height="40"/>
+  <text class="c" x="140" y="216">core.dart</text>
+
+  <rect class="in1" x="60" y="254" width="660" height="336"/>
+  <text class="te" x="704" y="284">uses/</text>
+  <rect class="barrel" x="80" y="300" width="220" height="40"/>
+  <text class="c" x="190" y="326">uses_core.dart</text>
+
+  <rect class="in2" x="100" y="364" width="600" height="206"/>
+  <text class="te" x="684" y="394">services/</text>
+  <rect class="barrel" x="120" y="410" width="240" height="40"/>
+  <text class="c" x="240" y="436">services_uses.dart</text>
+
+  <rect class="in1" x="140" y="480" width="540" height="70"/>
+  <text class="te" x="664" y="505">tasks/</text>
+  <rect class="file" x="160" y="496" width="290" height="38"/>
+  <text class="c" x="305" y="521">tasks_service_use.dart</text>
+  <text class="l" x="466" y="521">TasksServiceUse</text>
+
+  <!-- importa: la única flecha que entra desde fuera -->
+  <path class="imp" d="M120 100 V184" marker-end="url(#head-imp)"/>
+  <text class="l" x="132" y="140">importa</text>
+
+  <!-- re-exporta: de cada barril al de su hijo -->
+  <path class="rex" d="M150 230 V294" marker-end="url(#head-rex)"/>
+  <text class="l" x="162" y="276">re-exporta</text>
+  <path class="rex" d="M200 340 V404" marker-end="url(#head-rex)"/>
+  <text class="l" x="212" y="386">re-exporta</text>
+  <path class="rex" d="M250 450 V490" marker-end="url(#head-rex)"/>
+  <text class="l" x="262" y="474">re-exporta</text>
+</svg>

@@ -1,0 +1,102 @@
+# The versions of the Kitsune spec, where each one lives and what implements it.
+# The site and the checks (tool/docs_check) read this file, and the site
+# publishes it (`versions.yaml` at its root), where the agents read it. The
+# READMEs link to it instead of repeating it.
+current: "3.0"
+
+# The published site. Both READMEs link to it, and the check makes sure they do.
+site: https://kitsune-architecture.github.io/kitsune-architecture/
+
+specs:
+  - version: "1.0"
+    path: archive/1.0
+    frozen: true
+    languages: [es]     # written only in Spanish, before the translations; kept as it was
+  - version: "2.0"
+    path: archive/2.0   # inside site/content/<language>/
+    frozen: true        # MANIFEST.sha256 guards it: it does not change
+  - version: "3.0"
+    path: spec          # the current version; it moves to archive/3.0 when the next one starts
+    frozen: false
+
+# An implementation has its own version, and says which version of the spec
+# it implements (`spec`). Every page under its `path` declares both in its
+# frontmatter (`version`, `spec`), and the site shows it only next to that
+# spec. Only Kitsune for screens has pages of its own: a technology has no
+# `path`, and its docs are its tutorials, which show how it applies Kitsune for
+# screens. When a new version starts, the current one is archived whole, with
+# its tutorials, in archive/<name>/<version>/, and listed under the
+# implementation's `archived`: `dart run docs_check:archive <name> --next <v>`.
+# What is being written for a draft of the spec goes in the implementation's
+# `draft` (`version` and `spec`, and `tutorials` if they are not the current
+# ones), in draft/<spec>/ with the same folders inside: its pages say that
+# version and that spec, in the languages of the draft. A link to what the
+# draft does not hold yet is read from the root.
+implementations:
+  # Kitsune for screens: what every interface with screens shares, with no
+  # framework, language or package. The technologies below apply it.
+  - name: screens
+    path: implementations/screens
+    version: "1.0"
+    spec: "3.0"
+  # A technology has no pages and no agent of its own: the one agent of
+  # Kitsune with agents (`agents`, below) is for any technology.
+  - name: flutter
+    version: "1.0"
+    spec: "3.0"
+    # Its tutorials, inside site/content/<language>/tutorials/flutter/, go in pair
+    # with it: their pages carry its version. Each one builds a project
+    # and is named after it.
+    tutorials:
+      - name: kitsune_task_flow
+        path: tutorials/flutter/kitsune-task-flow
+  - name: jaspr
+    version: "1.0"
+    spec: "3.0"
+    tutorials:
+      - name: kitsune_task_board
+        path: tutorials/jaspr/kitsune-task-board
+
+# Kitsune with agents (its pages, the AGENTS.md template and the skills) has
+# its own version too, and says which version of the spec it is written for. Its pages declare `version` and `spec`
+# in their frontmatter, and each skill says the same in its `metadata`. The
+# skills are in site/skills/, and the site publishes them. Its agent, one for
+# any technology, is in agents/agent/.
+agents:
+  path: agents
+  version: "0.1"
+  spec: "3.0"
+  # Before its first stable version: it may change from one version to the
+  # next without a migration guide, and the site says so on each page.
+  stage: alpha
+
+# The examples the guides take their code from (check `includes`). A guide
+# reads each one at its tag, from a clone next to this repository or inside
+# the folder KITSUNE_EXAMPLES names; `implements` is the Base it says in its
+# kitsune.json (base) at that tag. While a new version of the spec is a
+# draft, an example may have its `draft` (`tag` and `implements`): the pages
+# inside draft/<spec>/ take their code from that tag, and its screenshots go
+# inside draft/<spec>/ too.
+examples:
+  - name: kitsune_task_flow
+    repo: https://github.com/Kitsune-Architecture/kitsune_task_flow
+    tag: draft-3.0
+    implements: "3.0"
+    screenshots: tutorials/flutter/kitsune-task-flow/images
+  - name: kitsune_task_board
+    repo: https://github.com/Kitsune-Architecture/kitsune_task_board
+    tag: draft-3.0
+    implements: "3.0"
+    screenshots: tutorials/jaspr/kitsune-task-board/images
+
+# The repository of the agents: the one agent of Kitsune with agents, for any
+# technology, only text. VERSION, method/, setup/ and skills/ there are the
+# site's (agents/agent/ and its skills), as `dart run docs_check:agent` writes
+# them, and the check compares them at its tag (`agents`). It reads them from
+# a clone inside the folder KITSUNE_EXAMPLES names or next to this
+# repository, as it reads the examples.
+agents_repository:
+  name: kitsune-agents
+  repo: https://github.com/Kitsune-Architecture/kitsune-agents
+  tags:
+    agents: v0.1.0

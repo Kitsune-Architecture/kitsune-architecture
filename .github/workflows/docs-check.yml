@@ -12,15 +12,19 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      # The guides include code from the examples at their tags (versions.yaml).
+      # The guides include code from the examples at their tags, and the agent
+      # is compared with its repository at its tag (site/versions.yaml).
       KITSUNE_EXAMPLES: ${{ github.workspace }}/../examples
     defaults:
       run:
         working-directory: tool/docs_check
     steps:
       - uses: actions/checkout@v4
-      - name: Clone the examples
-        run: git clone https://github.com/Kitsune-Architecture/kitsune_task_flow "$KITSUNE_EXAMPLES/kitsune_task_flow"
+      - name: Clone the examples and the agents
+        run: |
+          git clone https://github.com/Kitsune-Architecture/kitsune_task_flow "$KITSUNE_EXAMPLES/kitsune_task_flow"
+          git clone https://github.com/Kitsune-Architecture/kitsune_task_board "$KITSUNE_EXAMPLES/kitsune_task_board"
+          git clone https://github.com/Kitsune-Architecture/kitsune-agents "$KITSUNE_EXAMPLES/kitsune-agents"
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.13.3

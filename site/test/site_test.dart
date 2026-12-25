@@ -1,15 +1,17 @@
 // The site against the real docs of this repository: routes, links, rules,
 // the single HTML and the search index. Run from `site/`: `dart test`.
-import 'package:kitsune_site/src/extensions.dart';
-import 'package:kitsune_site/src/outputs.dart';
-import 'package:jaspr/dom.dart' show RawText;
-import 'package:kitsune_site/src/site.dart';
-import 'package:kitsune_site/src/welcome.dart';
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+import 'package:jaspr/server.dart' show Request, Response;
+import 'package:kitsune_site/configs/configs.dart';
+import 'package:kitsune_site/interface/interface.dart';
 import 'package:test/test.dart';
 
-void main() {
-  final site = Site.load(root: '..', base: '/');
-  final published = Site.load(root: '..', base: '/kitsune-architecture');
+Future<void> main() async {
+  final site = await SiteLogicShared.load(base: '/');
+  final published = await SiteLogicShared.load(base: '/kitsune-architecture');
+  final outputs = await BuildOutputShared.load(site);
 
   group('routes', () {
     test('a file is a folder; an index is its folder', () {
@@ -17,8 +19,8 @@ void main() {
       expect(routeOf('es', 'spec/index.md'), '/es/spec/');
       expect(routeOf('en', 'archive/2.0/index.md'), '/en/archive/2.0/');
       expect(
-        routeOf('en', 'migration/v2.0-to-v2.1.md'),
-        '/en/migration/v2.0-to-v2.1/',
+        routeOf('en', 'migration/v2.0-to-v3.0.md'),
+        '/en/migration/v2.0-to-v3.0/',
       );
     });
 
@@ -33,49 +35,74 @@ void main() {
       final nav = site.navOf(
         'es',
         site.current,
-        at: 'implementations/flutter/kitsune-flutter.md',
+        at: 'implementations/screens/kitsune-screens.md',
       );
       expect(nav.map((g) => g.title).toList(), [
         'Volver',
-        'Kitsune para Flutter 1.0',
+        'Kitsune para pantallas 1.0',
+        'Tutoriales',
       ]);
       expect(nav.first.back, isTrue);
       expect(nav.first.pages.single.path, 'spec/index.md');
       expect(nav[1].pages.map((d) => d.path), [
-        'implementations/flutter/index.md',
-        'implementations/flutter/kitsune-flutter.md',
-        'implementations/flutter/with-an-agent.md',
+        'implementations/screens/index.md',
+        'implementations/screens/kitsune-screens.md',
       ]);
       expect(nav[1].labelOf(site, nav[1].pages.first), 'Introducción');
+    });
+
+    test('inside Kitsune for screens, the way to the tutorials', () {
+      // It has none of its own: the tutorials of every technology apply it.
+      final nav = site.navOf(
+        'es',
+        site.current,
+        at: 'implementations/screens/index.md',
+      );
+      final tutorials = nav.last;
+      expect(tutorials.title, 'Tutoriales');
+      // Shown, but not part of the reading order.
+      expect(tutorials.aside, isTrue);
+      expect(tutorials.pages.map((d) => d.path), [
+        'tutorials/flutter/kitsune-task-flow/index.md',
+        'tutorials/jaspr/kitsune-task-board/index.md',
+      ]);
+      expect(
+        tutorials.labelOf(site, tutorials.pages.first),
+        'kitsune_task_flow 1.0',
+      );
     });
 
     test('inside a tutorial, its own index', () {
       final nav = site.navOf(
         'es',
         site.current,
-        at: 'tutorials/flutter/01-the-ground.md',
+        at: 'tutorials/flutter/kitsune-task-flow/01-the-ground.md',
       );
       expect(nav.map((g) => g.title).toList(), [
         'Volver',
-        'Tutorial de Kitsune para Flutter 1.0',
+        'kitsune_task_flow 1.0',
       ]);
-      expect(nav[1].pages.first.path, 'tutorials/flutter/index.md');
-      expect(nav[1].pages[1].path, 'tutorials/flutter/01-the-ground.md');
+      expect(
+        nav[1].pages.first.path,
+        'tutorials/flutter/kitsune-task-flow/index.md',
+      );
+      expect(
+        nav[1].pages[1].path,
+        'tutorials/flutter/kitsune-task-flow/01-the-ground.md',
+      );
     });
 
-    test('inside an agent, its own index', () {
-      final nav = site.navOf(
-        'es',
-        site.current,
-        at: 'agents/flutter/method.md',
-      );
+    test('inside the agent, its own index', () {
+      final nav = site.navOf('es', site.current, at: 'agents/agent/method.md');
       expect(nav.map((g) => g.title).toList(), [
         'Volver',
-        'El agente de Kitsune para Flutter 1.0',
+        'Kitsune con agentes 0.1',
+        'El agente de Kitsune 0.1',
       ]);
       expect(nav.last.pages.map((d) => d.path), [
-        'agents/flutter/index.md',
-        'agents/flutter/method.md',
+        'agents/agent/index.md',
+        'agents/agent/method.md',
+        'agents/agent/setup.md',
       ]);
     });
 
@@ -89,20 +116,49 @@ void main() {
       };
       final old = navAt('1.0');
       expect(old.keys, ['Especificación 1.0', 'Migración']);
-      expect(old['Migración'], ['migration/v1.0-to-v2.1.md']);
-      expect(navAt('2.0')['Migración'], ['migration/v2.0-to-v2.1.md']);
-      final current = navAt('2.1');
-      // Each implementation and each agent, a single entry.
-      expect(current['Implementaciones'], ['implementations/flutter/index.md']);
-      expect(current['Tutoriales'], ['tutorials/flutter/index.md']);
-      // The general apart from the agents by implementation.
-      expect(current['Con agentes'], [
+      expect(old['Migración'], ['migration/v1.0-to-v3.0.md']);
+      expect(navAt('2.0')['Migración'], ['migration/v2.0-to-v3.0.md']);
+      final current = navAt('3.0');
+      // Each implementation, a single entry. A technology has no pages of
+      // its own: its tutorials.
+      expect(current['Implementaciones'], ['implementations/screens/index.md']);
+      expect(current['Tutoriales'], [
+        'tutorials/flutter/kitsune-task-flow/index.md',
+        'tutorials/jaspr/kitsune-task-board/index.md',
+      ]);
+      // The tutorials by technology, each one named after its project.
+      final tutorials = site
+          .navOf('es', site.current)
+          .firstWhere((g) => g.title == 'Tutoriales');
+      expect(
+        [for (final (title, _) in tutorials.parts) title],
+        ['Flutter', 'Jaspr'],
+      );
+      expect(
+        [for (final d in tutorials.pages) tutorials.labelOf(site, d)],
+        ['kitsune_task_flow 1.0', 'kitsune_task_board 1.0'],
+      );
+      // Kitsune with agents, a single entry: its pages are in its own
+      // sidebar, and its agent is a group inside.
+      expect(current['Con agentes'], ['agents/index.md']);
+      final inside = {
+        for (final g in site.navOf(
+          'es',
+          site.current,
+          at: 'agents/agents-template.md',
+        ))
+          g.title: [for (final d in g.pages) d.path],
+      };
+      expect(inside['Kitsune con agentes 0.1'], [
         'agents/index.md',
         'agents/agents-template.md',
       ]);
-      expect(current['Agentes por implementación'], [
-        'agents/flutter/index.md',
+      expect(inside['El agente de Kitsune 0.1'], [
+        'agents/agent/index.md',
+        'agents/agent/method.md',
+        'agents/agent/setup.md',
       ]);
+      expect(current['Agentes por tecnología'], isNull);
       expect(current['Migración'], hasLength(2));
     });
   });
@@ -110,12 +166,11 @@ void main() {
   group('links', () {
     test('to another page, with its anchor', () {
       expect(
-        resolveLink(published, 'es', 'spec/05-data-flow.md', '07-rules.md#r41'),
+        published.resolveLink('es', 'spec/05-data-flow.md', '07-rules.md#r41'),
         '/kitsune-architecture/es/spec/07-rules/#r41',
       );
       expect(
-        resolveLink(
-          site,
+        site.resolveLink(
           'es',
           'spec/index.md',
           '../guides/adopting-kitsune.md',
@@ -124,36 +179,41 @@ void main() {
       );
     });
 
+    test('Kitsune with agents in alpha: each of its pages says so', () {
+      expect(site.alphaOf('agents/index.md')?.version, '0.1');
+      expect(site.alphaOf('agents/agent/method.md')?.version, '0.1');
+      expect(site.alphaOf('spec/index.md'), isNull);
+      expect(site.alphaOf('implementations/screens/index.md'), isNull);
+    });
+
     test('to an image, at the same path', () {
       expect(
-        resolveLink(site, 'en', 'spec/index.md', 'images/cover.png'),
+        site.resolveLink('en', 'spec/index.md', 'images/cover.png'),
         '/en/spec/images/cover.png',
       );
     });
 
-    test('out of docs/, to GitHub', () {
+    test('out of the content, to GitHub', () {
       expect(
-        resolveLink(
-          site,
+        site.resolveLink(
           'es',
-          'tutorials/flutter/index.md',
-          '../../../../CONTRIBUTING.md',
+          'tutorials/flutter/kitsune-task-flow/index.md',
+          '../../../../../../CONTRIBUTING.md',
         ),
-        '$repoUrl/blob/main/CONTRIBUTING.md',
+        '${SiteConstantConfig.repoUrl}/blob/main/CONTRIBUTING.md',
       );
     });
 
     test('anchors and other sites, as they are', () {
-      expect(resolveLink(site, 'es', 'spec/x.md', '#r1'), '#r1');
+      expect(site.resolveLink('es', 'spec/x.md', '#r1'), '#r1');
       expect(
-        resolveLink(site, 'es', 'spec/x.md', 'https://dart.dev'),
+        site.resolveLink('es', 'spec/x.md', 'https://dart.dev'),
         'https://dart.dev',
       );
     });
   });
 
   group('rules', () {
-    final outputs = Outputs(site, 'unused');
     for (final v in site.specs) {
       test('${v.version}: R1…RN in each of its languages, each one whole', () {
         final es = outputs.rulesOf('es', v);
@@ -178,9 +238,8 @@ void main() {
   });
 
   group('single HTML', () {
-    final outputs = Outputs(site, 'unused');
     for (final v in site.specs) {
-      for (final lang in Site.languages.where(v.isIn)) {
+      for (final lang in site.languages.where(v.isIn)) {
         test(
           '${v.version} $lang: every link inside it has its target',
           () async {
@@ -204,9 +263,10 @@ void main() {
 
   group('search', () {
     test('every entry points to a page of the site', () {
-      final outputs = Outputs(site, 'unused');
-      for (final lang in Site.languages) {
-        final routes = {for (final d in site.pagesOf(lang)) site.url(d.route)};
+      for (final lang in site.languages) {
+        final routes = {
+          for (final d in site.pagesOf(lang)) site.url(site.routeOfPage(d)),
+        };
         final index = outputs.searchIndex(lang);
         expect(index.length, greaterThan(site.pagesOf(lang).length));
         for (final e in index) {
@@ -217,47 +277,74 @@ void main() {
     });
   });
 
-  group('llms.txt', () {
-    test('lists every page of the current spec in both languages', () {
-      final text = Outputs(site, 'unused').llmsTxt();
-      for (final lang in Site.languages) {
-        for (final d in site.pagesOf(lang)) {
-          if (site.versionOf(d.path)?.version != site.current.version) continue;
-          expect(text, contains('docs/$lang/${d.path}'));
-        }
+  group('published as it is', () {
+    test('versions.yaml, for the agents, and every skill in its zip', () async {
+      final published = await site.published();
+      expect(
+        utf8.decode(published['versions.yaml']!),
+        contains('agents_repository:'),
+      );
+      final skills = [
+        for (final path in published.keys)
+          if (path.startsWith('skills/')) path.substring('skills/'.length),
+      ];
+      expect(
+        skills,
+        containsAll([
+          'kitsune/SKILL.md',
+          'kitsune-screens/SKILL.md',
+          'kitsune-setup/SKILL.md',
+        ]),
+      );
+      final zip = ZipDecoder().decodeBytes(outputs.skillsZip());
+      expect([
+        for (final f in zip.files) f.name,
+      ], containsAll([...skills, 'LICENSE']));
+    });
+  });
+
+  group('the images while writing', () {
+    Future<Response> get(SiteLogicShared s, String path) async => assetsApp(
+      s,
+      (_) => Response.notFound('next'),
+    )(Request('GET', Uri.parse('http://localhost$path')));
+
+    test('the images of the content', () async {
+      for (final path in [
+        '/es/spec/images/cover.png',
+        '/es/spec/diagrams/data-flow.svg',
+      ]) {
+        final response = await get(site, path);
+        expect(response.statusCode, 200, reason: path);
+      }
+      final svg = await get(site, '/es/spec/diagrams/data-flow.svg');
+      expect(svg.headers['content-type'], 'image/svg+xml');
+    });
+
+    test('under the base, and what is not an image goes on', () async {
+      final under = await get(
+        published,
+        '/kitsune-architecture/es/spec/images/cover.png',
+      );
+      expect(under.statusCode, 200);
+      for (final path in [
+        '/es/spec/images/missing.png',
+        '/es/spec/',
+        '/logo-64.png',
+      ]) {
+        final response = await get(site, path);
+        expect(await response.readAsString(), 'next', reason: path);
       }
     });
   });
 
-  group('welcome', () {
-    String html(String lang) => (welcome(site, lang) as RawText).text;
-
-    test('both languages have the same shape', () {
-      // The same elements in the same order: only the words change.
-      List<String> shape(String lang) => [
-        for (final m in RegExp(r'</?[a-z0-9]+').allMatches(html(lang))) m[0]!,
-      ];
-      expect(shape('en'), shape('es'));
-      for (final lang in Site.languages) {
-        final h = html(lang);
-        expect(RegExp('role="tab"').allMatches(h), hasLength(6));
-        // The journey: thirteen steps, and a button for each part and the
-        // overview.
-        expect(RegExp('<li data-scene').allMatches(h), hasLength(13));
-        expect(RegExp(' data-step=').allMatches(h), hasLength(4));
-      }
-    });
-
-    test('every link goes to a page of the site or an anchor', () {
-      for (final lang in Site.languages) {
-        final routes = {for (final d in site.pagesOf(lang)) site.url(d.route)};
-        for (final m in RegExp(r'href="([^"]+)"').allMatches(html(lang))) {
-          final href = m[1]!;
-          if (href.startsWith('#')) {
-            expect(html(lang), contains('id="${href.substring(1)}"'));
-          } else {
-            expect(routes, contains(href));
-          }
+  group('llms.txt', () {
+    test('lists every page of the current spec in both languages', () {
+      final text = outputs.llmsTxt();
+      for (final lang in site.languages) {
+        for (final d in site.pagesOf(lang)) {
+          if (site.versionOf(d.path)?.version != site.current.version) continue;
+          expect(text, contains('site/content/$lang/${d.path}'));
         }
       }
     });

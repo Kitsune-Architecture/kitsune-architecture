@@ -2,7 +2,8 @@ name: release-downloads
 
 # The downloads are not versioned in git (R-11): when a release is
 # published, CI makes them from the docs at its tag and attaches them to it.
-# They are the same files the site serves in downloads/.
+# They are the same files the site serves in downloads/: the docs of each
+# language, the spec in one HTML file and the skills.
 on:
   release:
     types: [published]
@@ -28,8 +29,8 @@ jobs:
           sdk: 3.13.3
       - run: dart pub get --enforce-lockfile
       - run: dart pub global activate jaspr_cli 0.23.4
-      - run: jaspr build
-      - run: dart run tool/after_build.dart
+      - run: jaspr build --dart-define=KITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" --dart-define=KITSUNE_SITE_URL="$KITSUNE_SITE_URL"
+      - run: dart run -DKITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" -DKITSUNE_SITE_URL="$KITSUNE_SITE_URL" tool/after_build.dart
       - name: Attach the downloads to the release
         env:
           GH_TOKEN: ${{ github.token }}

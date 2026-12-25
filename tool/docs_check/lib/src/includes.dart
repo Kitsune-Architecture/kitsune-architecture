@@ -16,6 +16,7 @@ final class ExampleRepo {
     this.tag,
     this.implements, {
     this.screenshots,
+    this.draft,
   });
 
   /// The name the docs use in their includes, and the folder of its clone.
@@ -30,8 +31,24 @@ final class ExampleRepo {
   final String implements;
 
   /// Where the docs keep a copy of the example's screenshots
-  /// ([screenshotsInExample]), inside `docs/<language>/`, or `null`.
+  /// ([screenshotsInExample]), inside `site/content/<language>/`, or `null`.
   final String? screenshots;
+
+  /// **The example as the draft of a spec reads it**: its own tag, and the
+  /// spec it implements there. The pages inside that draft's folder
+  /// (`draft/3.0/`) take their code from it; the others, from [tag]. Its
+  /// screenshots go inside the draft's folder too. `null` if it has none.
+  final ExampleRepo? draft;
+
+  /// The example that serves the page [pathInLanguage]: [draft], for a page
+  /// inside its draft's folder, or this one.
+  ExampleRepo servingPage(String? pathInLanguage) => switch (draft) {
+    final d?
+        when pathInLanguage != null &&
+            p.posix.isWithin(Edition.draftOf(d.implements), pathInLanguage) =>
+      d,
+    _ => this,
+  };
 
   /// The folder of the example where its script writes the screenshots.
   static const screenshotsInExample = 'screenshots/images';
@@ -130,14 +147,46 @@ final class ExampleSource {
   final DocsRepo repo;
   final _files = <String, (String?, String?)>{};
 
-  ExampleRepo? example(String name) {
+  /// The example [name], as the page [at] reads it (see
+  /// [ExampleRepo.servingPage]).
+  ExampleRepo? example(String name, {String? at}) {
     for (final e in repo.examples) {
-      if (e.name == name) return e;
+      if (e.name == name) return e.servingPage(at);
     }
     return null;
   }
 
-  String cloneOf(ExampleRepo e) => p.join(repo.examplesDir, e.name);
+  /// The version of the spec that [e] says it implements at its tag, and
+  /// where it says it. Since 3.0 it is `base` in its `kitsune.json`; before,
+  /// `kitsune: spec:` in its `pubspec.yaml`.
+  (String?, String) specOf(ExampleRepo e) {
+    final (json, _) = file(e, 'kitsune.json');
+    if (json != null) {
+      final decoded = _tryJson(json);
+      final base = decoded is Map ? decoded['base'] : null;
+      return (base?.toString(), 'kitsune.json (base)');
+    }
+    final (pubspec, _) = file(e, 'pubspec.yaml');
+    return (
+      pubspec == null
+          ? null
+          : RegExp(
+              r'^kitsune:\s*\n\s+spec:\s*"?([\d.]+)"?',
+              multiLine: true,
+            ).firstMatch(pubspec)?[1],
+      'pubspec.yaml (kitsune: spec:)',
+    );
+  }
+
+  /// The clone of [e]: inside the folder of the examples, or else next to
+  /// this repository.
+  String cloneOf(ExampleRepo e) {
+    final inside = p.join(repo.examplesDir, e.name);
+    final next = p.join(repo.root, '..', e.name);
+    return !Directory(inside).existsSync() && Directory(next).existsSync()
+        ? p.normalize(next)
+        : inside;
+  }
 
   /// Why the clone of [e] cannot be read, or `null` if it can.
   String? cloneProblem(ExampleRepo e) {
@@ -176,6 +225,23 @@ final class ExampleSource {
         return (normalizeNewlines(r.stdout as String), null);
       });
 
+  /// Every file of [e] at its tag, by its path.
+  List<String> filesAt(ExampleRepo e) {
+    final r = Process.runSync('git', [
+      '-C',
+      cloneOf(e),
+      'ls-tree',
+      '-r',
+      '--name-only',
+      e.tag,
+    ]);
+    if (r.exitCode != 0) return const [];
+    return [
+      for (final f in LineSplitter.split(r.stdout as String))
+        if (f.isNotEmpty) f,
+    ];
+  }
+
   /// The screenshots of [e] at its tag: file name → bytes.
   Map<String, List<int>> screenshotsOf(ExampleRepo e) {
     final dir = ExampleRepo.screenshotsInExample;
@@ -202,8 +268,8 @@ final class ExampleSource {
   }
 
   /// The code an include stands for, or the reason it cannot be read.
-  (String?, String?) code(Include include) {
-    final e = example(include.example);
+  (String?, String?) code(Include include, {String? at}) {
+    final e = example(include.example, at: at);
     if (e == null) {
       return (null, 'unknown example `${include.example}`: see versions.yaml');
     }
@@ -258,8 +324,42 @@ List<ExampleRepo> examplesOf(YamlMap? versions) {
           e['tag'].toString(),
           e['implements'].toString(),
           screenshots: e['screenshots']?.toString(),
+          draft: switch (e['draft']) {
+            {'tag': final Object tag, 'implements': final Object spec} =>
+              ExampleRepo(
+                e['name'].toString(),
+                e['repo'].toString(),
+                tag.toString(),
+                spec.toString(),
+                screenshots: e['screenshots'] == null
+                    ? null
+                    : '${Edition.draftOf(spec.toString())}/${e['screenshots']}',
+              ),
+            _ => null,
+          },
         ),
   ];
+}
+
+/// [e] and, if it has one, its draft: each is read at its own tag.
+List<ExampleRepo> withDraft(ExampleRepo e) => [e, ?e.draft];
+
+/// The languages [e]'s screenshots are copied into: for a draft, the ones its
+/// spec is written in.
+List<String> screenshotLanguages(DocsRepo repo, ExampleRepo e) {
+  final spec = repo.specs.where((s) => s.version == e.implements).firstOrNull;
+  return [
+    for (final language in repo.docsLanguages)
+      if (spec == null || spec.isIn(language)) language,
+  ];
+}
+
+Object? _tryJson(String text) {
+  try {
+    return jsonDecode(text);
+  } on FormatException {
+    return null;
+  }
 }
 
 /// Copies the screenshots of [e] at its tag into every language of the docs,
@@ -268,7 +368,7 @@ int writeScreenshots(ExampleSource source, ExampleRepo e) {
   if (e.screenshots == null || source.cloneProblem(e) != null) return 0;
   final images = source.screenshotsOf(e);
   var changed = 0;
-  for (final language in source.repo.docsLanguages) {
+  for (final language in screenshotLanguages(source.repo, e)) {
     final dir = Directory(p.join(source.repo.docsDir, language, e.screenshots))
       ..createSync(recursive: true);
     for (final MapEntry(key: name, value: bytes) in images.entries) {
@@ -298,12 +398,14 @@ bool sameBytes(List<int> a, List<int> b) {
 
 /// Rewrites every include of [file] with the example's code. Returns how
 /// many blocks changed; an include that cannot be read is left as it is.
-int writeIncludes(ExampleSource source, String file) {
+/// [at] is its path inside its language: a page of a draft reads the
+/// example's draft.
+int writeIncludes(ExampleSource source, String file, {String? at}) {
   final doc = MarkdownDoc.parse(File(file).readAsStringSync());
   final lines = [...doc.bodyLines];
   var changed = 0;
   for (final include in includesOf(doc).reversed) {
-    final (code, _) = source.code(include);
+    final (code, _) = source.code(include, at: at);
     if (code == null || code == include.code) continue;
     if (include.fence == null) {
       lines.insertAll(include.codeStart, ['```dart', code, '```']);

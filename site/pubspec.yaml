@@ -1,5 +1,5 @@
 name: kitsune_site
-description: The Kitsune Architecture site, built with Jaspr from the Markdown in ../docs.
+description: The Kitsune Architecture site, built with Jaspr from the Markdown in content/.
 publish_to: none
 
 # R-10: the versions are pinned. CI uses the same ones (pubspec.lock is versioned).
@@ -7,15 +7,18 @@ environment:
   sdk: ">=3.13.0 <3.14.0"
 
 dependencies:
-  file: 7.0.1
   docs_check:
     path: ../tool/docs_check
   jaspr: 0.23.4
   jaspr_content: 0.5.4
+  jaspr_riverpod: 0.4.6
   jaspr_router: 0.9.0
   markdown: 7.3.1
   path: 1.9.1
   syntax_highlight_lite: 0.0.1
+  universal_web: 1.1.1+2
+  watcher: 1.2.1
+  web: 1.1.1
   archive: 4.7.1
   yaml: 3.1.4
 

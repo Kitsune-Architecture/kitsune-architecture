@@ -1,25 +1,21 @@
 name: site
 
-# Builds the site (site/) from docs/ and publishes it on GitHub Pages from
+# Builds the site (site/) from its content (site/content/) and publishes it on GitHub Pages from
 # main. On a pull request it is built and its links are checked, but it is
 # not published. The versions are pinned (R-10): Dart, jaspr_cli and, through
 # site/pubspec.lock, every package.
 on:
   pull_request:
     paths:
-      - docs/**
       - site/**
       - tool/docs_check/**
-      - versions.yaml
       - LICENSE
       - .github/workflows/site.yml
   push:
     branches: [main]
     paths:
-      - docs/**
       - site/**
       - tool/docs_check/**
-      - versions.yaml
       - LICENSE
       - .github/workflows/site.yml
   workflow_dispatch:
@@ -63,8 +59,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib tool test
       - run: dart analyze --fatal-infos
       - run: dart test
-      - run: jaspr build
-      - run: dart run tool/after_build.dart
+      - run: jaspr build --dart-define=KITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" --dart-define=KITSUNE_SITE_URL="$KITSUNE_SITE_URL"
+      - run: dart run -DKITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" -DKITSUNE_SITE_URL="$KITSUNE_SITE_URL" tool/after_build.dart
       - run: dart run tool/check_links.dart
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

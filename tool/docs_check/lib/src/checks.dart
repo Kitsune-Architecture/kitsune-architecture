@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'agent.dart';
 import 'includes.dart';
 import 'markdown.dart';
 import 'repo.dart';
@@ -38,8 +39,8 @@ List<Violation> checkStructure(DocsRepo repo) {
     out.add(
       Violation(
         'structure',
-        'docs/',
-        'docs/ must hold exactly ${DocsRepo.languages.join(' and ')}; it holds ${found.isEmpty ? 'nothing' : found.join(', ')}',
+        '${DocsRepo.docsFolder}/',
+        '${DocsRepo.docsFolder}/ must hold exactly ${DocsRepo.languages.join(' and ')}; it holds ${found.isEmpty ? 'nothing' : found.join(', ')}',
       ),
     );
   }
@@ -49,15 +50,14 @@ List<Violation> checkStructure(DocsRepo repo) {
     final files = repo.filesUnder(p.join(repo.docsDir, language)).toSet();
     // A version written only in other languages is not expected here
     // (versions reports it if its folder is).
-    bool expected(String f) => !repo.specs.any(
-      (s) => !s.isIn(language) && p.posix.isWithin(s.path, f),
-    );
+    bool expected(String f) =>
+        !repo.specs.any((s) => !s.isIn(language) && s.holds(f));
     for (final f in sourceFiles.difference(files).where(expected)) {
       out.add(
         Violation(
           'structure',
-          'docs/$language/$f',
-          'missing: docs/$source/$f has no $language version',
+          '${DocsRepo.docsFolder}/$language/$f',
+          'missing: ${DocsRepo.docsFolder}/$source/$f has no $language version',
         ),
       );
     }
@@ -65,8 +65,8 @@ List<Violation> checkStructure(DocsRepo repo) {
       out.add(
         Violation(
           'structure',
-          'docs/$language/$f',
-          'has no $source source: docs/$source/$f does not exist',
+          '${DocsRepo.docsFolder}/$language/$f',
+          'has no $source source: ${DocsRepo.docsFolder}/$source/$f does not exist',
         ),
       );
     }
@@ -75,7 +75,7 @@ List<Violation> checkStructure(DocsRepo repo) {
     for (final MapEntry(key: path, value: file)
         in repo.markdownOf(language).entries) {
       final doc = repo.doc(file);
-      final where = 'docs/$language/$path';
+      final where = '${DocsRepo.docsFolder}/$language/$path';
       if (doc.frontmatterError != null) {
         out.add(Violation('structure', where, doc.frontmatterError!));
         continue;
@@ -99,7 +99,7 @@ List<Violation> checkStructure(DocsRepo repo) {
           Violation(
             'structure',
             where,
-            'a translation needs `source_hash` (run: dart run docs_check:source_hash docs/$source/$path)',
+            'a translation needs `source_hash` (run: dart run docs_check:source_hash ${DocsRepo.docsFolder}/$source/$path)',
           ),
         );
       }
@@ -122,7 +122,7 @@ List<Violation> checkTranslations(DocsRepo repo) {
       if (sourceFile == null) continue; // structure reports it
       final doc = repo.doc(file);
       final original = repo.doc(sourceFile);
-      final where = 'docs/$language/$path';
+      final where = '${DocsRepo.docsFolder}/$language/$path';
       final declared = doc.frontmatter?['source_hash'];
       final actual = hashText(File(sourceFile).readAsStringSync());
       if (declared is String && declared != actual) {
@@ -130,7 +130,7 @@ List<Violation> checkTranslations(DocsRepo repo) {
           Violation(
             'translations',
             where,
-            'out of date: docs/$source/$path changed since it was translated. Update the translation, then set source_hash: $actual',
+            'out of date: ${DocsRepo.docsFolder}/$source/$path changed since it was translated. Update the translation, then set source_hash: $actual',
           ),
         );
       }
@@ -178,6 +178,11 @@ List<Violation> checkLinks(DocsRepo repo) {
   for (final file in repo.allMarkdown) {
     final doc = repo.doc(file);
     final where = repo.rel(file);
+    // A page of the docs: its language and its path inside it, for the
+    // links that go somewhere else than they say (DocsRepo.linkTarget).
+    final inDocs = p.isWithin(repo.docsDir, file)
+        ? p.split(p.relative(file, from: repo.docsDir))
+        : null;
     for (final link in doc.links) {
       final t = link.target;
       if (RegExp(r'^[a-z][a-z0-9+.-]*:', caseSensitive: false).hasMatch(t)) {
@@ -186,13 +191,26 @@ List<Violation> checkLinks(DocsRepo repo) {
       final hash = t.indexOf('#');
       final pathPart = Uri.decodeFull(hash < 0 ? t : t.substring(0, hash));
       final anchor = hash < 0 ? null : t.substring(hash + 1);
-      final target = pathPart.isEmpty
+      var target = pathPart.isEmpty
           ? file
           : p.normalize(
               pathPart.startsWith('/')
                   ? p.join(repo.root, pathPart.substring(1))
                   : p.join(p.dirname(file), pathPart),
             );
+      if (inDocs != null) {
+        final language = inDocs.first;
+        final dir = p.join(repo.docsDir, language);
+        if (p.isWithin(dir, target)) {
+          final mapped = repo.linkTarget(
+            language,
+            p.posix.joinAll(inDocs.skip(1)),
+            p.posix.joinAll(p.split(p.relative(target, from: dir))),
+            spec: doc.frontmatter?['spec']?.toString(),
+          );
+          target = p.join(dir, mapped);
+        }
+      }
       if (!p.isWithin(repo.root, target) && target != repo.root) {
         out.add(
           Violation(
@@ -258,7 +276,7 @@ List<Violation> checkRules(DocsRepo repo) {
       repo.markdownOf(language).forEach((path, file) {
         if (!p.posix.isWithin(spec.path, path)) return;
         final doc = repo.doc(file);
-        final where = 'docs/$language/$path';
+        final where = '${DocsRepo.docsFolder}/$language/$path';
         for (final (id, line) in doc.htmlIds) {
           final m = _ruleId.firstMatch(id);
           if (m == null) continue;
@@ -301,7 +319,7 @@ List<Violation> checkRules(DocsRepo repo) {
           out.add(
             Violation(
               'rules',
-              'docs/$language/${spec.path}',
+              '${DocsRepo.docsFolder}/$language/${spec.path}',
               'rules are never renumbered or removed, but these are missing in ${spec.version}: ${missing.join(', ')}',
             ),
           );
@@ -317,7 +335,7 @@ List<Violation> checkRules(DocsRepo repo) {
         out.add(
           Violation(
             'rules',
-            'docs/$language/${spec.path}',
+            '${DocsRepo.docsFolder}/$language/${spec.path}',
             'rules of ${spec.version} differ from the source: ${_difference(source.difference(these).map((n) => 'R$n'), these.difference(source).map((n) => 'R$n'))}',
           ),
         );
@@ -330,7 +348,7 @@ List<Violation> checkRules(DocsRepo repo) {
   for (final language in DocsRepo.languages) {
     repo.markdownOf(language).forEach((path, file) {
       final doc = repo.doc(file);
-      final where = 'docs/$language/$path';
+      final where = '${DocsRepo.docsFolder}/$language/$path';
       final declared = doc.frontmatter?['spec']?.toString();
       if (declared != null &&
           declared != 'none' &&
@@ -414,17 +432,17 @@ String hashFile(String path) {
 
 List<Violation> checkFrozen(DocsRepo repo) {
   final out = <Violation>[];
-  for (final spec in repo.specs.where((s) => s.frozen)) {
+  for (final spec in repo.frozenFolders) {
     for (final language in spec.languages) {
       final dir = p.join(repo.docsDir, language, spec.path);
-      final where = 'docs/$language/${spec.path}';
+      final where = '${DocsRepo.docsFolder}/$language/${spec.path}';
       final manifest = File(p.join(dir, manifestName));
       if (!manifest.existsSync()) {
         out.add(
           Violation(
             'frozen',
             where,
-            '${spec.version} is frozen but has no $manifestName',
+            '${spec.what} is frozen but has no $manifestName',
           ),
         );
         continue;
@@ -445,7 +463,7 @@ List<Violation> checkFrozen(DocsRepo repo) {
           Violation(
             'frozen',
             '$where/$f',
-            '${spec.version} is frozen: this file was added after it',
+            '${spec.what} is frozen: this file was added after it',
           ),
         );
       }
@@ -455,7 +473,7 @@ List<Violation> checkFrozen(DocsRepo repo) {
             Violation(
               'frozen',
               '$where/$f',
-              '${spec.version} is frozen: this file was removed',
+              '${spec.what} is frozen: this file was removed',
             ),
           );
         } else if (hashFile(p.join(dir, f)) != hash) {
@@ -463,7 +481,7 @@ List<Violation> checkFrozen(DocsRepo repo) {
             Violation(
               'frozen',
               '$where/$f',
-              '${spec.version} is frozen: this file changed',
+              '${spec.what} is frozen: this file changed',
             ),
           );
         }
@@ -478,7 +496,7 @@ List<Violation> checkFrozen(DocsRepo repo) {
 
 List<Violation> checkVersions(DocsRepo repo) {
   final out = <Violation>[];
-  const where = 'versions.yaml';
+  const where = DocsRepo.versionsPath;
   if (!repo.versionsFile.existsSync()) {
     return [const Violation('versions', where, 'missing')];
   }
@@ -547,7 +565,7 @@ List<Violation> checkVersions(DocsRepo repo) {
             Violation(
               'versions',
               where,
-              'the folder of $version does not exist: docs/$language/${e['path']}',
+              'the folder of $version does not exist: ${DocsRepo.docsFolder}/$language/${e['path']}',
             ),
           );
         } else if (!spec.isIn(language) && exists) {
@@ -555,7 +573,7 @@ List<Violation> checkVersions(DocsRepo repo) {
             Violation(
               'versions',
               where,
-              '$version is not in $language, but docs/$language/${e['path']} exists',
+              '$version is not in $language, but ${DocsRepo.docsFolder}/$language/${e['path']} exists',
             ),
           );
         }
@@ -615,7 +633,7 @@ List<Violation> checkVersions(DocsRepo repo) {
 /// written for a listed spec, and every page of it says both.
 List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
   final out = <Violation>[];
-  const where = 'versions.yaml';
+  const where = DocsRepo.versionsPath;
   bool listed(String version) => repo.specs.any((s) => s.version == version);
 
   final implementations = repo.implementations;
@@ -639,23 +657,145 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
       ),
     );
   }
-  final editions = [...implementations, ?repo.agents];
-  // The pages of an implementation's agent, in `docs/<language>/<agent>`,
+  // The earlier versions of each implementation: each one once, older than
+  // the current one, and for a listed spec.
+  for (final impl in implementations) {
+    final seen = {impl.version};
+    for (final a in impl.archived) {
+      if (!seen.add(a.version)) {
+        out.add(
+          Violation(
+            'versions',
+            where,
+            '${impl.name} ${a.version} is listed twice, or archived while it is the current one',
+          ),
+        );
+      }
+    }
+    final raw = v['implementations'] is YamlList
+        ? (v['implementations'] as YamlList).firstWhere(
+            (e) => e is YamlMap && e['name']?.toString() == impl.name,
+            orElse: () => null,
+          )
+        : null;
+    final rawArchived = raw is YamlMap ? raw['archived'] : null;
+    if (rawArchived != null &&
+        (rawArchived is! YamlList ||
+            rawArchived.length != impl.archived.length)) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${impl.name}: each archived version needs `version` and `spec`',
+        ),
+      );
+    }
+  }
+  final archived = [for (final impl in implementations) ...impl.archived];
+  // What is being written for the draft of the spec: for a draft, and in its
+  // languages.
+  final drafts = [
+    for (final impl in implementations) ?impl.draft,
+    ?repo.agents?.draft,
+  ];
+  for (final d in drafts) {
+    final spec = repo.specs.where((s) => s.version == d.spec).firstOrNull;
+    if (spec != null && spec.draftRoot == null) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          'the draft of ${d.name} is for spec ${d.spec}, which is not a draft in ${Edition.draftOf(d.spec)}/spec',
+        ),
+      );
+    }
+  }
+  List<String> languagesOf(Edition ed) => ed.isDraft
+      ? repo.specs.where((s) => s.version == ed.spec).firstOrNull?.languages ??
+            DocsRepo.languages
+      : DocsRepo.languages;
+  final editions = [...implementations, ...archived, ...drafts, ?repo.agents];
+  // The pages of an implementation's agent, in `site/content/<language>/<agent>`,
   // carry that implementation's version, not that of the agents; and so do
-  // the pages of its tutorial.
+  // the pages of each of its tutorials.
   final pairedPages = [
-    for (final impl in implementations) ...[
+    for (final impl in [
+      ...implementations,
+      ...archived,
+      for (final i in implementations) ?i.draft,
+    ]) ...[
       if (impl.agent case final agent?)
-        Edition('${impl.name} agent', agent, impl.version, impl.spec),
-      if (impl.tutorial case final tutorial?)
-        Edition('${impl.name} tutorial', tutorial, impl.version, impl.spec),
+        Edition(
+          '${impl.name} agent',
+          agent,
+          impl.version,
+          impl.spec,
+          isDraft: impl.isDraft,
+        ),
+      for (final t in impl.tutorials)
+        Edition(
+          '${impl.name} tutorial ${t.name}',
+          t.path,
+          impl.version,
+          impl.spec,
+          isDraft: impl.isDraft,
+        ),
     ],
   ];
+  // The tutorials go by technology: each one in a folder of its own inside
+  // `tutorials/<implementation>/`, and each one named only once.
+  for (final impl in implementations) {
+    final raw = (v['implementations'] as YamlList).firstWhere(
+      (e) => e is YamlMap && e['name']?.toString() == impl.name,
+    );
+    final rawTutorials = raw is YamlMap ? raw['tutorials'] : null;
+    if (raw is YamlMap && raw.containsKey('tutorial')) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${impl.name}: `tutorial` is now `tutorials`, a list of `name` and `path`',
+        ),
+      );
+    }
+    if (rawTutorials != null &&
+        (rawTutorials is! YamlList ||
+            rawTutorials.length != impl.tutorials.length)) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${impl.name}: each tutorial needs `name` and `path`',
+        ),
+      );
+    }
+    final seen = <String>{};
+    for (final t in impl.tutorials) {
+      if (!seen.add(t.name)) {
+        out.add(
+          Violation(
+            'versions',
+            where,
+            '${impl.name}: the tutorial ${t.name} is listed twice',
+          ),
+        );
+      }
+      if (p.posix.dirname(t.path) != impl.tutorialsFolder) {
+        out.add(
+          Violation(
+            'versions',
+            where,
+            'the tutorial ${t.name} of ${impl.name} goes in a folder of its own inside ${impl.tutorialsFolder}/, not in ${t.path}',
+          ),
+        );
+      }
+    }
+  }
   final owners = [...editions, ...pairedPages];
   final names = <String>{};
   for (final ed in owners) {
-    if (pairedPages.contains(ed)) {
-      // Its name and spec are its implementation's, checked there.
+    if (pairedPages.contains(ed) || ed.frozen || ed.isDraft) {
+      // Its name is its implementation's, checked there.
     } else if (!names.add(ed.name)) {
       out.add(Violation('versions', where, '${ed.name} is listed twice'));
     }
@@ -668,25 +808,30 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
         ),
       );
     }
-    for (final language in DocsRepo.languages) {
-      if (!Directory(p.join(repo.docsDir, language, ed.path)).existsSync()) {
+    // A technology without pages of its own has only its agent and its
+    // tutorials, checked as paired pages.
+    final edPath = ed.path;
+    if (edPath == null) continue;
+    for (final language in languagesOf(ed)) {
+      if (!Directory(p.join(repo.docsDir, language, edPath)).existsSync()) {
         out.add(
           Violation(
             'versions',
             where,
-            'the folder of ${ed.name} does not exist: docs/$language/${ed.path}',
+            'the folder of ${ed.name} does not exist: ${DocsRepo.docsFolder}/$language/$edPath',
           ),
         );
         continue;
       }
       repo.markdownOf(language).forEach((path, file) {
-        if (!p.posix.isWithin(ed.path, path)) return;
+        if (!p.posix.isWithin(edPath, path)) return;
         // A page belongs to the most specific of them.
         final inner = owners.any(
           (o) =>
               o != ed &&
-              p.posix.isWithin(ed.path, o.path) &&
-              p.posix.isWithin(o.path, path),
+              o.path != null &&
+              p.posix.isWithin(edPath, o.path!) &&
+              p.posix.isWithin(o.path!, path),
         );
         if (inner) return;
         final fm = repo.doc(file).frontmatter;
@@ -696,7 +841,7 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
           out.add(
             Violation(
               'versions',
-              'docs/$language/$path',
+              '${DocsRepo.docsFolder}/$language/$path',
               'it is part of ${ed.name} ${ed.version}, for spec ${ed.spec}: its frontmatter needs `version: "${ed.version}"` and `spec: "${ed.spec}"`',
             ),
           );
@@ -704,31 +849,116 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
       });
     }
   }
-  // An implementation's agent goes in pair with it: the same version.
-  for (final impl in implementations) {
-    final agent = impl.agent;
-    if (agent == null) continue;
-    final version = File(p.join(repo.root, agent, 'VERSION'));
-    final setup = File(p.join(repo.root, agent, 'setup.dart'));
-    if (!version.existsSync() || !setup.existsSync()) {
+  // An implementation's agent goes in pair with it: in the repository of the
+  // agents, at the agent's tag, its `VERSION` is the implementation's.
+  final agentsRepo = repo.agentsRepository;
+  final agentSource = ExampleSource(repo);
+  // Each version of the implementation, with its agent at its own tag: the
+  // current one's in `agents_repository`, an earlier one's in `agent_tag`.
+  for (final impl in [
+    ...implementations,
+    for (final i in implementations) ...i.archived,
+  ]) {
+    if (impl.agent == null) continue;
+    final tag = impl.frozen ? impl.agentTag : agentsRepo?.tags[impl.name];
+    if (agentsRepo == null || tag == null) {
       out.add(
         Violation(
           'versions',
           where,
-          'the agent of ${impl.name} needs `$agent/VERSION` and `$agent/setup.dart`',
+          impl.frozen
+              ? 'the agent of ${impl.name} ${impl.version} needs its `agent_tag`'
+              : 'the agent of ${impl.name} needs its tag in `agents_repository`',
         ),
       );
       continue;
     }
-    final got = version.readAsStringSync().trim();
+    final clone = ExampleRepo(agentsRepo.name, agentsRepo.url, tag, impl.spec);
+    final problem = agentSource.cloneProblem(clone);
+    if (problem != null) {
+      out.add(Violation('versions', where, problem));
+      continue;
+    }
+    final (version, _) = agentSource.file(clone, '${impl.name}/VERSION');
+    final (setup, _) = agentSource.file(clone, '${impl.name}/setup.dart');
+    final file = '${agentsRepo.name}:${impl.name}/VERSION';
+    if (version == null || setup == null) {
+      out.add(
+        Violation(
+          'versions',
+          file,
+          'the agent of ${impl.name} needs `${impl.name}/VERSION` and `${impl.name}/setup.dart` at $tag',
+        ),
+      );
+      continue;
+    }
+    final got = version.trim();
     if (got != impl.version) {
       out.add(
         Violation(
           'versions',
-          '$agent/VERSION',
-          'the agent of ${impl.name} is $got, but ${impl.name} is ${impl.version}: they go in pair',
+          file,
+          'the agent of ${impl.name} is $got at $tag, but ${impl.name} is ${impl.version}: they go in pair',
         ),
       );
+    }
+  }
+  // An edition in alpha is a 0.x: its first stable version is a 1.0.
+  for (final ed in [
+    ...implementations,
+    for (final i in implementations) ?i.draft,
+    ?repo.agents,
+    ?repo.agents?.draft,
+  ]) {
+    final stage = ed.stage;
+    if (stage == null) continue;
+    if (stage != 'alpha') {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${ed.name} ${ed.version} has `stage: $stage`; the only stage is `alpha`',
+        ),
+      );
+    } else if (!ed.version.startsWith('0.')) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          '${ed.name} ${ed.version} is in alpha, so its version is a 0.x',
+        ),
+      );
+    }
+  }
+  // The one agent of Kitsune with agents, for any technology: in the
+  // repository of the agents, at its tag (`agents` in `agents_repository`),
+  // its version, its method, its setup and its skills are the site's.
+  if (agentEdition(repo) case final ed?) {
+    final tag = agentsRepo?.tags['agents'];
+    if (agentsRepo == null || tag == null) {
+      out.add(
+        Violation(
+          'versions',
+          where,
+          'the agent of Kitsune with agents ${ed.version} needs its tag in `agents_repository` (`agents:`)',
+        ),
+      );
+    } else {
+      final clone = ExampleRepo(agentsRepo.name, agentsRepo.url, tag, ed.spec);
+      final problem = agentSource.cloneProblem(clone);
+      if (problem != null) {
+        out.add(Violation('versions', where, problem));
+      } else {
+        agentDifferences(repo, ed, agentSource, clone).forEach((path, why) {
+          out.add(
+            Violation(
+              'versions',
+              '${agentsRepo.name}:$path',
+              '$why: run `dart run docs_check:agent` into the clone, commit and move the tag',
+            ),
+          );
+        });
+      }
     }
   }
   final agents = repo.agents;
@@ -745,29 +975,36 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
       );
     }
   });
-  // Each skill says what it is written for, as the agents do.
-  final skills = p.join(repo.root, 'skills');
-  for (final f in repo.filesUnder(skills)) {
-    if (p.posix.basename(f) != 'SKILL.md') continue;
-    final file = 'skills/$f';
-    final meta = repo.doc(p.join(skills, f)).frontmatter?['metadata'];
-    final wanted = <String, String>{
-      'version': agents.version,
-      'spec': agents.spec,
-      // `kitsune-flutter` is written for Kitsune for Flutter.
-      for (final MapEntry(:key, :value) in agents.implementations.entries)
-        if (p.posix.dirname(f) == 'kitsune-$key') key: value,
-    };
-    for (final MapEntry(:key, :value) in wanted.entries) {
-      final got = meta is YamlMap ? meta[key]?.toString() : null;
-      if (got != value) {
-        out.add(
-          Violation(
-            'versions',
-            file,
-            'its `metadata` needs `$key: "$value"`, as versions.yaml says for the agents',
-          ),
-        );
+  // Each skill says what it is written for, as the agents do; those written
+  // for the draft of the spec, in its folder, what its draft says.
+  for (final (folder, edition) in [
+    (DocsRepo.skillsPath, agents),
+    if (agents.draft case final d?) (DocsRepo.draftSkillsPath(d.spec), d),
+  ]) {
+    final skills = p.join(repo.root, folder);
+    if (!Directory(skills).existsSync()) continue;
+    for (final f in repo.filesUnder(skills)) {
+      if (p.posix.basename(f) != 'SKILL.md') continue;
+      final file = '$folder/$f';
+      final meta = repo.doc(p.join(skills, f)).frontmatter?['metadata'];
+      final wanted = <String, String>{
+        'version': edition.version,
+        'spec': edition.spec,
+        // `kitsune-flutter` is written for Kitsune for Flutter.
+        for (final MapEntry(:key, :value) in edition.implementations.entries)
+          if (p.posix.dirname(f) == 'kitsune-$key') key: value,
+      };
+      for (final MapEntry(:key, :value) in wanted.entries) {
+        final got = meta is YamlMap ? meta[key]?.toString() : null;
+        if (got != value) {
+          out.add(
+            Violation(
+              'versions',
+              file,
+              'its `metadata` needs `$key: "$value"`, as versions.yaml says for the agents',
+            ),
+          );
+        }
       }
     }
   }
@@ -775,12 +1012,18 @@ List<Violation> _checkEditions(DocsRepo repo, YamlMap v) {
 }
 
 /// A migration guide says which version it goes from and to, so the site
-/// shows it next to both.
+/// shows it next to both. Also the ones written for a draft, in its folder:
+/// `draft/3.0/migration/`.
 List<Violation> _checkMigrations(DocsRepo repo) {
   final out = <Violation>[];
+  final folders = [
+    'migration',
+    for (final s in repo.specs)
+      if (s.draftRoot case final root?) '$root/migration',
+  ];
   for (final language in DocsRepo.languages) {
     repo.markdownOf(language).forEach((path, file) {
-      if (!p.posix.isWithin('migration', path)) return;
+      if (!folders.any((f) => p.posix.isWithin(f, path))) return;
       final fm = repo.doc(file).frontmatter;
       for (final key in ['from', 'to']) {
         final version = fm?[key]?.toString();
@@ -788,7 +1031,7 @@ List<Violation> _checkMigrations(DocsRepo repo) {
           out.add(
             Violation(
               'versions',
-              'docs/$language/$path',
+              '${DocsRepo.docsFolder}/$language/$path',
               'a migration guide needs `$key:` in its frontmatter, a version of `specs`',
             ),
           );
@@ -819,19 +1062,9 @@ List<String> _publicTextFiles(DocsRepo repo) {
   final out = <String>[
     for (final f in repo.filesUnder(repo.docsDir))
       if (text.contains(p.extension(f).toLowerCase())) p.join(repo.docsDir, f),
-    for (final name in [...DocsRepo.rootMarkdown, 'versions.yaml'])
+    for (final name in DocsRepo.rootMarkdown)
       if (File(p.join(repo.root, name)).existsSync()) p.join(repo.root, name),
   ];
-  // The agent skills and the agents are read and installed outside this
-  // repository.
-  for (final folder in ['skills', 'agents']) {
-    for (final f in repo.filesUnder(p.join(repo.root, folder))) {
-      if (text.contains(p.extension(f).toLowerCase()) ||
-          p.extension(f).isEmpty) {
-        out.add(p.join(repo.root, folder, f));
-      }
-    }
-  }
   final site = p.join(repo.root, 'site');
   for (final f in repo.filesUnder(site)) {
     if (f.startsWith('build/') ||
@@ -841,8 +1074,38 @@ List<String> _publicTextFiles(DocsRepo repo) {
     }
     if (text.contains(p.extension(f).toLowerCase())) out.add(p.join(site, f));
   }
-  return out;
+  // The content lives inside the site: each file once.
+  return [
+    ...{for (final f in out) p.normalize(f)},
+  ];
 }
+
+/// What the private check reads, each with where it is: the public text
+/// files of this repository, and those of the repository of the agents at the
+/// tag of each agent, which is published too.
+Iterable<(String, String)> _publicTexts(DocsRepo repo) sync* {
+  for (final file in _publicTextFiles(repo)) {
+    yield (repo.rel(file), File(file).readAsStringSync());
+  }
+  final agents = repo.agentsRepository;
+  if (agents == null) return;
+  final source = ExampleSource(repo);
+  for (final tag in {...agents.tags.values}) {
+    final clone = ExampleRepo(agents.name, agents.url, tag, '');
+    if (source.cloneProblem(clone) != null) continue;
+    for (final path in source.filesAt(clone)) {
+      if (path == 'LICENSE') continue;
+      final (text, _) = source.file(clone, path);
+      if (text != null) yield ('${agents.name}@$tag:$path', text);
+    }
+  }
+}
+
+/// The one line that names a person on purpose: the author, as the footer of
+/// the site signs them.
+bool _isAuthorLine(String where, String line) =>
+    where == 'site/lib/configs/constants/site/site_constant_config.dart' &&
+    line.trimLeft().startsWith('static const authorName =');
 
 List<Violation> checkPrivate(DocsRepo repo) {
   final out = <Violation>[];
@@ -867,16 +1130,16 @@ List<Violation> checkPrivate(DocsRepo repo) {
           .toString(),
   };
   final token = RegExp(r'[\p{L}\p{N}]+', unicode: true);
-  for (final file in _publicTextFiles(repo)) {
-    final lines = normalizeNewlines(File(file).readAsStringSync()).split('\n');
+  for (final (where, text) in _publicTexts(repo)) {
+    final lines = normalizeNewlines(text).split('\n');
     for (var i = 0; i < lines.length; i++) {
       for (final m in token.allMatches(lines[i])) {
         final reason = words[hashText(m.group(0)!.toLowerCase())];
-        if (reason != null) {
+        if (reason != null && !_isAuthorLine(where, lines[i])) {
           out.add(
             Violation(
               'private',
-              repo.rel(file),
+              where,
               'a private word ($reason): "${m.group(0)}"',
               line: i + 1,
             ),
@@ -889,7 +1152,7 @@ List<Violation> checkPrivate(DocsRepo repo) {
           out.add(
             Violation(
               'private',
-              repo.rel(file),
+              where,
               '$reason: "${m.group(0)}"',
               line: i + 1,
             ),
@@ -912,7 +1175,7 @@ String _difference(Iterable<Object> missing, Iterable<Object> extra) => [
 
 List<Violation> checkIncludes(DocsRepo repo) {
   final out = <Violation>[];
-  const where = 'versions.yaml';
+  const where = DocsRepo.versionsPath;
   final declared = repo.versions?['examples'];
   if (declared != null &&
       (declared is! YamlList || declared.length != repo.examples.length)) {
@@ -924,9 +1187,24 @@ List<Violation> checkIncludes(DocsRepo repo) {
       ),
     );
   }
+  if (declared is YamlList) {
+    for (final d in declared) {
+      if (d is YamlMap &&
+          d['draft'] != null &&
+          repo.examples.any((e) => e.name == d['name'] && e.draft == null)) {
+        out.add(
+          Violation(
+            'includes',
+            where,
+            'the draft of ${d['name']} needs `tag` and `implements`',
+          ),
+        );
+      }
+    }
+  }
   final source = ExampleSource(repo);
   final unreadable = <String>{};
-  for (final e in repo.examples) {
+  for (final e in repo.examples.expand(withDraft)) {
     if (!repo.specs.any((s) => s.version == e.implements)) {
       out.add(
         Violation(
@@ -938,26 +1216,45 @@ List<Violation> checkIncludes(DocsRepo repo) {
     }
     final problem = source.cloneProblem(e);
     if (problem != null) {
-      unreadable.add(e.name);
+      unreadable.add('${e.name}@${e.tag}');
       out.add(Violation('includes', where, problem));
       continue;
     }
-    final (pubspec, _) = source.file(e, 'pubspec.yaml');
-    final spec = pubspec == null
-        ? null
-        : RegExp(
-            r'^kitsune:\s*\n\s+spec:\s*"?([\d.]+)"?',
-            multiLine: true,
-          ).firstMatch(pubspec)?[1];
+    final (spec, said) = source.specOf(e);
     if (spec != e.implements) {
       out.add(
         Violation(
           'includes',
           where,
-          '${e.name} at ${e.tag} says in pubspec.yaml (kitsune: spec:) that it '
+          '${e.name} at ${e.tag} says in $said that it '
               'implements ${spec ?? 'nothing'}, not ${e.implements}',
         ),
       );
+    }
+    // And the version of the implementation whose tutorial it builds:
+    // `kitsune: flutter: "1.0"`. Since 3.0 an example declares only its
+    // Base, in kitsune.json: the version of its tutorial is the tutorial's.
+    final (pubspec, _) = source.file(e, 'pubspec.yaml');
+    final declaresKitsune = said.startsWith('pubspec.yaml');
+    for (final impl
+        in declaresKitsune ? repo.implementations : const <Edition>[]) {
+      if (!impl.tutorials.any((t) => t.name == e.name)) continue;
+      final said = pubspec == null
+          ? null
+          : RegExp(
+              '^kitsune:\\s*\\n(?:[ \\t]+.*\\n)*?[ \\t]+${RegExp.escape(impl.name)}:\\s*"?([\\d.]+)"?',
+              multiLine: true,
+            ).firstMatch(pubspec)?[1];
+      if (said != impl.version) {
+        out.add(
+          Violation(
+            'includes',
+            where,
+            '${e.name} at ${e.tag} says in pubspec.yaml (kitsune: ${impl.name}:) '
+                'that it follows ${impl.name} ${said ?? 'nothing'}, not ${impl.version}',
+          ),
+        );
+      }
     }
     final copies = e.screenshots;
     if (copies == null) continue;
@@ -971,9 +1268,9 @@ List<Violation> checkIncludes(DocsRepo repo) {
         ),
       );
     }
-    for (final language in repo.docsLanguages) {
+    for (final language in screenshotLanguages(repo, e)) {
       final dir = p.join(repo.docsDir, language, copies);
-      final at = 'docs/$language/$copies';
+      final at = '${DocsRepo.docsFolder}/$language/$copies';
       for (final MapEntry(key: name, value: bytes) in images.entries) {
         final f = File(p.join(dir, name));
         if (!f.existsSync() || !sameBytes(f.readAsBytesSync(), bytes)) {
@@ -1003,7 +1300,10 @@ List<Violation> checkIncludes(DocsRepo repo) {
   for (final language in repo.docsLanguages) {
     for (final MapEntry(key: path, value: file)
         in repo.markdownOf(language).entries) {
-      final at = 'docs/$language/$path';
+      // A frozen version keeps the code of its example as it was: its
+      // manifest guards it, and the example's tag moved on.
+      if (repo.isFrozen(path)) continue;
+      final at = '${DocsRepo.docsFolder}/$language/$path';
       for (final include in includesOf(repo.doc(file))) {
         if (include.fence == null) {
           out.add(
@@ -1016,8 +1316,11 @@ List<Violation> checkIncludes(DocsRepo repo) {
           );
           continue;
         }
-        if (unreadable.contains(include.example)) continue;
-        final (code, problem) = source.code(include);
+        final from = source.example(include.example, at: path);
+        if (from != null && unreadable.contains('${from.name}@${from.tag}')) {
+          continue;
+        }
+        final (code, problem) = source.code(include, at: path);
         if (code == null) {
           out.add(Violation('includes', at, problem!, line: include.line));
         } else if (code != include.code) {

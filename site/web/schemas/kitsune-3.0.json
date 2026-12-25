@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitsune-architecture.github.io/kitsune-architecture/schemas/kitsune-3.0.json",
+  "title": "kitsune.json, Kitsune Architecture 3.0",
+  "description": "What a project declares about how it follows Kitsune Architecture 3.0: a first look at its three layers, the map of interface/ that the checking tool learns from the project and then checks, and what the project declares so that the rules know what is allowed: its packages, its shared kernel, its coordinators, its atomic cases, its proofs, the inventory of its data rules, its known faults (§8.4) and its open cases (§1.4.1). The Base fixes the keys and the project gives their values (§8.5). Any other key fails the check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["base", "note", "configs", "core", "interface"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "This schema, so that an editor can complete and explain every key. Its address carries the version of the Base."
+    },
+    "base": {
+      "const": "3.0",
+      "description": "The version of Kitsune Architecture the project follows. The tool checks the project only with the rules of this version."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "default": "en",
+      "description": "The language of the project, by its code (en, es…). English if it is missing. It is the language of the sentences of this file (every note, every does and every reason), of the comments and the documentation of the code, and of what the project leaves in its history: the commit messages, the names of the branches and the pull requests. It does not change the names of the code, and it is not the language the product speaks. Whoever writes in the project, a person or an agent, writes in this language; the tool does not guess the language of a sentence."
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What a person or an agent reads first: that the project follows Kitsune Architecture, which version, and where the full rules are. The tool writes it."
+    },
+    "configs": { "$ref": "#/$defs/configs" },
+    "core": { "$ref": "#/$defs/core" },
+    "interface": { "$ref": "#/$defs/interface" },
+    "packages": {
+      "type": "object",
+      "description": "The layer of each outside package the project uses, by its work (§4.5, R31). A library of the SDK the tool does not classify (dart:js_interop) is declared by its URI.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer", "why"],
+        "properties": {
+          "layer": {
+            "enum": ["core", "interface", "pure", "both"],
+            "description": "core if it brings or keeps data (only in core/infra/ and core/uses/); interface if it is the technology of the interface (only in interface/ and the startup files); pure if it touches neither data nor platform (anywhere, rules/ included); both if it touches the interface and the data, weighed one by one, and its why says which part each layer uses."
+          },
+          "resource": {
+            "type": "boolean",
+            "description": "Whether it touches an outside resource: a connection, a file, the network, a process, the clock. Then only infra/ uses it (R51). Without this key, false."
+          },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "description": "The domains of the shared kernel (§5.10), which any domain can import (R38, R43): the domain → why.",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/why" }
+    },
+    "coordinators": {
+      "type": "object",
+      "description": "The coordinating consumers (R49): each one with the other domains whose contracts it receives, and why.",
+      "additionalProperties": { "$ref": "#/$defs/domains" }
+    },
+    "atomic": {
+      "type": "object",
+      "description": "The atomic cases between domains (§5.9): the file of the service that owns the operation → the domains it writes in within its transaction, and why.",
+      "additionalProperties": { "$ref": "#/$defs/domains" }
+    },
+    "proofs": {
+      "type": "object",
+      "description": "The proofs (R48): the type → the domain that builds it, and why.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domain", "why"],
+        "properties": {
+          "domain": { "$ref": "#/$defs/name" },
+          "why": { "$ref": "#/$defs/why" }
+        }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "description": "The inventory of the data rules (R22): of what a data rule has with a body, its statics, its factories and its methods with parameters but copyWith, what each one is. The file → the member (Type.member) → its kind. It is not a list of faults: it says what is right, and grows with every factory or helper.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "enum": ["factory", "form", "query", "helper", "request"],
+          "description": "factory: builds its own type from its parts. form: reads or writes its own stored form; the interface does not call it. query: derives a value from its own fields, or resolves a datum that points to another; the interface may call it. helper: a private helper of a factory, a getter or copyWith. request: builds its type with what the interface read or measured, to ask the core for something; the interface may call it."
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "description": "The known faults (§8.4), each one with the work that will fix it. The list can only shrink: a new fault fails, and an exception that no longer happens fails too, so it is deleted.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule", "file", "what", "resolvedBy"],
+        "properties": {
+          "rule": { "type": "string", "minLength": 1, "description": "The id of the rule, as the check prints it (R13)." },
+          "file": { "type": "string", "minLength": 1, "description": "The file, as the fault names it." },
+          "what": { "type": "string", "minLength": 1, "description": "What the fault says, as the rule writes it." },
+          "resolvedBy": { "type": "string", "minLength": 1, "description": "The work that will fix it." }
+        }
+      }
+    },
+    "openCases": {
+      "type": "array",
+      "description": "The open cases (§1.4.1): what no rule covers, and how the project solved it. It is not a list of faults and allows nothing: the code of an open case that breaks a rule still fails. The check shows them every time and does not fail for them. An entry is deleted when Kitsune publishes the solution, or answers with the rule that covered it, and the project applies it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case", "solution", "why"],
+        "properties": {
+          "case": { "type": "string", "minLength": 1, "description": "What happens, and which rules were read: none covers it." },
+          "solution": { "type": "string", "minLength": 1, "description": "How the project solved it, and where." },
+          "why": { "type": "string", "minLength": 1, "description": "Why this way, without breaking any rule." },
+          "issue": { "type": "string", "pattern": "^https://[^ ]+$", "description": "The address of its issue in the repository of Kitsune. It is missing until the case is sent: sending it is recommended, not required." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "description": "The name of a container, as its folder is named: snake_case."
+    },
+    "does": {
+      "type": "string",
+      "minLength": 1,
+      "description": "In one sentence, what this container keeps or does. A person or an agent writes it; the tool keeps it when it learns the map again."
+    },
+    "why": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why it is declared. Declaring is deciding, and a declaration without its reason is an exception by another name."
+    },
+    "domains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domains", "why"],
+      "properties": {
+        "domains": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/name" },
+          "uniqueItems": true
+        },
+        "why": { "$ref": "#/$defs/why" }
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/name" },
+      "uniqueItems": true
+    },
+    "configs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note"],
+      "description": "configs/: the technical configuration the system needs to start. The Base fixes its form (§4.2, R2): every container directly in configs/ groups one kind of configuration, and its domains hang from it.",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What configs/ is for, and that the Base fixes it. The tool writes it, the same in every project."
+        },
+        "map": {
+          "type": "object",
+          "description": "What each container directly in configs/ keeps. Only its sentence: its form is the Base's.",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["does"],
+            "properties": {
+              "does": { "$ref": "#/$defs/does" }
+            }
+          }
+        }
+      }
+    },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note"],
+      "description": "core/: the business logic. The Base fixes all of it, names included (§4.3), but the structures of infra/: the project creates one for each outside resource (§4.3.4), and this map says which resource each one is.",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What core/ is for, and that the Base fixes it. The tool writes it, the same in every project."
+        },
+        "infra": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "infra/, the only part of core/ whose structures the project creates.",
+          "properties": {
+            "map": {
+              "type": "object",
+              "description": "Which outside resource each structure directly in infra/ is. Only its sentence: its form is the Base's.",
+              "propertyNames": { "$ref": "#/$defs/name" },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["does"],
+                "properties": {
+                  "does": { "$ref": "#/$defs/does" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "holds", "map"],
+      "description": "interface/: entry and exit, what talks to whoever uses the system. The project decides its form (R3), and this map is that form. The tool learns it from the project and checks every change against it, on top of the Base.",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What interface/ is for, that the project decides its form, and the recommended form it is based on, if any."
+        },
+        "global": {
+          "$ref": "#/$defs/name",
+          "description": "The container directly in interface/ where the project keeps what is global. injections/ lives directly in it or directly in interface/ (R1, §4.4.3). Without this key, injections/ lives directly in interface/."
+        },
+        "holds": {
+          "$ref": "#/$defs/holds",
+          "description": "The containers directly in interface/."
+        },
+        "map": {
+          "type": "object",
+          "description": "Every container the project creates in interface/, by name. A name means the same everywhere in interface/ (§6.2.1). injections/ is not here: the Base fixes it.",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/container" }
+        }
+      }
+    },
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["does"],
+      "properties": {
+        "element": {
+          "$ref": "#/$defs/name",
+          "description": "Only if the container groups one kind of element: that kind, in singular (views gives view). What hangs directly from it is always an element of that kind, and the kind enters the names as R39 says. Without this key, the container names a thing, like shared or app."
+        },
+        "does": { "$ref": "#/$defs/does" },
+        "holds": {
+          "$ref": "#/$defs/holds",
+          "description": "The containers that can live directly inside: inside each element, if the container groups a kind; inside the container itself, if it names a thing. injections can be one of them, in the global container. Without this key, none: only its own file or its container/ (R4)."
+        },
+        "ownFolders": {
+          "type": "boolean",
+          "description": "Whether each element (or the container itself, if it names a thing) can also have folders of its own, named as the project needs: the sub-views of a view. Without this key, false."
+        }
+      }
+    }
+  }
+}

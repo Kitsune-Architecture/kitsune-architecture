@@ -4,6 +4,8 @@
 /// change, a valid `versions.yaml`, and nothing private in public.
 library;
 
+export 'src/agent.dart';
+export 'src/archive.dart';
 export 'src/checks.dart';
 export 'src/includes.dart';
 export 'src/markdown.dart';

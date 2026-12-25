@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 /// Writes the manifest that freezes a folder of the docs. Run it once, when a
 /// version is archived; after that, the `frozen` check fails if it changes.
 ///
-///     dart run docs_check:freeze ../../docs/es/archive/2.0
+///     dart run docs_check:freeze ../../site/content/es/archive/2.0
 void main(List<String> args) {
   if (args.length != 1 || !Directory(args.single).existsSync()) {
     stderr.writeln('Usage: dart run docs_check:freeze <folder>');
