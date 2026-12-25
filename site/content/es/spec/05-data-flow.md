@@ -83,15 +83,30 @@ abstract final class TrashPolicyRule {
 
 **La forma concreta la pone el lenguaje; lo que Kitsune exige es que no tenga estado.** En Dart, una clase sin instancias con miembros estáticos. En Go, funciones del paquete del dominio. En TypeScript, funciones exportadas del módulo. En un lenguaje sin funciones sueltas, un objeto sin campos. El nombre del archivo y de la unidad principal siguen la regla posicional igual que el resto (`trash_policy_rule` → `TrashPolicyRule`).
 
-**Y el tiempo entra como dato**: una policy que necesita «ahora» lo recibe (`now`), **no lo lee de un reloj**. Leerlo sería un recurso externo, y la haría no determinista.
+**Y el tiempo y el azar entran como dato**: una policy que necesita «ahora» (`now`) o un identificador nuevo lo recibe, o recibe una función que lo da, cuando hacen falta varios. **No lee un reloj, no espera y no sortea**: sería un recurso externo, y la haría no determinista. Un valor que el lenguaje no promete igual en otra ejecución, como el código *hash* de un objeto, también es azar si se guarda o se enseña.
 
 ### 5.2.4 infra/: core/infra/
 
-Implementa el acceso directo a recursos externos: bases de datos, APIs externas, almacenamiento local, etc. El **service use** consulta **infra/** directamente, **infra/** no sabe nada del resto del flujo y devuelve el dato crudo tal como viene de la fuente externa.
+Implementa el acceso directo a recursos externos: bases de datos, APIs externas, almacenamiento local, etc. El **service use** consulta **infra/** directamente, **infra/** no sabe nada del resto del flujo y devuelve el dato crudo tal como viene de la fuente externa: **el dato, nunca aquello de donde sale**.
 
 Sus implementaciones no son fijas: se crean según las necesidades del proyecto, una por cada recurso externo que el sistema utilice. Cada implementación encapsula completamente su tecnología: el resto del sistema no sabe qué motor de base de datos se usa ni qué cliente HTTP.
 
-**Solo infra/ toca un recurso externo** (R51): los archivos, la base de datos, la red, los procesos, el reloj del sistema. Un service use lo pide a **infra/**; nunca lo toca él. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Y lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso: vive en **infra/**, y todos lo consultan ahí.
+**Solo infra/ toca un recurso externo** (R51): los archivos, la base de datos, la red, los procesos, el reloj del sistema, el azar. Un service use lo pide a **infra/**; nunca lo toca él. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Y lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso: vive en **infra/**, y todos lo consultan ahí.
+
+**infra/ no entrega el recurso**: quien lo tiene en la mano ya puede tocarlo, aunque no lo nombre. Lo que entrega es una lista cerrada, y cuenta igual lo que devuelve y lo que pasa a una función que recibe:
+
+- **valores del lenguaje** (textos, números, fechas, bytes), y listas, mapas y registros de ellos;
+- **tipos propios de infra/**, que salen por su barril;
+- **tipos que solo dan el formato de la fuente**, como el de una fila, que el proyecto declara por su nombre (§8.4). Una fila que sabe guardarse o borrarse a sí misma no es un dato: es el recurso;
+- **lo que ya es de quien la llama**: lo que él le da, o lo que devuelve la función que le da, como en una transacción (§5.9).
+
+Vale igual si llega más tarde o de uno en uno, como una respuesta que se espera o un flujo.
+
+**El tipo que recibe las operaciones de un paquete no sale de infra/**, tampoco si las recibe a través de otro: el que hereda de una clase suya, o el que la incorpora, según el lenguaje. Es privado, o su barril no lo re-exporta, y nada de lo que sale lo entrega. Lo que ve un service use es un tipo que solo tiene las operaciones que el proyecto escribió en él. **Y una operación de infra/ dice qué hace; no recibe una orden en el lenguaje del recurso**, como una consulta escrita por quien la llama.
+
+**Medir o esperar un tiempo en core/ también es de infra/**, aunque sea una espera de cero: si un service se rinde a los cinco segundos, el tiempo decide su respuesta, y para probarlo habría que esperarlos. En interface/, una espera es de la pantalla, y un momento sigue siendo de infra/. **El azar que acaba en un dato lo da infra/**; el que solo adorna la pantalla es de la pantalla.
+
+**En core/, todo valor tiene un tipo conocido**, donde el lenguaje los comprueba. Un valor cuyo tipo no se comprueba (en Dart, `dynamic`) deja usar el recurso sin nombrarlo. Uno del que solo se sabe que es un objeto sí se puede entregar, porque para usarlo hay que decir qué es, y dentro va solo lo que permite la lista. Por eso **uses/ no convierte un valor en una función**: sería el recurso, con otro disfraz.
 
 ```dart
 // core/infra/database/app/app_database_infra.dart

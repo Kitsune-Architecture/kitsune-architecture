@@ -1,5 +1,5 @@
 ---
-source_hash: 91ff71dbf950f42c723aa8a3d9fb4a17630dc54182e1881b77a0dc6ff0d8a78b
+source_hash: afa94380ecc9203463dc2a5171edb7fa87978a4ee2a62cded82fce36ef37b06b
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -262,7 +262,7 @@ Toward the source only simple values or a write representation with write fields
 
 ### R33 · The structure of the service use and the consumer is fixed and independent of the technology
 
-Only the internal implementation of the service use methods varies. **Every service use implements a service rule, and only one, and every service rule has at least one service use, and can have several.** The name of a service use ends in the chain of its rule; with several, each one carries in front what sets it apart (§6.3.2). There is nothing else in uses/services/ (§2.3.1). The consumer is even stricter, and it has two types (§2.3): the one-to-one asks for the service rule of its service, and the injection gives it only its service use (R15); it exists if interface/ uses it. The coordinator asks for the service rules of several services, of its domain or of others, and the injection gives it their service uses (R49).
+Only the internal implementation of the service use methods varies. **Every service use implements a service rule, and only one, and every service rule has at least one service use, and can have several.** The name of a service use ends in the chain of its rule; with several, each one carries in front what sets it apart (§6.3.2). **What is public in a service use, besides how it is created, is its contract**: no other operation, nor a field read or changed from outside. Its file only has, besides, private types and functions that help it, and there is nothing else in uses/services/ (§2.3.1). The consumer is even stricter, and it has two types (§2.3): the one-to-one asks for the service rule of its service, and the injection gives it only its service use (R15); it exists if interface/ uses it. The coordinator asks for the service rules of several services, of its domain or of others, and the injection gives it their service uses (R49).
 
 <a id="r34"></a>
 
@@ -376,13 +376,13 @@ It lives only in core/rules/data/ and in core/rules/policies/: it has no service
 
 ### R51 · Only infra/ touches an external resource
 
-The files, the database, the network, the processes and the system clock are only touched by infra/. A service use asks infra/ for them; it never touches them itself, and neither does any other element of core/. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). What several service uses need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
+The files, the database, the network, the processes, the system clock and randomness are only touched by infra/. A service use asks infra/ for them; it never touches them itself, and neither does any other element of core/. **And infra/ does not hand it over**: it gives values, types of its own or format types, never the resource (§5.2.4). **In core/, measuring or waiting for a time also belongs to infra/**, because it decides the response just like a date; in interface/, waiting is its own. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). What several service uses need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
 
 <a id="r52"></a>
 
 ### R52 · A service use receives nothing when it is created
 
-It takes its infra/, its origins, adapters and policies itself, and reads its configuration from configs/: it is the implementation with its technology. Its operations are its methods, and they receive only the data of the task and what another service gives, which a coordinating consumer passes to it (§2.3). It never receives another service. To test it, the resource is replaced in infra/ (§8.3).
+It takes its infra/, its origins, adapters and policies itself, and reads its configuration from configs/: it is the implementation with its technology. Its operations are its methods, and they receive only the data of the task and what another service gives, which a coordinating consumer passes to it (§2.3). It never receives another service. **A private method of its own can receive a piece of infra/**, like the database of another project; an operation of its contract cannot. To test it, the resource is replaced in infra/ (§8.3).
 
 <a id="r53"></a>
 

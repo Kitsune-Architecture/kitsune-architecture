@@ -261,7 +261,7 @@ Hacia la fuente solo viajan valores simples o una representación de escritura c
 
 ### R33 · La estructura del service use y del consumer es fija e independiente de la tecnología
 
-Solo varía la implementación interna de los métodos del service use. **Todo service use implementa un service rule, y uno solo, y todo service rule tiene al menos un service use, y puede tener varios.** El nombre de un service use acaba en la cadena de su rule; con varios, cada uno lleva delante lo que lo distingue (§6.3.2). En uses/services/ no hay otra cosa (§2.3.1). El consumer es aún más estricto, y tiene dos tipos (§2.3): el uno a uno pide el service rule de su service, y el injection le da únicamente su service use (R15); existe si interface/ lo usa. El coordinador pide los service rules de varios services, de su dominio o de otros, y el injection le da sus service uses (R49).
+Solo varía la implementación interna de los métodos del service use. **Todo service use implementa un service rule, y uno solo, y todo service rule tiene al menos un service use, y puede tener varios.** El nombre de un service use acaba en la cadena de su rule; con varios, cada uno lleva delante lo que lo distingue (§6.3.2). **Lo público de un service use, además de cómo se crea, es su contrato**: ninguna otra operación, ni un campo que se lea o se cambie desde fuera. En su archivo solo hay, además, tipos y funciones privados que le ayudan, y en uses/services/ no hay otra cosa (§2.3.1). El consumer es aún más estricto, y tiene dos tipos (§2.3): el uno a uno pide el service rule de su service, y el injection le da únicamente su service use (R15); existe si interface/ lo usa. El coordinador pide los service rules de varios services, de su dominio o de otros, y el injection le da sus service uses (R49).
 
 <a id="r34"></a>
 
@@ -375,13 +375,13 @@ Vive solo en core/rules/data/ y en core/rules/policies/: no tiene service rule n
 
 ### R51 · Solo infra/ toca un recurso externo
 
-Los archivos, la base de datos, la red, los procesos y el reloj del sistema solo los toca infra/. Un service use lo pide a infra/; nunca lo toca él, ni ningún otro elemento de core/. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso, y vive en infra/ (§5.2.4).
+Los archivos, la base de datos, la red, los procesos, el reloj del sistema y el azar solo los toca infra/. Un service use lo pide a infra/; nunca lo toca él, ni ningún otro elemento de core/. **Y infra/ no lo entrega**: da valores, tipos propios suyos o tipos de formato, nunca el recurso (§5.2.4). **En core/, medir o esperar un tiempo también es de infra/**, porque decide la respuesta igual que una fecha; en interface/, esperar es suyo. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso, y vive en infra/ (§5.2.4).
 
 <a id="r52"></a>
 
 ### R52 · Un service use no recibe nada al crearse
 
-Toma él mismo su infra/, sus origins, adapters y policies, y lee su configuración de configs/: es la implementación con su tecnología. Sus operaciones son sus métodos, y reciben solo los datos de la tarea y lo que da otro service, que le pasa un consumer coordinador (§2.3). Nunca recibe otro service. Para probarlo, el recurso se sustituye en infra/ (§8.3).
+Toma él mismo su infra/, sus origins, adapters y policies, y lee su configuración de configs/: es la implementación con su tecnología. Sus operaciones son sus métodos, y reciben solo los datos de la tarea y lo que da otro service, que le pasa un consumer coordinador (§2.3). Nunca recibe otro service. **Un método privado suyo sí puede recibir una pieza de infra/**, como la base de datos de otro proyecto; una operación de su contrato, no. Para probarlo, el recurso se sustituye en infra/ (§8.3).
 
 <a id="r53"></a>
 

@@ -1,5 +1,5 @@
 ---
-source_hash: 1d80200281267135a2c43deeaa846e85e89f8c8e6c72da1307c4af0c852d3ae6
+source_hash: 9c218a6528e50ddb081a20c8133904f1736a1a1cb8721683a036fe43e8bbe654
 title: "3. Containers: The central concept"
 ---
 # 3. Containers: The central concept
@@ -191,6 +191,8 @@ What is in the same container as the importer, or in a container that holds it, 
 - **It should be public and its export is missing**: it is added to its barrel.
 - **The file is not in its place**: it is moved to where it belongs.
 - **It is internal to its container**: it is not used from outside. Whoever needs it uses what the container does expose.
+
+**A part does not import the barrel that contains it**: the barrel imports the part, and each one would depend on the other. That is why a type a part needs is not written in that barrel: it goes to its own file, in the `container/` if there already is one, or in a named container.
 
 The rule holds in all the code of the project, in the three layers (§4.1), with no exception by technology or by environment. The tests are outside (§8.2), and an architecture test watches it (§8.4).
 

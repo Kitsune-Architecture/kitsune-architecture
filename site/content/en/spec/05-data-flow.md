@@ -1,5 +1,5 @@
 ---
-source_hash: 32b01e41950cc93f9a311fc7c054b0331f486647c2eacff6b829bab24a25406f
+source_hash: b9fc0f81019b64c9cedcc5cf204320a8aa12d3b0dea8a48f1c19957ad7761f4b
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -84,15 +84,30 @@ abstract final class TrashPolicyRule {
 
 **The concrete form is set by the language; what Kitsune requires is that it has no state.** In Dart, a class without instances with static members. In Go, functions of the domain package. In TypeScript, functions exported from the module. In a language without free functions, an object without fields. The name of the file and of the main unit follow the positional rule like the rest (`trash_policy_rule` → `TrashPolicyRule`).
 
-**And time comes in as data**: a policy that needs "now" receives it (`now`), **it does not read it from a clock**. Reading it would be an external resource, and would make it non-deterministic.
+**And time and randomness come in as data**: a policy that needs "now" (`now`) or a new identifier receives it, or receives a function that gives it, when several are needed. **It does not read a clock, does not wait and does not draw at random**: that would be an external resource, and would make it non-deterministic. A value the language does not promise to be the same in another run, like the *hash* code of an object, is also randomness if it is saved or shown.
 
 ### 5.2.4 infra/: core/infra/
 
-It implements direct access to external resources: databases, external APIs, local storage, etc. The **service use** queries infra/ directly; infra/ knows nothing about the rest of the flow and returns the raw data exactly as it comes from the external source.
+It implements direct access to external resources: databases, external APIs, local storage, etc. The **service use** queries infra/ directly; infra/ knows nothing about the rest of the flow and returns the raw data exactly as it comes from the external source: **the data, never what it comes from**.
 
 Its implementations are not fixed; they are created according to the needs of the project, one for each external resource the system uses. Each implementation completely encapsulates its technology: the rest of the system does not know which database engine is used or which HTTP client.
 
-**Only infra/ touches an external resource** (R51): the files, the database, the network, the processes, the system clock. A service use asks **infra/** for it; it never touches it itself. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). And what several service uses need to know at once, like which project is open, is also a resource: it lives in **infra/**, and they all consult it there.
+**Only infra/ touches an external resource** (R51): the files, the database, the network, the processes, the system clock, randomness. A service use asks **infra/** for it; it never touches it itself. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). And what several service uses need to know at once, like which project is open, is also a resource: it lives in **infra/**, and they all consult it there.
+
+**infra/ does not hand over the resource**: whoever holds it can already touch it, even without naming it. What it hands over is a closed list, and what it returns counts the same as what it passes to a function it receives:
+
+- **values of the language** (texts, numbers, dates, bytes), and lists, maps and records of them;
+- **types of infra/'s own**, which come out through its barrel;
+- **types that only give the format of the source**, like the one of a row, which the project declares by name (§8.4). A row that can save or delete itself is not data: it is the resource;
+- **what is already the caller's**: what the caller gives it, or what the function given by the caller returns, as in a transaction (§5.9).
+
+It counts the same if it arrives later or one at a time, like a response that is awaited or a stream.
+
+**The type that receives the operations of a package does not leave infra/**, not even if it receives them through another one: the one that inherits from a class of the package, or the one that embeds it, depending on the language. It is private, or its barrel does not re-export it, and nothing that comes out hands it over. What a service use sees is a type that only has the operations the project wrote in it. **And an operation of infra/ says what it does; it does not receive an order in the language of the resource**, like a query written by the caller.
+
+**Measuring or waiting for a time in core/ also belongs to infra/**, even a wait of zero: if a service gives up after five seconds, time decides its response, and testing it would mean waiting for them. In interface/, a wait belongs to the screen, and a moment still belongs to infra/. **Randomness that ends up in a piece of data is given by infra/**; the one that only decorates the screen belongs to the screen.
+
+**In core/, every value has a known type**, where the language checks them. A value whose type is not checked (in Dart, `dynamic`) lets the resource be used without naming it. One of which only being an object is known can be handed over, because using it requires saying what it is, and inside it goes only what the list allows. That is why **uses/ does not turn a value into a function**: it would be the resource, in another disguise.
 
 ```dart
 // core/infra/database/app/app_database_infra.dart

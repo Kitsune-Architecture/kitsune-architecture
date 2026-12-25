@@ -1,5 +1,5 @@
 ---
-source_hash: 5dc36eba3365d833df4e9d9a4df3768ab28cc8ee00b6c5e705dd8221db19ad9e
+source_hash: b2a86da66ac7bfcdfb3d80cae9fe14230b79f5f63d252b9d0bd495cda1d9714f
 title: "Stage 5 · Real time and atomic delete"
 version: "1.0"
 spec: "3.0"
@@ -112,11 +112,15 @@ Deleting a project has to delete its tasks, and **both things have to happen tog
 ```dart
 /// Elimina un proyecto y sus tareas de forma atómica (transacción).
 /// Devuelve el número de proyectos eliminados (0 o 1).
-Future<int> deleteProjectCascade(int id) => transaction(() async {
-  await (delete(tasks)..where((t) => t.projectId.equals(id))).go();
-  return (delete(projects)..where((t) => t.id.equals(id))).go();
+Future<int> deleteProjectCascade(int id) => _drift.transaction(() async {
+  await (_drift.delete(
+    _drift.tasks,
+  )..where((t) => t.projectId.equals(id))).go();
+  return (_drift.delete(_drift.projects)..where((t) => t.id.equals(id))).go();
 });
 ```
+
+**`_drift` is the database of the package, and it is private**: it inherits all its operations, so it does not leave `infra/` ([§5.2.4](../../../spec/05-data-flow.md#524-infra-coreinfra)). The service only sees the ones written in `AppDatabaseInfra`.
 
 The service uses it like any other operation, inside its error boundary. Before that it checks the backup it receives, which is what the next section tells:
 

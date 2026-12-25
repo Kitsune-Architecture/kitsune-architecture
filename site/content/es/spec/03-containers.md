@@ -191,6 +191,8 @@ Lo que está en el mismo contenedor que quien importa, o en un contenedor que lo
 - **El archivo no está en su sitio**: se mueve adonde le toca.
 - **Es interno de su contenedor**: no se usa desde fuera. Quien lo necesita usa lo que el contenedor sí expone.
 
+**Una parte no importa el barril que la contiene**: el barril la importa a ella, y cada uno dependería del otro. Por eso, un tipo que necesita una parte no se escribe en ese barril: sale a su propio archivo, en el `container/` si ya lo hay, o en un contenedor con nombre.
+
 La regla vale en todo el código del proyecto, en las tres capas (§4.1), sin excepción por tecnología ni por entorno. Las pruebas quedan fuera (§8.2), y una prueba de arquitectura la vigila (§8.4).
 
 > [!NOTE]

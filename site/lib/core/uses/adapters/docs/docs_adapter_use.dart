@@ -1,3 +1,4 @@
+import 'package:kitsune_site/core/infra/infra_core.dart';
 import 'package:kitsune_site/core/rules/rules_core.dart';
 import 'package:kitsune_site/core/uses/origins/origins_uses.dart';
 import 'package:path/path.dart' as p;
@@ -31,16 +32,24 @@ class DocsAdapterUse {
       specs: specs,
       implementations: [
         for (final i in origin.implementations)
-          _implementation(i, [
-            for (final a in i.archived as Iterable) _implementation(a, []),
-          ], draft: i.draft == null ? null : _implementation(i.draft, [])),
+          _implementation(
+            i,
+            [for (final a in i.archived) _implementation(a, [])],
+            draft: switch (i.draft) {
+              null => null,
+              final d => _implementation(d, []),
+            },
+          ),
       ],
       agents: switch (origin.agents) {
         null => null,
         final a => _implementation(
           a,
           [],
-          draft: a.draft == null ? null : _implementation(a.draft, []),
+          draft: switch (a.draft) {
+            null => null,
+            final d => _implementation(d, []),
+          },
         ),
       },
       pages: {
@@ -51,28 +60,25 @@ class DocsAdapterUse {
   }
 
   static ImplementationDocsDataRule _implementation(
-    dynamic i,
+    EditionDocsFilesInfra i,
     List<ImplementationDocsDataRule> archived, {
     ImplementationDocsDataRule? draft,
   }) => ImplementationDocsDataRule.fromParts(
-    name: i.name as String,
-    path: i.path as String?,
-    version: i.version as String,
-    spec: i.spec as String,
-    agent: i.agent as String?,
+    name: i.name,
+    path: i.path,
+    version: i.version,
+    spec: i.spec,
+    agent: i.agent,
     tutorials: [
-      for (final t in i.tutorials as Iterable)
-        TutorialDocsDataRule.fromParts(
-          name: t.name as String,
-          path: t.path as String,
-        ),
+      for (final t in i.tutorials)
+        TutorialDocsDataRule.fromParts(name: t.name, path: t.path),
     ],
     archived: archived,
     // The same folder says an earlier version or a draft.
-    archivedIn: i.isDraft as bool ? '' : i.root as String,
+    archivedIn: i.isDraft ? '' : i.root,
     draft: draft,
-    draftIn: i.isDraft as bool ? i.root as String : '',
-    stage: i.stage as String?,
+    draftIn: i.isDraft ? i.root : '',
+    stage: i.stage,
   );
 
   static PageDocsDataRule _page(

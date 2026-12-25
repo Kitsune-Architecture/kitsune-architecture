@@ -1,5 +1,5 @@
 ---
-source_hash: 5f60fec27c9e61d2605553279c806c9162e5779a7751375b79426c1e0be71865
+source_hash: 12787120ffbad375ba5a3dd6255f46f680dbc85af6f9e2c01363d1c9c2002e9e
 title: "Adopting Kitsune in an existing project"
 spec: "3.0"
 ---
@@ -77,7 +77,7 @@ spec: "3.0"
 ## 4. The tests, with the list full
 
 1. **Add the architecture tests** of the Base ([§8.4](../spec/08-testing.md#84-architecture-tests)) and those recommended by the form it follows, if it follows one, and **run them over the code as it is**. In Dart they are not written: Kitsune's tool, `kitsune_check_dart`, brings them, and reads the code, the map and the lists of `kitsune.json`.
-2. **What fails goes into the list of exceptions**, `exceptions` in `kitsune.json`, file by file, each entry **with the block that will solve it** (`resolvedBy`). The tests pass green **with the list full**.
+2. **What fails goes into the list of exceptions**, `exceptions` in `kitsune.json`, by rule and file, each group **with the block that will solve it** (`resolvedBy`). The tests pass green **with the list full**.
 3. **From that moment the list cannot grow** (§8.4): a new fault turns the tests red. **What is new is born complying**, even if it lives next to the old.
 
 **What is declared is not an exception.** A package with its layer, a domain of the kernel, a coordinating consumer with the domains it uses or an atomic case go in their own lists, because the Base allows them if they are declared. Declaring is deciding: each one carries its reason, and is reviewed like any other design decision.
@@ -86,9 +86,13 @@ spec: "3.0"
 
 **The list has its own work that empties it, split into blocks**, and the project's document says which are left.
 
-**A block is a whole domain, from the bottom up**: its data rules, its policies and its contracts in `core/rules/`, what it reads in `infra/`, its origin, its adapter and its service in `core/uses/`, its injection in **injections/**, and then the part of `interface/` that uses it. **Why this way**: the interface cannot move to Kitsune before the core it consumes, and at the end of each block **the application works** and one domain is whole. Start with the domain that depends least on the others; the *shared kernel*, first.
+**What is mechanical goes first, and by type**: what is fixed the same way in the whole project without thinking about each case, like the names, the barrels or the form of a constructor. Also **what does not admit exceptions**, which the tool points out. The rest goes by domains.
+
+**After that, a block is a whole domain, from the bottom up**: its data rules, its policies and its contracts in `core/rules/`, what it reads in `infra/`, its origin, its adapter and its service in `core/uses/`, its injection in **injections/**, and then the part of `interface/` that uses it. **Why this way**: the interface cannot move to Kitsune before the core it consumes, and at the end of each block **the application works** and one domain is whole. Start with the domain that depends least on the others; the *shared kernel*, first.
 
 **In between**, each work that touches a part can take its own out of the list. But **one does not wait for that**: the blocks move on their own.
+
+**Inside a block, first the faults that cover up others** ([§8.4](../spec/08-testing.md#84-architecture-tests)): a field that keeps the clock, or a method that receives the resource.
 
 **An exception that no longer occurs also makes the tests fail**, so it is deleted as soon as it is solved: the list always says what is really missing. **When a rule runs out of exceptions, it watches the whole project**: any fault turns it red. **When the list is empty, the adoption is over**, and the project is a Kitsune project like any other.
 

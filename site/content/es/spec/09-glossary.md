@@ -110,7 +110,7 @@ Subtipo de ResponseRule\<T> que representa una operación fallida. Envuelve un f
 
 ### infra/
 
-Contenedor fijo de core/ que implementa el acceso a recursos externos: bases de datos, APIs externas, almacenamiento seguro. Es la única parte del sistema que accede directamente a estos recursos, incluidos los archivos y el reloj del sistema (R51). Solo los Service Uses acceden a infra/: ningún otro elemento del sistema la conoce. Sus estructuras se crean según las necesidades del proyecto.
+Contenedor fijo de core/ que implementa el acceso a recursos externos: bases de datos, APIs externas, almacenamiento seguro. Es la única parte del sistema que accede directamente a estos recursos, incluidos los archivos, el reloj del sistema y el azar (R51), y no los entrega: da valores, tipos suyos o tipos de formato. Solo los Service Uses acceden a infra/: ningún otro elemento del sistema la conoce. Sus estructuras se crean según las necesidades del proyecto.
 
 *Ver también: core/, Service Use. Capítulo [4](04-structure.md).*
 

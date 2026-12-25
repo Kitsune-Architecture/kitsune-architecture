@@ -19,7 +19,7 @@
       "type": "string",
       "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
       "default": "en",
-      "description": "The language of the project, by its code (en, es…). English if it is missing. It is the language of the sentences of this file (every note, every does and every reason), of the comments and the documentation of the code, and of what the project leaves in its history: the commit messages, the names of the branches and the pull requests. It does not change the names of the code, and it is not the language the product speaks. Whoever writes in the project, a person or an agent, writes in this language; the tool does not guess the language of a sentence."
+      "description": "The language of the project, by its code (en, es…). English if it is missing. It is the language of the sentences of this file (every note, every does and every reason), of the comments and the documentation of the code, and of what the project leaves in its history: the commit messages, the names of the branches and the pull requests. The history before the project adopted Kitsune is not rewritten. It does not change the names of the code, and it is not the language the product speaks. Whoever writes in the project, a person or an agent, writes in this language; the tool does not guess the language of a sentence."
     },
     "note": {
       "type": "string",
@@ -43,13 +43,16 @@
           },
           "resource": {
             "type": "boolean",
-            "description": "Whether it touches an outside resource: a connection, a file, the network, a process, the clock. Then only infra/ uses it (R51), except the libraries of format. Without this key, false."
+            "description": "Whether it touches an outside resource: a connection, a file, the network, a process, the clock, randomness. Then only infra/ uses it, and does not hand it over (R51), except the names of format. Without this key, false."
           },
           "format": {
-            "type": "array",
-            "items": { "type": "string", "minLength": 1 },
-            "uniqueItems": true,
-            "description": "Only with resource: true. The libraries of the package that only give the format of the source, such as the types of its rows, each one by its path inside the package. core/uses/ may import them too: a service use, an origin or an adapter knows the format, never what opens the connection. rules/, where the service rule lives, may not (R31)."
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
+            "description": "Only with resource: true. The names of the package that only give the format of the source, such as the type of a row: each library, by its path inside the package → its names. By name, because the same library can also bring what opens the connection. core/uses/ may use these names and no others, and infra/ may hand them over (§5.2.4). rules/, where the service rule lives, may use none (R31)."
           },
           "why": { "$ref": "#/$defs/why" }
         }
@@ -97,16 +100,29 @@
     },
     "exceptions": {
       "type": "array",
-      "description": "The known faults (§8.4), each one with the work that will fix it. The list can only shrink: a new fault fails, and an exception that no longer happens fails too, so it is deleted.",
+      "description": "The known faults (§8.4), grouped by rule and file, each group with the work that will fix it. The list can only shrink: a new fault fails, and an exception that no longer happens fails too, so it is deleted.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rule", "file", "what", "resolvedBy"],
+        "required": ["rule", "file", "resolvedBy", "faults"],
         "properties": {
           "rule": { "type": "string", "minLength": 1, "description": "The id of the rule, as the check prints it (R13)." },
           "file": { "type": "string", "minLength": 1, "description": "The file, as the fault names it." },
-          "what": { "type": "string", "minLength": 1, "description": "What the fault says, as the rule writes it." },
-          "resolvedBy": { "type": "string", "minLength": 1, "description": "The work that will fix it." }
+          "resolvedBy": { "type": "string", "minLength": 1, "description": "The work that will fix them." },
+          "faults": {
+            "type": "array",
+            "description": "The faults of that rule in that file, as the check prints them. Not by line: a line changes when other code moves.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["what"],
+              "properties": {
+                "in": { "type": "string", "minLength": 1, "description": "Where it is inside the file, such as Class.member. Without it, the fault is of the whole file." },
+                "what": { "type": "string", "minLength": 1, "description": "The instruction, or what the rule says: what fails, what is asked of it on the spot and what it is given to." },
+                "count": { "type": "integer", "minimum": 2, "description": "How many times the same instruction is in the same place. Without it, once." }
+              }
+            }
+          }
         }
       }
     },

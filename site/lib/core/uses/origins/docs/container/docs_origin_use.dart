@@ -14,12 +14,12 @@ final class DocsOriginUse {
 
   final List<String> languages;
   final String? current;
-  final List<SpecVersionOrStubbed> specs;
-  final List<EditionOrStubbed> implementations;
+  final List<SpecDocsFilesInfra> specs;
+  final List<EditionDocsFilesInfra> implementations;
 
   /// Kitsune with agents, if `versions.yaml` declares it.
-  final EditionOrStubbed? agents;
+  final EditionDocsFilesInfra? agents;
 
   /// Language → path inside its content → the document read.
-  final Map<String, Map<String, MarkdownDocOrStubbed>> pages;
+  final Map<String, Map<String, PageDocsFilesInfra>> pages;
 }

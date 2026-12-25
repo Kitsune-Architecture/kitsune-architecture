@@ -1,5 +1,5 @@
 ---
-source_hash: aee538afec7bbcad0b73bc130a2919b84df8870fa3d71b7daf4ce6feccb1fd27
+source_hash: 29a2dfcb39673b1a028c850dac7d4fb0e517dc1da754490e3037ba4fed46325a
 title: "2. Architecture Principles"
 ---
 # 2. Architecture Principles
@@ -103,7 +103,10 @@ The structure of the service use is a fixed standard, independent of the technol
 
 Every service use looks the same: it implements its service rule, holds as fields the infrastructures it needs, each method returns ResponseRule\<T>, the capture and translation of errors happens at its boundary, and the mapping from the external data is done with origin and adapter. Whether there is a database, an API, or any other technology behind it, the outer form of the service use is identical.
 
-- **One contract, one or several implementations.** Every service use implements a service rule, and only one; every service rule has at least one service use, and can have several, one for each implementation (§2.1.2, §2.1.3, R33). The consumer does not know which one it receives. There are no classes in `uses/services/` that are not a service use.
+- **One contract, one or several implementations.** Every service use implements a service rule, and only one; every service rule has at least one service use, and can have several, one for each implementation (§2.1.2, §2.1.3, R33). The consumer does not know which one it receives.
+- **What is public is the contract.** A service use has no public operation that is not in its service rule, nor a field read or changed from outside (R33): what is outside the contract can only be used by whoever knows the implementation (R15). Its file has nothing else public.
+- **A private type can help it**, in its same file (§6.3.2). It is not used outside it, it does not carry the suffix of an element, it does not touch a resource (R51) nor create the universal response (R29), and what decides the business belongs to a policy (R41). **It does a single thing**: from outside it, at most one operation of its own is called, even if it is private, and the service creates it where it uses it and does not keep it. One that chooses among several jobs depending on what it receives does several things. **If it does more than one, it is a service, with its contract.** A private function can also help it.
+- **There is nothing else in `uses/services/`**, not even what adds operations to a type from outside it (in Dart, an extension or a *mixin*): over raw data, it belongs to the adapter; over a data rule, to itself or to a policy; over the service itself, it is a private method of its own.
 - **With several, each one carries in front what sets it apart**: `PrimaryTasksServiceUse` and `BackupTasksServiceUse` both implement `TasksServiceRule`, and neither is called `TasksServiceUse`. That name, the chain of its rule with nothing in front, belongs to a service with a single implementation (§6.3.2).
 - **One task or several.** A service can do a single task or several tasks of its domain: the project decides. With a single service, the domain has `DocumentsServiceRule` and `DocumentsServiceUse`. If it is split, each service has its contract and its implementation, and carries in front what it does: `FetchDocumentsServiceRule` and `FetchDocumentsServiceUse`, in the container of the domain.
 - **Its operations are its methods**, and it is in them that the parameters come in: the data of the task, and what only another service can give.

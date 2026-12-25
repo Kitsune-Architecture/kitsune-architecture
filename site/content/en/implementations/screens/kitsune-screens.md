@@ -1,5 +1,5 @@
 ---
-source_hash: 11086b3535d01eab49a372eebf836d675e046223dc5fc526f47c5f9c2eb6953d
+source_hash: 32feff17765d0dcf0e90e4fab03297ed0c2257b16588b510bb4aab72dc4bd22e
 title: "Kitsune for screens"
 version: "1.0"
 spec: "3.0"
@@ -242,6 +242,7 @@ shared/components/button/                ← way 2
 - **State and data, in the logic.** One piece changes them and the other reads them. **What lives and dies with the piece** (a controller, a focus, a half-done gesture) **stays in it**; the data that has to outlive it, like the position to go back to when returning to the screen, goes to the logic.
 - **What is painted in several places, in a component**, which receives through parameters what it shows and, as functions, what happens on press. Whoever places it reads the logic and passes it on. **If the shared piece reads the logic, it is split**: what it paints goes to the component, and what it reads stays with whoever places it.
 - **A name, a list, a constant or a calculation, in a helper** (case F1), never in a static member of a piece (case F15) **nor loose in the file of a view** (case F17). **A piece has no public statics, except its entrance**: what builds it, like the `open` of a dialog. **And what a view declares loose, outside a class, if public, is a piece or an entrance**: a function that paints or that carries its level, or the one that opens its dialog. What only it uses is private, even if a test reads it.
+- **The type a view uses to pass data to its sub-views, in its own file**, in the `container/` of the view or in a folder of its own: a sub-view does not import the file of the view that contains it (§3.3.3 of the Base).
 - **Only the owner composes**: the view places its sub-views, the sub-view its parts, and the page, its views; the shared view of a screen is placed by those who share it (case F2); the destination of a navigation is placed by the page (case F8). **A sub-view does not place another, not even its main one**, nor from the file of the view, where both live: there the view composes. **And the view places sub-views, not parts**: a part belongs to its sub-view. **Nor is it composed some other way**: a function of one scope that puts its pieces in the list of another also places them there (case F17), and that is done by whoever composes.
 - **Nothing is mixed in** (case F16): what the states of two views repeat does not go to a behavior both inherit or mix in, because that way they know each other without naming each other, and what it paints and reads has neither level nor owner. **It is shared out like the rest**: the actions and what follows a gesture, to the logic, also what has to outlive the row where it started; what is painted in both, to a component; and what lives with each piece (its focus, what it shows), in each one. **It is not a helper either**: a helper does not read state.
 

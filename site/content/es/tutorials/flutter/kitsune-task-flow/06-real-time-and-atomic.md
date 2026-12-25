@@ -111,11 +111,15 @@ Borrar un proyecto tiene que borrar sus tareas, y **las dos cosas tienen que pas
 ```dart
 /// Elimina un proyecto y sus tareas de forma atómica (transacción).
 /// Devuelve el número de proyectos eliminados (0 o 1).
-Future<int> deleteProjectCascade(int id) => transaction(() async {
-  await (delete(tasks)..where((t) => t.projectId.equals(id))).go();
-  return (delete(projects)..where((t) => t.id.equals(id))).go();
+Future<int> deleteProjectCascade(int id) => _drift.transaction(() async {
+  await (_drift.delete(
+    _drift.tasks,
+  )..where((t) => t.projectId.equals(id))).go();
+  return (_drift.delete(_drift.projects)..where((t) => t.id.equals(id))).go();
 });
 ```
+
+**`_drift` es la base del paquete, y es privada**: hereda todas sus operaciones, así que no sale de `infra/` ([§5.2.4](../../../spec/05-data-flow.md#524-infra-coreinfra)). El service solo ve las que están escritas en `AppDatabaseInfra`.
 
 El service la usa como cualquier otra operación, dentro de su frontera de error. Antes comprueba la copia que le llega, que es lo que cuenta la sección siguiente:
 

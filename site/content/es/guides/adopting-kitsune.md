@@ -76,7 +76,7 @@ spec: "3.0"
 ## 4. Las pruebas, con la lista llena
 
 1. **Se añaden las pruebas de arquitectura** de la Base ([§8.4](../spec/08-testing.md#84-pruebas-de-arquitectura)) y las que recomiende la forma que sigue, si sigue una, y **se ejecutan sobre el código tal como está**. En Dart no se escriben: las trae la herramienta de Kitsune, `kitsune_check_dart`, que lee el código, el mapa y las listas de `kitsune.json`.
-2. **Lo que falla entra en la lista de excepciones**, `exceptions` de `kitsune.json`, archivo por archivo, cada entrada **con el bloque que la resolverá** (`resolvedBy`). Las pruebas pasan en verde **con la lista llena**.
+2. **Lo que falla entra en la lista de excepciones**, `exceptions` de `kitsune.json`, por regla y archivo, cada grupo **con el bloque que la resolverá** (`resolvedBy`). Las pruebas pasan en verde **con la lista llena**.
 3. **Desde ese momento la lista no puede crecer** (§8.4): una falta nueva pone las pruebas en rojo. **Lo nuevo nace cumpliendo**, aunque viva al lado de lo viejo.
 
 **Lo que se declara no es una excepción.** Un paquete con su capa, un dominio del kernel, un consumer coordinador con los dominios que usa o un caso atómico van en sus propias listas, porque la Base los permite si se declaran. Declarar es decidir: cada uno lleva su porqué, y se revisa como cualquier otra decisión de diseño.
@@ -85,9 +85,13 @@ spec: "3.0"
 
 **La lista tiene su propio trabajo que la vacía, partido en bloques**, y el documento del proyecto dice cuáles faltan.
 
-**Un bloque es un dominio entero, de abajo arriba**: sus data rules, sus policies y sus contratos en `core/rules/`, lo que lee en `infra/`, su origin, su adapter y su service en `core/uses/`, su injection en **injections/**, y después la parte de `interface/` que lo usa. **Por qué así**: la interfaz no puede pasar a Kitsune antes que el núcleo que consume, y al terminar cada bloque **la aplicación funciona** y un dominio está entero. Empieza por el dominio que menos dependa de los demás; el *shared kernel*, el primero.
+**Lo mecánico va primero, y por tipo**: lo que se corrige igual en todo el proyecto sin pensar cada caso, como los nombres, los barriles o la forma de un constructor. También **lo que no admite excepciones**, que la herramienta señala. Lo demás va por dominios.
+
+**Después, un bloque es un dominio entero, de abajo arriba**: sus data rules, sus policies y sus contratos en `core/rules/`, lo que lee en `infra/`, su origin, su adapter y su service en `core/uses/`, su injection en **injections/**, y después la parte de `interface/` que lo usa. **Por qué así**: la interfaz no puede pasar a Kitsune antes que el núcleo que consume, y al terminar cada bloque **la aplicación funciona** y un dominio está entero. Empieza por el dominio que menos dependa de los demás; el *shared kernel*, el primero.
 
 **Entre medias**, cada trabajo que toque una parte puede sacar lo suyo de la lista. Pero **no se espera a eso**: los bloques avanzan por su cuenta.
+
+**Dentro de un bloque, primero las faltas que tapan a otras** ([§8.4](../spec/08-testing.md#84-pruebas-de-arquitectura)): un campo que guarda el reloj, o un método que recibe el recurso.
 
 **Una excepción que ya no ocurre también hace fallar las pruebas**, así que se borra en cuanto se resuelve: la lista dice siempre lo que falta de verdad. **Cuando una regla se queda sin excepciones, vigila todo el proyecto**: cualquier falta la pone en rojo. **Cuando la lista se vacía, la adopción ha terminado**, y el proyecto es un proyecto Kitsune como cualquier otro.
 

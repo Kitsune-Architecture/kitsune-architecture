@@ -32,9 +32,7 @@ final class ExtensionRouterApp implements PageExtension {
     // The anchors of a page of the content come from core/ with the page;
     // a page written in code (a home) has none, and its headings get the
     // same anchor GitHub would give them.
-    final slugs = [
-      for (final h in site.page(lang, path)?.headings ?? const []) h.slug,
-    ];
+    final slugs = [...?site.page(lang, path)?.headings.map((h) => h.slug)];
     final headings = <ElementNode>[];
     _collectHeadings(nodes, headings);
     final useSlugs = slugs.length == headings.length;
