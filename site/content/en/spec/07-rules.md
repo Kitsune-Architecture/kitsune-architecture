@@ -1,5 +1,5 @@
 ---
-source_hash: f6fe277d5be4365fc98d2ee91471e2bd2bac92f0a4c3b9534bd8127f629efd3e
+source_hash: 91ff71dbf950f42c723aa8a3d9fb4a17630dc54182e1881b77a0dc6ff0d8a78b
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -250,7 +250,7 @@ The taxonomy has five base types: not found, validation, conflict, unauthorized 
 
 ### R31 · The origin may know its source; the adapter is the firewall
 
-**rules/ is what the system protects.** The data rules, the policies, the contracts and the consumers never know the framework, nor a data library, nor the platform: they only use the language and pure packages, which touch neither data nor platform. **uses/ and infra/ are the implementation of those contracts with a technology**: they know the database, the network or the library the project chose, in the services too. The origins are boundary DTOs and may couple to the source they read; the adapter turns what comes from it into data rules (R24). **Changing technology is redoing infra/ and uses/**: rules/ and interface/ do not notice. Each outside package goes in the layer of its work (§4.5). **rules/ does not read configs/ either**: a rule that reads the environment would decide differently in each deployment. If it needs a configuration value, the service passes it (R52, R55).
+**rules/ is what the system protects.** The data rules, the policies, the contracts and the consumers never know the framework, nor a data library, nor the platform: they only use the language and pure packages, which touch neither data nor platform. **uses/ and infra/ are the implementation of those contracts with a technology**: they know the database, the network or the library the project chose, in the service uses too. The origins are boundary DTOs and may couple to the source they read; the adapter turns what comes from it into data rules (R24). **Changing technology is redoing infra/ and uses/**: rules/ and interface/ do not notice. Each outside package goes in the layer of its work (§4.5). **rules/ does not read configs/ either**: a rule that reads the environment would decide differently in each deployment. If it needs a configuration value, the service passes it (R52, R55).
 
 <a id="r32"></a>
 
@@ -376,7 +376,7 @@ It lives only in core/rules/data/ and in core/rules/policies/: it has no service
 
 ### R51 · Only infra/ touches an external resource
 
-The files, the database, the network, the processes and the system clock are only touched by infra/. A service asks infra/ for them; it never touches them itself, and neither does any other element of core/. What an origin or an adapter knows of its source, like the type of a row, is its format, not the resource (§5.4). What several services need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
+The files, the database, the network, the processes and the system clock are only touched by infra/. A service use asks infra/ for them; it never touches them itself, and neither does any other element of core/. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). What several service uses need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
 
 <a id="r52"></a>
 

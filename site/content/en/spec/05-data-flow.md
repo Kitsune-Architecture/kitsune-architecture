@@ -1,5 +1,5 @@
 ---
-source_hash: 0ff649e1d5b4b0132c313f68be0676ee4da3c519dceaad88dae5656b1aa00e41
+source_hash: 32b01e41950cc93f9a311fc7c054b0331f486647c2eacff6b829bab24a25406f
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -92,7 +92,7 @@ It implements direct access to external resources: databases, external APIs, loc
 
 Its implementations are not fixed; they are created according to the needs of the project, one for each external resource the system uses. Each implementation completely encapsulates its technology: the rest of the system does not know which database engine is used or which HTTP client.
 
-**Only infra/ touches an external resource** (R51): the files, the database, the network, the processes, the system clock. A service asks **infra/** for it; it never touches it itself. What an origin or an adapter knows of its source, like the type of a row, is its format, not the resource (§5.4). And what several services need to know at once, like which project is open, is also a resource: it lives in **infra/**, and they all consult it there.
+**Only infra/ touches an external resource** (R51): the files, the database, the network, the processes, the system clock. A service use asks **infra/** for it; it never touches it itself. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). And what several service uses need to know at once, like which project is open, is also a resource: it lives in **infra/**, and they all consult it there.
 
 ```dart
 // core/infra/database/app/app_database_infra.dart

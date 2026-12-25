@@ -43,7 +43,13 @@
           },
           "resource": {
             "type": "boolean",
-            "description": "Whether it touches an outside resource: a connection, a file, the network, a process, the clock. Then only infra/ uses it (R51). Without this key, false."
+            "description": "Whether it touches an outside resource: a connection, a file, the network, a process, the clock. Then only infra/ uses it (R51), except the libraries of format. Without this key, false."
+          },
+          "format": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true,
+            "description": "Only with resource: true. The libraries of the package that only give the format of the source, such as the types of its rows, each one by its path inside the package. core/uses/ may import them too: a service use, an origin or an adapter knows the format, never what opens the connection. rules/, where the service rule lives, may not (R31)."
           },
           "why": { "$ref": "#/$defs/why" }
         }

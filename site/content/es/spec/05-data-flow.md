@@ -91,7 +91,7 @@ Implementa el acceso directo a recursos externos: bases de datos, APIs externas,
 
 Sus implementaciones no son fijas: se crean según las necesidades del proyecto, una por cada recurso externo que el sistema utilice. Cada implementación encapsula completamente su tecnología: el resto del sistema no sabe qué motor de base de datos se usa ni qué cliente HTTP.
 
-**Solo infra/ toca un recurso externo** (R51): los archivos, la base de datos, la red, los procesos, el reloj del sistema. Un service lo pide a **infra/**; nunca lo toca él. Lo que un origin o un adapter conoce de su fuente, como el tipo de una fila, es su formato, no el recurso (§5.4). Y lo que varios services necesitan saber a la vez, como qué proyecto está abierto, también es un recurso: vive en **infra/**, y todos lo consultan ahí.
+**Solo infra/ toca un recurso externo** (R51): los archivos, la base de datos, la red, los procesos, el reloj del sistema. Un service use lo pide a **infra/**; nunca lo toca él. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Y lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso: vive en **infra/**, y todos lo consultan ahí.
 
 ```dart
 // core/infra/database/app/app_database_infra.dart

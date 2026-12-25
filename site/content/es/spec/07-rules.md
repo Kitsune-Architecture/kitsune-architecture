@@ -249,7 +249,7 @@ La taxonomía tiene cinco tipos base: no encontrado, validación, conflicto, no 
 
 ### R31 · El origin puede conocer su fuente; el adapter es el firewall
 
-**rules/ es lo que el sistema protege.** Los data rules, las policies, los contratos y los consumers jamás conocen el framework, ni una librería de datos, ni la plataforma: solo usan el lenguaje y paquetes puros, que no tocan datos ni plataforma. **uses/ e infra/ son la implementación de esos contratos con una tecnología**: conocen la base de datos, la red o la librería que el proyecto eligió, también en los services. Los origins son DTO de frontera y pueden acoplarse a la fuente que leen; el adapter convierte lo que viene de ella en data rules (R24). **Cambiar de tecnología es rehacer infra/ y uses/**: rules/ e interface/ no se enteran. Cada paquete de fuera va en la capa de su trabajo (§4.5). **rules/ tampoco lee configs/**: una regla que lee el entorno decidiría distinto en cada despliegue. Si necesita un valor de configuración, el service se lo pasa (R52, R55).
+**rules/ es lo que el sistema protege.** Los data rules, las policies, los contratos y los consumers jamás conocen el framework, ni una librería de datos, ni la plataforma: solo usan el lenguaje y paquetes puros, que no tocan datos ni plataforma. **uses/ e infra/ son la implementación de esos contratos con una tecnología**: conocen la base de datos, la red o la librería que el proyecto eligió, también en los service uses. Los origins son DTO de frontera y pueden acoplarse a la fuente que leen; el adapter convierte lo que viene de ella en data rules (R24). **Cambiar de tecnología es rehacer infra/ y uses/**: rules/ e interface/ no se enteran. Cada paquete de fuera va en la capa de su trabajo (§4.5). **rules/ tampoco lee configs/**: una regla que lee el entorno decidiría distinto en cada despliegue. Si necesita un valor de configuración, el service se lo pasa (R52, R55).
 
 <a id="r32"></a>
 
@@ -375,7 +375,7 @@ Vive solo en core/rules/data/ y en core/rules/policies/: no tiene service rule n
 
 ### R51 · Solo infra/ toca un recurso externo
 
-Los archivos, la base de datos, la red, los procesos y el reloj del sistema solo los toca infra/. Un service lo pide a infra/; nunca lo toca él, ni ningún otro elemento de core/. Lo que un origin o un adapter conoce de su fuente, como el tipo de una fila, es su formato, no el recurso (§5.4). Lo que varios services necesitan saber a la vez, como qué proyecto está abierto, también es un recurso, y vive en infra/ (§5.2.4).
+Los archivos, la base de datos, la red, los procesos y el reloj del sistema solo los toca infra/. Un service use lo pide a infra/; nunca lo toca él, ni ningún otro elemento de core/. **Lo que un elemento de uses/ conoce de su fuente es su formato, no el recurso** (§5.4): el tipo de una fila que lee un origin, o el de un valor que escribe un service use. **Abrir la conexión sí es tocar el recurso. El service rule no conoce ni una cosa ni la otra**: es el contrato, vive en rules/ y solo usa paquetes puros (R31). Lo que varios service uses necesitan saber a la vez, como qué proyecto está abierto, también es un recurso, y vive en infra/ (§5.2.4).
 
 <a id="r52"></a>
 
