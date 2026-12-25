@@ -3,7 +3,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart'
     show TableOfContents, TocEntry;
 import 'package:kitsune_site/configs/configs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/container/entries_sub_view_toc_doc_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/entries/entries_toc_doc_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The headings of the page, to jump to them.
@@ -17,11 +17,15 @@ class TocViewDocDocs extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    List<EntryTocDocDocs> entries(List<TocEntry> list) => [
+    List<LinkEntriesTocDocDocs> entries(List<TocEntry> list) => [
       for (final e in list)
-        EntryTocDocDocs(id: e.id, text: e.text, children: entries(e.children)),
+        LinkEntriesTocDocDocs(
+          id: e.id,
+          text: e.text,
+          children: entries(e.children),
+        ),
     ];
-    return EntriesSubViewTocDocDocs(
+    return EntriesTocDocDocs(
       title: texts[lang]!['onThisPage']!,
       entries: entries(toc?.entries ?? const []),
     );

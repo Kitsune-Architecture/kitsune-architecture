@@ -1,7 +1,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_site/configs/configs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/components/components_home.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/components/components_home_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -39,8 +39,8 @@ class LevelWelcomeHomeDocs {
 /// another by themselves while they are on screen. Without the browser's
 /// code they are all shown, in order.
 @client
-class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
-  const LevelsSubViewWelcomeHomeDocs({
+class LevelsWelcomeViewHomeDocs extends StatefulComponent {
+  const LevelsWelcomeViewHomeDocs({
     required this.title,
     required this.levels,
     required this.door,
@@ -55,12 +55,12 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
   final String door;
 
   @override
-  State<LevelsSubViewWelcomeHomeDocs> createState() =>
-      _LevelsSubViewWelcomeHomeDocsState();
+  State<LevelsWelcomeViewHomeDocs> createState() =>
+      _LevelsWelcomeViewHomeDocsState();
 
   @css
   static List<StyleRule> get styles => [
-    css('.levels-sub-view-welcome-home-docs').styles(
+    css('.levels-welcome-view-home-docs').styles(
       raw: {
         'display': 'grid',
         'grid-template-columns': 'minmax(0, 1fr) minmax(0, 1.1fr)',
@@ -68,23 +68,22 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
         'align-items': 'start',
       },
     ),
+    css('.levels-welcome-view-home-docs__art .nest-component-home-docs__box')
+        .styles(raw: {'padding-top': '1.45rem'}),
     css(
-      '.levels-sub-view-welcome-home-docs__art .nest-component-home-docs__box',
-    ).styles(raw: {'padding-top': '1.45rem'}),
-    css(
-      '.levels-sub-view-welcome-home-docs__art '
+      '.levels-welcome-view-home-docs__art '
       '.nest-component-home-docs__box:not(:has(.nest-component-home-docs__box))',
     ).styles(raw: {'min-height': '3.5rem'}),
     css(
-      '.levels-sub-view-welcome-home-docs.is-live '
+      '.levels-welcome-view-home-docs.is-live '
       '.nest-component-home-docs__box',
     ).styles(raw: {'opacity': '0.45'}),
     css(
-      '.levels-sub-view-welcome-home-docs.is-live '
+      '.levels-welcome-view-home-docs.is-live '
       '.nest-component-home-docs__box.is-past',
     ).styles(raw: {'opacity': '0.8'}),
     css(
-      '.levels-sub-view-welcome-home-docs.is-live '
+      '.levels-welcome-view-home-docs.is-live '
       '.nest-component-home-docs__box.is-on',
     ).styles(
       raw: {
@@ -97,10 +96,10 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
       },
     ),
     css(
-      '.levels-sub-view-welcome-home-docs.is-live '
+      '.levels-welcome-view-home-docs.is-live '
       '.nest-component-home-docs__box.is-on > .nest-component-home-docs__label',
     ).styles(raw: {'color': StylesConstantConfig.accent}),
-    css('.levels-sub-view-welcome-home-docs__card').styles(
+    css('.levels-welcome-view-home-docs__card').styles(
       raw: {
         'padding': '1.25rem 1.4rem',
         'border': '1px solid ${StylesConstantConfig.line}',
@@ -109,7 +108,7 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
         'box-shadow': '0 10px 30px rgb(0 0 0 / 0.06)',
       },
     ),
-    css('.levels-sub-view-welcome-home-docs__tabs').styles(
+    css('.levels-welcome-view-home-docs__tabs').styles(
       raw: {
         'display': 'flex',
         'flex-wrap': 'wrap',
@@ -118,23 +117,21 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
       },
     ),
     css(
-      '.levels-sub-view-welcome-home-docs__tabs span',
+      '.levels-welcome-view-home-docs__tabs span',
     ).styles(raw: {'font-weight': '700', 'color': StylesConstantConfig.accent}),
-    css('.levels-sub-view-welcome-home-docs__tabs [aria-selected="true"] span')
+    css('.levels-welcome-view-home-docs__tabs [aria-selected="true"] span')
         .styles(raw: {'color': 'inherit'}),
-    css('.levels-sub-view-welcome-home-docs__level')
+    css('.levels-welcome-view-home-docs__level')
         .styles(raw: {'margin-bottom': '1rem'}),
     css(
-      '.levels-sub-view-welcome-home-docs.is-live '
-      '.levels-sub-view-welcome-home-docs__level',
+      '.levels-welcome-view-home-docs.is-live '
+      '.levels-welcome-view-home-docs__level',
     ).styles(
-      raw: {
-        'animation': 'levels-sub-view-welcome-home-docs__fade 0.35s ease both',
-      },
+      raw: {'animation': 'levels-welcome-view-home-docs__fade 0.35s ease both'},
     ),
-    css('.levels-sub-view-welcome-home-docs__level p')
+    css('.levels-welcome-view-home-docs__level p')
         .styles(raw: {'margin': '0 0 0.6rem'}),
-    css('.levels-sub-view-welcome-home-docs__num').styles(
+    css('.levels-welcome-view-home-docs__num').styles(
       raw: {
         'display': 'inline-grid',
         'place-items': 'center',
@@ -147,16 +144,15 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
         'font-size': '0.95rem',
       },
     ),
-    css(
-      '.levels-sub-view-welcome-home-docs p.levels-sub-view-welcome-home-docs__path',
-    ).styles(
-      raw: {
-        'color': StylesConstantConfig.fgFaint,
-        'font-size': '0.9rem',
-        'overflow-wrap': 'anywhere',
-      },
-    ),
-    css('.levels-sub-view-welcome-home-docs__door').styles(
+    css('.levels-welcome-view-home-docs p.levels-welcome-view-home-docs__path')
+        .styles(
+          raw: {
+            'color': StylesConstantConfig.fgFaint,
+            'font-size': '0.9rem',
+            'overflow-wrap': 'anywhere',
+          },
+        ),
+    css('.levels-welcome-view-home-docs__door').styles(
       raw: {
         'margin': '0',
         'padding-top': '1rem',
@@ -164,24 +160,23 @@ class LevelsSubViewWelcomeHomeDocs extends StatefulComponent {
         'color': StylesConstantConfig.fgSoft,
       },
     ),
-    css.keyframes('levels-sub-view-welcome-home-docs__fade', {
+    css.keyframes('levels-welcome-view-home-docs__fade', {
       'from': Styles(raw: {'opacity': '0', 'transform': 'translateY(6px)'}),
       'to': Styles(raw: {'opacity': '1', 'transform': 'none'}),
     }),
     css.media(MediaQuery.raw(StylesConstantConfig.narrow), [
-      css('.levels-sub-view-welcome-home-docs')
+      css('.levels-welcome-view-home-docs')
           .styles(raw: {'grid-template-columns': 'minmax(0, 1fr)'}),
     ]),
     css.media(MediaQuery.raw(StylesConstantConfig.stillMotion), [
-      css('.levels-sub-view-welcome-home-docs *').styles(
+      css('.levels-welcome-view-home-docs *').styles(
         raw: {'animation': 'none !important', 'transition': 'none !important'},
       ),
     ]),
   ];
 }
 
-class _LevelsSubViewWelcomeHomeDocsState
-    extends State<LevelsSubViewWelcomeHomeDocs> {
+class _LevelsWelcomeViewHomeDocsState extends State<LevelsWelcomeViewHomeDocs> {
   /// The level shown, from 1.
   int _current = 1;
 
@@ -220,12 +215,12 @@ class _LevelsSubViewWelcomeHomeDocsState
     final levels = component.levels;
     return AutoplayComponentShared(
       tag: 'div',
-      classes: 'levels-sub-view-welcome-home-docs${live ? ' is-live' : ''}',
+      classes: 'levels-welcome-view-home-docs${live ? ' is-live' : ''}',
       beat: _beat,
       first: const Duration(milliseconds: 1800),
       children: [
         div(
-          classes: 'levels-sub-view-welcome-home-docs__art',
+          classes: 'levels-welcome-view-home-docs__art',
           attributes: {'aria-hidden': 'true'},
           [
             NestComponentHomeDocs(
@@ -234,9 +229,9 @@ class _LevelsSubViewWelcomeHomeDocsState
             ),
           ],
         ),
-        div(classes: 'levels-sub-view-welcome-home-docs__card', [
+        div(classes: 'levels-welcome-view-home-docs__card', [
           div(
-            classes: 'levels-sub-view-welcome-home-docs__tabs',
+            classes: 'levels-welcome-view-home-docs__tabs',
             attributes: {'role': 'tablist', 'aria-label': component.title},
             events: {'keydown': _onKey},
             [
@@ -255,7 +250,7 @@ class _LevelsSubViewWelcomeHomeDocsState
           ),
           for (final (i, l) in levels.indexed)
             div(
-              classes: 'levels-sub-view-welcome-home-docs__level',
+              classes: 'levels-welcome-view-home-docs__level',
               id: 'levels-panel-${i + 1}',
               attributes: {
                 'role': 'tabpanel',
@@ -264,18 +259,18 @@ class _LevelsSubViewWelcomeHomeDocsState
               },
               [
                 h3([
-                  span(classes: 'levels-sub-view-welcome-home-docs__num', [
+                  span(classes: 'levels-welcome-view-home-docs__num', [
                     .text('${i + 1}'),
                   ]),
                   .text(' ${l.name}'),
                 ]),
                 p([RichComponentShared(l.text)]),
-                p(classes: 'levels-sub-view-welcome-home-docs__path', [
+                p(classes: 'levels-welcome-view-home-docs__path', [
                   code([.text(l.example)]),
                 ]),
               ],
             ),
-          p(classes: 'levels-sub-view-welcome-home-docs__door', [
+          p(classes: 'levels-welcome-view-home-docs__door', [
             RichComponentShared(component.door),
           ]),
         ]),

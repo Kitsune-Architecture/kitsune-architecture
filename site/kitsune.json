@@ -1,0 +1,146 @@
+{
+  "$schema": "https://kitsune-architecture.github.io/kitsune-architecture/schemas/kitsune-3.0.json",
+  "base": "3.0",
+  "note": "This project follows Kitsune Architecture 3.0. This file gives a first look at its three layers; the full rules are in the Kitsune documentation.",
+  "configs": {
+    "note": "Technical configuration: what the system needs to start, such as constants, environments or logs. The Base fixes its form: every container directly in configs/ groups one kind of configuration, and its domains hang from it (R2). The tool already knows how it is built and named; this map only says what each container keeps.",
+    "map": {
+      "constants": { "does": "Fixed values of the site that do not change with the environment, and the values its styles share." },
+      "environments": { "does": "Where the site is built from, and under which path and address it is published." }
+    }
+  },
+  "core": {
+    "note": "Business logic: the rules of the product, and how they are carried out with each technology. The Base fixes all of it but the structures of infra/: its containers, names and barrels are the same in every project, and the tool already knows them. The project creates one structure of infra/ for each outside resource, and this map only says which resource each one is.",
+    "infra": {
+      "map": {
+        "console": { "does": "The console, where the failures caught are logged: the terminal while generating and the browser console in the browser." },
+        "files": { "does": "The disk while generating: the documentation of the repository, and the folder where the built site is written." },
+        "http": { "does": "The network, from the browser: the files the published site serves." }
+      }
+    }
+  },
+  "interface": {
+    "note": "Entry and exit: what talks to whoever uses the system, here through the pages of a static web site. The project decides its form (R3), based on the recommended form Kitsune for screens 1.0. On top of it, this project adds what is its own.",
+    "global": "shared",
+    "holds": ["app", "layouts", "pages", "shared"],
+    "map": {
+      "app": {
+        "does": "Starts the application: its root, its router and, if the framework has one, its theme.",
+        "holds": ["assets", "router", "styles"]
+      },
+      "layouts": {
+        "element": "layout",
+        "does": "A screen of several pages, each with its own route, that share a frame.",
+        "holds": ["components", "dialogs", "helpers", "logic", "pages", "views"]
+      },
+      "pages": {
+        "element": "page",
+        "does": "A screen. Directly in interface/ it stands alone, with one route; inside a layout it is one of its routes.",
+        "holds": ["components", "dialogs", "helpers", "logic", "views"]
+      },
+      "views": {
+        "element": "view",
+        "does": "A part of a page or of the frame of a layout. When one of its scopes grows, it goes to a folder of its own.",
+        "ownFolders": true
+      },
+      "dialogs": {
+        "element": "dialog",
+        "does": "A view laid over the page, instead of taking a place in it.",
+        "ownFolders": true
+      },
+      "logic": {
+        "element": "logic",
+        "does": "Coordinates the use cases of the screen that holds it, and keeps its state."
+      },
+      "components": {
+        "element": "component",
+        "does": "A piece of the interface that is reused, and receives everything it shows."
+      },
+      "helpers": {
+        "element": "helper",
+        "does": "A pure function the interface needs, such as the sentence for a failure."
+      },
+      "shared": {
+        "does": "What the whole interface shares, across screens.",
+        "holds": ["components", "dialogs", "helpers", "injections", "logic", "outputs", "texts"]
+      },
+      "assets": { "does": "Serves the images of the documentation while writing, when the site is not built yet." },
+      "router": {
+        "element": "router",
+        "does": "Decides which layout or page each route shows, and turns the Markdown of each page into what is drawn."
+      },
+      "styles": { "does": "The style rules of the whole site: the reset, the document, the links and the variables of the colours." },
+      "outputs": {
+        "element": "output",
+        "does": "What the build writes to the site besides its pages, such as the search index and the downloads. Its form belongs to the interface (R37)."
+      },
+      "texts": {
+        "element": "text",
+        "does": "The words of the interface, in one place."
+      }
+    }
+  },
+  "packages": {
+    "jaspr": {
+      "layer": "both",
+      "why": "The framework of the interface: the components and the two environments. In core/infra/, only its @Import annotation, which imports what is of one environment"
+    },
+    "jaspr_content": {
+      "layer": "interface",
+      "why": "Turns the pages into routes and their Markdown into what is drawn. It receives the pages from the logic, and reads no file (R13)"
+    },
+    "jaspr_riverpod": {
+      "layer": "interface",
+      "why": "The state of the page, and the injections"
+    },
+    "jaspr_router": {
+      "layer": "interface",
+      "why": "The routes"
+    },
+    "markdown": {
+      "layer": "interface",
+      "why": "Draws the Markdown of the specification in the HTML file that is downloaded: the form of an output (R37)"
+    },
+    "syntax_highlight_lite": {
+      "layer": "interface",
+      "why": "Colours the code of the pages and of the HTML file that is downloaded"
+    },
+    "archive": {
+      "layer": "core",
+      "why": "Packs the downloads in a zip: a compressed copy goes through core/ (§4.5)"
+    },
+    "docs_check": {
+      "layer": "core",
+      "resource": true,
+      "why": "Reads the documentation from the disk, with the same reader the checks of the repository use, so they cannot disagree about it"
+    },
+    "watcher": {
+      "layer": "core",
+      "resource": true,
+      "why": "Watches the documentation on the disk while writing"
+    },
+    "path": {
+      "layer": "both",
+      "why": "In core/, joins the paths of the disk; in interface/, only the paths of the content and the addresses made from them, always with / (p.posix)"
+    },
+    "universal_web": {
+      "layer": "both",
+      "resource": true,
+      "why": "The platform of the browser: in core/infra/, asks for a file over the network (fetch); in interface/, the events of the page. The interface asks for nothing over the network (R13)"
+    }
+  },
+  "inventory": {
+    "lib/core/rules/data/docs/container/anchor_docs_data_rule.dart": { "AnchorDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/asset_docs_data_rule.dart": { "AssetDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/docs_data_rule.dart": { "DocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/file_docs_data_rule.dart": { "FileDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/heading_docs_data_rule.dart": { "HeadingDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/implementation_docs_data_rule.dart": { "ImplementationDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/page_docs_data_rule.dart": { "PageDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/prose_docs_data_rule.dart": { "ProseDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/docs/container/spec_docs_data_rule.dart": { "SpecDocsDataRule.fromParts": "factory", "SpecDocsDataRule.isIn": "query" },
+    "lib/core/rules/data/docs/container/tutorial_docs_data_rule.dart": { "TutorialDocsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/search/container/found_search_data_rule.dart": { "FoundSearchDataRule.fromParts": "factory" },
+    "lib/core/rules/data/search/container/search_data_rule.dart": { "SearchDataRule.fromParts": "factory", "SearchDataRule.folded": "helper" }
+  }
+}

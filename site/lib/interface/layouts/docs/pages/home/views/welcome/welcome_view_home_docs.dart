@@ -12,9 +12,9 @@ library;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_site/configs/configs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/components/components_home.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_sub_view_welcome_home_docs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_sub_view_welcome_home_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/components/components_home_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_welcome_view_home_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_welcome_view_home_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// What Kitsune is, told without the technical words of the spec.
@@ -40,7 +40,7 @@ class WelcomeViewHomeDocs extends StatelessComponent {
       _heroSubView(t),
       section(id: 'w-problem', classes: 'welcome-view-home-docs__section', [
         _copySubView(t.messTitle, t.messText),
-        BoardSubViewWelcomeHomeDocs(
+        BoardWelcomeViewHomeDocs(
           toggle: t.messToggle,
           messy: t.messy,
           tidy: t.tidy,
@@ -58,7 +58,7 @@ class WelcomeViewHomeDocs extends StatelessComponent {
       ]),
       section(id: 'w-how', classes: 'welcome-view-home-docs__section', [
         _copySubView(t.levelsTitle, t.levelsText),
-        LevelsSubViewWelcomeHomeDocs(
+        LevelsWelcomeViewHomeDocs(
           title: t.levelsTitle,
           levels: [
             for (final l in t.levels)

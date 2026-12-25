@@ -6,7 +6,7 @@
 ///
 /// It reads nothing itself: it asks the logic of the site, which reads the
 /// content through `core/`, every time, so an image that changes is seen on
-/// the next request (Kitsune for Jaspr, *The content*).
+/// the next request (the Jaspr tutorial, *The content*).
 library;
 
 import 'package:jaspr/server.dart';

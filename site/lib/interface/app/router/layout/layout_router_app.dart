@@ -2,17 +2,18 @@ import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/interface/app/router/extension/extension_router_app.dart';
-import 'package:kitsune_site/interface/layouts/layouts.dart';
-import 'package:kitsune_site/interface/layouts/layouts.dart'
+import 'package:kitsune_site/interface/layouts/layouts_interface.dart';
+import 'package:kitsune_site/interface/layouts/layouts_interface.dart'
     as docs
     show DocsLayout;
+import 'package:kitsune_site/interface/pages/pages_interface.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The piece `jaspr_content` wraps every page with. It is not a component:
 /// it only returns the page of the interface that draws it, inside the
 /// frame, which is declared here once.
-final class SiteLayout implements PageLayout {
-  const SiteLayout(this.site);
+final class LayoutRouterApp implements PageLayout {
+  const LayoutRouterApp(this.site);
 
   final SiteLogicShared site;
 
@@ -24,7 +25,7 @@ final class SiteLayout implements PageLayout {
     final (lang, path) = sourceOf(page);
     // The root has no language of its own: it opens the default one.
     if (!site.languages.contains(lang)) {
-      return RedirectLayout(
+      return RedirectPage(
         to: site.url('/${SiteConstantConfig.defaultLanguage}/'),
       );
     }

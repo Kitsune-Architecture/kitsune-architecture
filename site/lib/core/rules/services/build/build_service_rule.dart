@@ -10,6 +10,9 @@ abstract class BuildServiceRule {
   /// Writes [bytes] at [path].
   Future<ResponseRule<Unit>> write(String path, List<int> bytes);
 
+  /// Writes at [path] a zip with [files], by their path inside it.
+  Future<ResponseRule<Unit>> pack(String path, Map<String, List<int>> files);
+
   /// Removes the file or folder at [path]: a `NotFound` failure when it is
   /// not there.
   Future<ResponseRule<Unit>> remove(String path);

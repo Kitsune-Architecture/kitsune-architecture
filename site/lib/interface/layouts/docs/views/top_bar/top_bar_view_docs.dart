@@ -2,10 +2,10 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/core/core.dart';
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_sub_view_top_bar_docs.dart';
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_sub_view_top_bar_docs.dart';
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/search_sub_view_top_bar_docs.dart';
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_sub_view_top_bar_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_top_bar_view_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_top_bar_view_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/search/search_top_bar_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_top_bar_view_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The bar at the top of every page: the menu on narrow screens, the name,
@@ -33,12 +33,12 @@ class TopBarViewDocs extends StatelessComponent {
     // The version the page is in, if it is in one.
     final version = doc == null ? null : site.versionOf(path);
     return header(classes: 'top-bar-view-docs', [
-      MenuSubViewTopBarDocs(label: t['menu']!),
+      MenuTopBarViewDocs(label: t['menu']!),
       a(href: site.url('/$lang/'), classes: 'top-bar-view-docs__brand', [
         img(src: site.url('logo-64.png'), alt: '', width: 32, height: 32),
         span([.text('Kitsune Architecture')]),
       ]),
-      SearchSubViewTopBarDocs(
+      SearchTopBarDocs(
         base: site.base,
         lang: lang,
         spec: site.shownOf(doc, path).version,
@@ -49,7 +49,7 @@ class TopBarViewDocs extends StatelessComponent {
       ),
       div(classes: 'top-bar-view-docs__tools', [
         if (version != null)
-          VersionMenuSubViewTopBarDocs(
+          VersionMenuTopBarViewDocs(
             label: '${t['version']} ${version.version}',
             links: [
               for (final v in site.specs)
@@ -62,7 +62,7 @@ class TopBarViewDocs extends StatelessComponent {
                   ),
             ],
           ),
-        LanguageMenuSubViewTopBarDocs(
+        LanguageMenuTopBarViewDocs(
           label: t['languageName']!,
           title: t['language']!,
           links: [

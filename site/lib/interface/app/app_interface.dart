@@ -15,16 +15,16 @@ export 'styles/styles_app.dart';
 
 /// The site, from the documentation its logic [site] has read through
 /// `core/`.
-Component appSite(SiteLogicShared site) => ContentApp.custom(
+Component appInterface(SiteLogicShared site) => ContentApp.custom(
   eagerlyLoadAllPages: true,
-  loaders: [SiteLoader(site)],
+  loaders: [LoadersRouterApp(site)],
   configResolver: PageConfig.all(
     parsers: [MarkdownParser()],
     extensions: [
-      DocsExtension(site),
+      ExtensionRouterApp(site),
       TableOfContentsExtension(maxHeaderDepth: 3),
     ],
-    layouts: [SiteLayout(site)],
+    layouts: [LayoutRouterApp(site)],
     // Without its theme: the site has its own styles.
     theme: ContentTheme.none(),
   ),

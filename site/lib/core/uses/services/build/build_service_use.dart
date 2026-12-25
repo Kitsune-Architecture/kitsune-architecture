@@ -1,12 +1,10 @@
 import 'package:kitsune_site/core/infra/infra_core.dart';
 import 'package:kitsune_site/core/rules/rules_core.dart';
 
-/// Writes into the folder the site is built into, at [root]. Only simple
-/// values reach `infra/` (R32). It is the error boundary (§5.3).
+/// Writes into the folder the site is built into. Only simple values reach
+/// `infra/` (R32). It is the error boundary (§5.3).
 class BuildServiceUse implements BuildServiceRule {
-  BuildServiceUse({required String root}) : _files = BuildFilesInfra(root);
-
-  final BuildFilesInfra _files;
+  final BuildFilesInfra _files = BuildFilesInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
 
   @override
@@ -17,6 +15,13 @@ class BuildServiceUse implements BuildServiceRule {
   Future<ResponseRule<Unit>> write(String path, List<int> bytes) =>
       _boundary(() {
         _files.write(path, bytes);
+        return _done;
+      });
+
+  @override
+  Future<ResponseRule<Unit>> pack(String path, Map<String, List<int>> files) =>
+      _boundary(() {
+        _files.pack(path, files);
         return _done;
       });
 

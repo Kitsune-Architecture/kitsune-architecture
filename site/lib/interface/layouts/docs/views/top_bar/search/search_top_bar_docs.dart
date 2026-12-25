@@ -13,8 +13,8 @@ import 'package:universal_web/web.dart' as web;
 /// the search index of its language, and shows the best twelve sections as
 /// they type. `/` takes the reader to it from anywhere in the page.
 @client
-class SearchSubViewTopBarDocs extends StatefulComponent {
-  const SearchSubViewTopBarDocs({
+class SearchTopBarDocs extends StatefulComponent {
+  const SearchTopBarDocs({
     required this.base,
     required this.lang,
     required this.placeholder,
@@ -40,12 +40,11 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
   final String unavailable;
 
   @override
-  State<SearchSubViewTopBarDocs> createState() =>
-      _SearchSubViewTopBarDocsState();
+  State<SearchTopBarDocs> createState() => _SearchTopBarDocsState();
 
   @css
   static List<StyleRule> get styles => [
-    css('.search-sub-view-top-bar-docs').styles(
+    css('.search-top-bar-docs').styles(
       raw: {
         'position': 'relative',
         'flex': '1',
@@ -53,7 +52,7 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
         'margin-left': 'auto',
       },
     ),
-    css('.search-sub-view-top-bar-docs input').styles(
+    css('.search-top-bar-docs input').styles(
       raw: {
         'width': '100%',
         'font': 'inherit',
@@ -65,13 +64,13 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
         'color': StylesConstantConfig.fg,
       },
     ),
-    css('.search-sub-view-top-bar-docs input:focus').styles(
+    css('.search-top-bar-docs input:focus').styles(
       raw: {
         'outline': '2px solid ${StylesConstantConfig.accent}',
         'outline-offset': '-1px',
       },
     ),
-    css('.search-sub-view-top-bar-docs__results').styles(
+    css('.search-top-bar-docs__results').styles(
       raw: {
         'display': 'none',
         'position': 'absolute',
@@ -86,9 +85,9 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
         'box-shadow': '0 12px 32px rgb(0 0 0 / 0.18)',
       },
     ),
-    css('.search-sub-view-top-bar-docs__results.is-open')
+    css('.search-top-bar-docs__results.is-open')
         .styles(raw: {'display': 'block'}),
-    css('.search-sub-view-top-bar-docs__results a').styles(
+    css('.search-top-bar-docs__results a').styles(
       raw: {
         'display': 'block',
         'padding': '0.55rem 0.8rem',
@@ -97,44 +96,36 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
         'border-bottom': '1px solid ${StylesConstantConfig.line}',
       },
     ),
-    css('.search-sub-view-top-bar-docs__results a:last-child')
+    css('.search-top-bar-docs__results a:last-child')
         .styles(raw: {'border-bottom': '0'}),
     css(
-      '.search-sub-view-top-bar-docs__results a:hover, .search-sub-view-top-bar-docs__results a.is-selected',
+      '.search-top-bar-docs__results a:hover, .search-top-bar-docs__results a.is-selected',
     ).styles(raw: {'background': StylesConstantConfig.accentSoft}),
-    css(
-      '.search-sub-view-top-bar-docs__results .search-sub-view-top-bar-docs__where',
-    ).styles(
+    css('.search-top-bar-docs__results .search-top-bar-docs__where').styles(
       raw: {
         'display': 'block',
         'font-size': '0.75rem',
         'color': StylesConstantConfig.fgFaint,
       },
     ),
-    css(
-      '.search-sub-view-top-bar-docs__results .search-sub-view-top-bar-docs__what',
-    ).styles(
+    css('.search-top-bar-docs__results .search-top-bar-docs__what').styles(
       raw: {'display': 'block', 'font-weight': '600', 'font-size': '0.9rem'},
     ),
-    css(
-      '.search-sub-view-top-bar-docs__results .search-sub-view-top-bar-docs__text',
-    ).styles(
+    css('.search-top-bar-docs__results .search-top-bar-docs__text').styles(
       raw: {
         'display': 'block',
         'font-size': '0.8rem',
         'color': StylesConstantConfig.fgSoft,
       },
     ),
-    css('.search-sub-view-top-bar-docs__results mark').styles(
+    css('.search-top-bar-docs__results mark').styles(
       raw: {
         'background': 'none',
         'color': StylesConstantConfig.accent,
         'font-weight': '650',
       },
     ),
-    css(
-      '.search-sub-view-top-bar-docs__results .search-sub-view-top-bar-docs__empty',
-    ).styles(
+    css('.search-top-bar-docs__results .search-top-bar-docs__empty').styles(
       raw: {
         'padding': '0.75rem',
         'color': StylesConstantConfig.fgFaint,
@@ -144,14 +135,14 @@ class SearchSubViewTopBarDocs extends StatefulComponent {
   ];
 }
 
-class _SearchSubViewTopBarDocsState extends State<SearchSubViewTopBarDocs> {
+class _SearchTopBarDocsState extends State<SearchTopBarDocs> {
   bool _failed = false;
   String _query = '';
   FoundSearchDataRule _found = FoundSearchDataRule.none;
   int _selected = -1;
   bool _open = false;
 
-  static const _root = '.search-sub-view-top-bar-docs';
+  static const _root = '.search-top-bar-docs';
 
   @override
   void initState() {
@@ -238,7 +229,7 @@ class _SearchSubViewTopBarDocsState extends State<SearchSubViewTopBarDocs> {
   @override
   Component build(BuildContext context) {
     final terms = _found.terms;
-    return div(classes: 'search-sub-view-top-bar-docs', [
+    return div(classes: 'search-top-bar-docs', [
       input(
         type: InputType.search,
         id: 'search',
@@ -251,12 +242,11 @@ class _SearchSubViewTopBarDocsState extends State<SearchSubViewTopBarDocs> {
         events: {'focus': (_) => _load(), 'keydown': _onKey},
       ),
       div(
-        classes:
-            'search-sub-view-top-bar-docs__results${_open ? ' is-open' : ''}',
+        classes: 'search-top-bar-docs__results${_open ? ' is-open' : ''}',
         attributes: {'role': 'listbox'},
         [
           if (_open && _hits.isEmpty)
-            div(classes: 'search-sub-view-top-bar-docs__empty', [
+            div(classes: 'search-top-bar-docs__empty', [
               .text(_failed ? component.unavailable : component.noResults),
             ])
           else
@@ -266,18 +256,18 @@ class _SearchSubViewTopBarDocsState extends State<SearchSubViewTopBarDocs> {
                 classes: i == _selected ? 'is-selected' : null,
                 attributes: {'role': 'option'},
                 [
-                  span(classes: 'search-sub-view-top-bar-docs__where', [
+                  span(classes: 'search-top-bar-docs__where', [
                     .text(
                       e.page + (e.version == null ? '' : ' · ${e.version}'),
                     ),
                   ]),
                   span(
-                    classes: 'search-sub-view-top-bar-docs__what',
+                    classes: 'search-top-bar-docs__what',
                     _marked(e.section.isEmpty ? e.page : e.section, terms),
                   ),
                   if (e.text.isNotEmpty)
                     span(
-                      classes: 'search-sub-view-top-bar-docs__text',
+                      classes: 'search-top-bar-docs__text',
                       _marked(snippetSearch(e.text, terms), terms),
                     ),
                 ],

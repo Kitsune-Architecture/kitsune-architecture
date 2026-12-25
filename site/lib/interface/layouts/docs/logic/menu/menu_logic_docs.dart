@@ -13,7 +13,7 @@ class MenuLogicDocs extends Notifier<bool> {
 }
 
 /// Written by hand: the generator of Riverpod cannot run with Jaspr 0.23
-/// (Kitsune for Jaspr, *Where the state lives*).
+/// (the Jaspr tutorial, *Where the state lives*).
 final menuLogicDocsProvider = NotifierProvider<MenuLogicDocs, bool>(
   MenuLogicDocs.new,
 );

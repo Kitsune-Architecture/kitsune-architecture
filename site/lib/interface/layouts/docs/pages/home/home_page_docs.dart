@@ -1,6 +1,6 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/views_home.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/views_home_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The home of a language (`/es/`, `/en/`): it opens with the welcome, and

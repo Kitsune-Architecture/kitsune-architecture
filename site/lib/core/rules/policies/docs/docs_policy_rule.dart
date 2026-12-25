@@ -3,8 +3,12 @@ import 'package:kitsune_site/core/rules/data/data_rules.dart';
 /// The rules of the versions, pure (R41): only the service use calls them
 /// (R42).
 abstract final class DocsPolicyRule {
+  /// The [versions], newest first.
+  static List<String> newestFirst(Iterable<String> versions) =>
+      versions.toList()..sort((a, b) => _compare(b, a));
+
   /// Compares two versions by their numbers: `2.10` comes after `2.9`.
-  static int compareVersions(String a, String b) {
+  static int _compare(String a, String b) {
     final pa = a.split('.').map(int.tryParse).toList();
     final pb = b.split('.').map(int.tryParse).toList();
     for (var i = 0; i < pa.length || i < pb.length; i++) {
@@ -19,7 +23,7 @@ abstract final class DocsPolicyRule {
   /// archived.
   static StatusDocsDataRule statusOf(String version, String current) {
     if (version == current) return StatusDocsDataRule.current;
-    return compareVersions(version, current) > 0
+    return _compare(version, current) > 0
         ? StatusDocsDataRule.draft
         : StatusDocsDataRule.archived;
   }

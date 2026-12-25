@@ -12,13 +12,12 @@
 ///
 /// It reads nothing and writes nothing itself: the documentation comes from
 /// its logic, which reads it through `core/`, and what it puts together is
-/// written by the logic of the build, through `core/` too (Kitsune for
-/// Jaspr, *The content*). The shape of what is delivered is its own (R37).
+/// written by the logic of the build, through `core/` too (the Jaspr tutorial,
+///  *The content*). The shape of what is delivered is its own (R37).
 library;
 
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:path/path.dart' as p;
 import 'package:syntax_highlight_lite/syntax_highlight_lite.dart' as hl;
@@ -81,7 +80,7 @@ final class BuildOutputShared {
         );
       }
       await build.write('$lang/search.json', jsonEncode(searchIndex(lang)));
-      await build.writeBytes('downloads/kitsune-docs-$lang.zip', docsZip(lang));
+      await build.pack('downloads/kitsune-docs-$lang.zip', docsDownload(lang));
       await build.write(
         'downloads/kitsune-spec-$lang.html',
         await singleHtml(lang),
@@ -94,7 +93,7 @@ final class BuildOutputShared {
     for (final MapEntry(key: path, value: bytes) in _published.entries) {
       await build.writeBytes(path, bytes);
     }
-    await build.writeBytes('downloads/kitsune-skills.zip', skillsZip());
+    await build.pack('downloads/kitsune-skills.zip', skillsDownload());
     await build.write('llms.txt', llmsTxt());
     await build.write('llms-full.txt', llmsFull());
   }
@@ -408,36 +407,24 @@ final class BuildOutputShared {
   // -------------------------------------------------------------------------
   // Downloads
 
-  /// The content of `<lang>/` in a zip, inside a folder `kitsune-docs-<lang>/`, with
-  /// the license.
-  List<int> docsZip(String lang) {
-    final archive = Archive();
+  /// What the zip of `<lang>/` holds: its content, inside a folder
+  /// `kitsune-docs-<lang>/`, with the license. `core/` packs it (§4.5).
+  Map<String, List<int>> docsDownload(String lang) {
     final root = 'kitsune-docs-$lang';
-    for (final MapEntry(key: f, value: bytes) in _docFiles(lang).entries) {
-      archive.addFile(ArchiveFile.bytes('$root/$f', bytes));
-    }
-    if (_license case final license?) {
-      archive.addFile(ArchiveFile.bytes('$root/LICENSE', license));
-    }
-    return ZipEncoder().encode(archive);
+    return {
+      for (final MapEntry(key: f, value: bytes) in _docFiles(lang).entries)
+        '$root/$f': bytes,
+      '$root/LICENSE': ?_license,
+    };
   }
 
-  /// The skills in a zip, one folder each (`kitsune/SKILL.md`), to unzip into
-  /// the skills folder of a coding agent, with the license.
-  List<int> skillsZip() {
-    final archive = Archive();
-    for (final MapEntry(key: path, value: bytes) in _published.entries) {
-      if (path.startsWith('skills/')) {
-        archive.addFile(
-          ArchiveFile.bytes(path.substring('skills/'.length), bytes),
-        );
-      }
-    }
-    if (_license case final license?) {
-      archive.addFile(ArchiveFile.bytes('LICENSE', license));
-    }
-    return ZipEncoder().encode(archive);
-  }
+  /// What the zip of the skills holds: one folder each (`kitsune/SKILL.md`),
+  /// to unzip into the skills folder of a coding agent, with the license.
+  Map<String, List<int>> skillsDownload() => {
+    for (final MapEntry(key: path, value: bytes) in _published.entries)
+      if (path.startsWith('skills/')) path.substring('skills/'.length): bytes,
+    'LICENSE': ?_license,
+  };
 
   /// The current spec of [lang] in one HTML file that needs nothing else:
   /// its styles and images are inside it.

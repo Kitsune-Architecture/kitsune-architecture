@@ -30,7 +30,7 @@ Future<void> main() async {
     _assetsServed = true;
     ServerApp.addMiddleware((inner) => assetsApp(site, inner));
   }
-  runApp(ProviderScope(child: appSite(site)));
+  runApp(ProviderScope(child: appInterface(site)));
 }
 
 /// Whether the server already gives the images of the content.

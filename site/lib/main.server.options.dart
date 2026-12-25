@@ -11,32 +11,32 @@ import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/banner/banne
     as _banner_view_doc_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/pager/pager_view_doc_docs.dart'
     as _pager_view_doc_docs;
-import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/sidebar/container/panel_sub_view_sidebar_doc_docs.dart'
-    as _panel_sub_view_sidebar_doc_docs;
+import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/sidebar/panel/panel_sidebar_doc_docs.dart'
+    as _panel_sidebar_doc_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/sidebar/sidebar_view_doc_docs.dart'
     as _sidebar_view_doc_docs;
-import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/container/entries_sub_view_toc_doc_docs.dart'
-    as _entries_sub_view_toc_doc_docs;
+import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/entries/entries_toc_doc_docs.dart'
+    as _entries_toc_doc_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/toc_view_doc_docs.dart'
     as _toc_view_doc_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/home/components/nest/nest_component_home_docs.dart'
     as _nest_component_home_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/home/views/home_footer/home_footer_view_home_docs.dart'
     as _home_footer_view_home_docs;
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_sub_view_welcome_home_docs.dart'
-    as _board_sub_view_welcome_home_docs;
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_sub_view_welcome_home_docs.dart'
-    as _levels_sub_view_welcome_home_docs;
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_welcome_view_home_docs.dart'
+    as _board_welcome_view_home_docs;
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_welcome_view_home_docs.dart'
+    as _levels_welcome_view_home_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/welcome_view_home_docs.dart'
     as _welcome_view_home_docs;
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_sub_view_top_bar_docs.dart'
-    as _language_menu_sub_view_top_bar_docs;
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_sub_view_top_bar_docs.dart'
-    as _menu_sub_view_top_bar_docs;
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/search_sub_view_top_bar_docs.dart'
-    as _search_sub_view_top_bar_docs;
-import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_sub_view_top_bar_docs.dart'
-    as _version_menu_sub_view_top_bar_docs;
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_top_bar_view_docs.dart'
+    as _language_menu_top_bar_view_docs;
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_top_bar_view_docs.dart'
+    as _menu_top_bar_view_docs;
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_top_bar_view_docs.dart'
+    as _version_menu_top_bar_view_docs;
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/search/search_top_bar_docs.dart'
+    as _search_top_bar_docs;
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/top_bar_view_docs.dart'
     as _top_bar_view_docs;
 import 'package:kitsune_site/interface/layouts/docs/docs_layout.dart'
@@ -73,58 +73,47 @@ import 'package:kitsune_site/interface/shared/components/tab/tab_component_share
 ServerOptions get defaultServerOptions => ServerOptions(
   clientId: 'main.client.dart.js',
   clients: {
-    _panel_sub_view_sidebar_doc_docs.PanelSubViewSidebarDocDocs:
+    _panel_sidebar_doc_docs.PanelSidebarDocDocs:
+        ClientTarget<_panel_sidebar_doc_docs.PanelSidebarDocDocs>(
+          'panel_sidebar_doc_docs',
+          params: __panel_sidebar_doc_docsPanelSidebarDocDocs,
+        ),
+    _entries_toc_doc_docs.EntriesTocDocDocs:
+        ClientTarget<_entries_toc_doc_docs.EntriesTocDocDocs>(
+          'entries_toc_doc_docs',
+          params: __entries_toc_doc_docsEntriesTocDocDocs,
+        ),
+    _board_welcome_view_home_docs.BoardWelcomeViewHomeDocs:
+        ClientTarget<_board_welcome_view_home_docs.BoardWelcomeViewHomeDocs>(
+          'board_welcome_view_home_docs',
+          params: __board_welcome_view_home_docsBoardWelcomeViewHomeDocs,
+        ),
+    _levels_welcome_view_home_docs.LevelsWelcomeViewHomeDocs:
+        ClientTarget<_levels_welcome_view_home_docs.LevelsWelcomeViewHomeDocs>(
+          'levels_welcome_view_home_docs',
+          params: __levels_welcome_view_home_docsLevelsWelcomeViewHomeDocs,
+        ),
+    _language_menu_top_bar_view_docs.LanguageMenuTopBarViewDocs:
         ClientTarget<
-          _panel_sub_view_sidebar_doc_docs.PanelSubViewSidebarDocDocs
+          _language_menu_top_bar_view_docs.LanguageMenuTopBarViewDocs
         >(
-          'panel_sub_view_sidebar_doc_docs',
-          params: __panel_sub_view_sidebar_doc_docsPanelSubViewSidebarDocDocs,
+          'language_menu_top_bar_view_docs',
+          params: __language_menu_top_bar_view_docsLanguageMenuTopBarViewDocs,
         ),
-    _entries_sub_view_toc_doc_docs.EntriesSubViewTocDocDocs:
-        ClientTarget<_entries_sub_view_toc_doc_docs.EntriesSubViewTocDocDocs>(
-          'entries_sub_view_toc_doc_docs',
-          params: __entries_sub_view_toc_doc_docsEntriesSubViewTocDocDocs,
+    _menu_top_bar_view_docs.MenuTopBarViewDocs:
+        ClientTarget<_menu_top_bar_view_docs.MenuTopBarViewDocs>(
+          'menu_top_bar_view_docs',
+          params: __menu_top_bar_view_docsMenuTopBarViewDocs,
         ),
-    _board_sub_view_welcome_home_docs.BoardSubViewWelcomeHomeDocs:
-        ClientTarget<
-          _board_sub_view_welcome_home_docs.BoardSubViewWelcomeHomeDocs
-        >(
-          'board_sub_view_welcome_home_docs',
-          params: __board_sub_view_welcome_home_docsBoardSubViewWelcomeHomeDocs,
+    _version_menu_top_bar_view_docs.VersionMenuTopBarViewDocs:
+        ClientTarget<_version_menu_top_bar_view_docs.VersionMenuTopBarViewDocs>(
+          'version_menu_top_bar_view_docs',
+          params: __version_menu_top_bar_view_docsVersionMenuTopBarViewDocs,
         ),
-    _levels_sub_view_welcome_home_docs.LevelsSubViewWelcomeHomeDocs:
-        ClientTarget<
-          _levels_sub_view_welcome_home_docs.LevelsSubViewWelcomeHomeDocs
-        >(
-          'levels_sub_view_welcome_home_docs',
-          params:
-              __levels_sub_view_welcome_home_docsLevelsSubViewWelcomeHomeDocs,
-        ),
-    _language_menu_sub_view_top_bar_docs.LanguageMenuSubViewTopBarDocs:
-        ClientTarget<
-          _language_menu_sub_view_top_bar_docs.LanguageMenuSubViewTopBarDocs
-        >(
-          'language_menu_sub_view_top_bar_docs',
-          params:
-              __language_menu_sub_view_top_bar_docsLanguageMenuSubViewTopBarDocs,
-        ),
-    _menu_sub_view_top_bar_docs.MenuSubViewTopBarDocs:
-        ClientTarget<_menu_sub_view_top_bar_docs.MenuSubViewTopBarDocs>(
-          'menu_sub_view_top_bar_docs',
-          params: __menu_sub_view_top_bar_docsMenuSubViewTopBarDocs,
-        ),
-    _search_sub_view_top_bar_docs.SearchSubViewTopBarDocs:
-        ClientTarget<_search_sub_view_top_bar_docs.SearchSubViewTopBarDocs>(
-          'search_sub_view_top_bar_docs',
-          params: __search_sub_view_top_bar_docsSearchSubViewTopBarDocs,
-        ),
-    _version_menu_sub_view_top_bar_docs.VersionMenuSubViewTopBarDocs:
-        ClientTarget<
-          _version_menu_sub_view_top_bar_docs.VersionMenuSubViewTopBarDocs
-        >(
-          'version_menu_sub_view_top_bar_docs',
-          params:
-              __version_menu_sub_view_top_bar_docsVersionMenuSubViewTopBarDocs,
+    _search_top_bar_docs.SearchTopBarDocs:
+        ClientTarget<_search_top_bar_docs.SearchTopBarDocs>(
+          'search_top_bar_docs',
+          params: __search_top_bar_docsSearchTopBarDocs,
         ),
     _copy_component_shared.CopyComponentShared:
         ClientTarget<_copy_component_shared.CopyComponentShared>(
@@ -147,15 +136,13 @@ ServerOptions get defaultServerOptions => ServerOptions(
     ..._nest_component_home_docs.NestComponentHomeDocs.styles,
     ..._home_footer_view_home_docs.HomeFooterViewHomeDocs.styles,
     ..._welcome_view_home_docs.WelcomeViewHomeDocs.styles,
-    ..._board_sub_view_welcome_home_docs.BoardSubViewWelcomeHomeDocs.styles,
-    ..._levels_sub_view_welcome_home_docs.LevelsSubViewWelcomeHomeDocs.styles,
+    ..._board_welcome_view_home_docs.BoardWelcomeViewHomeDocs.styles,
+    ..._levels_welcome_view_home_docs.LevelsWelcomeViewHomeDocs.styles,
     ..._top_bar_view_docs.TopBarViewDocs.styles,
-    ..._language_menu_sub_view_top_bar_docs
-        .LanguageMenuSubViewTopBarDocs
-        .styles,
-    ..._menu_sub_view_top_bar_docs.MenuSubViewTopBarDocs.styles,
-    ..._search_sub_view_top_bar_docs.SearchSubViewTopBarDocs.styles,
-    ..._version_menu_sub_view_top_bar_docs.VersionMenuSubViewTopBarDocs.styles,
+    ..._language_menu_top_bar_view_docs.LanguageMenuTopBarViewDocs.styles,
+    ..._menu_top_bar_view_docs.MenuTopBarViewDocs.styles,
+    ..._version_menu_top_bar_view_docs.VersionMenuTopBarViewDocs.styles,
+    ..._search_top_bar_docs.SearchTopBarDocs.styles,
     ..._button_component_shared.ButtonComponentShared.styles,
     ..._content_component_shared.ContentComponentShared.styles,
     ..._footer_component_shared.FooterComponentShared.styles,
@@ -164,16 +151,14 @@ ServerOptions get defaultServerOptions => ServerOptions(
   ],
 );
 
-Map<String, Object?>
-__panel_sub_view_sidebar_doc_docsPanelSubViewSidebarDocDocs(
-  _panel_sub_view_sidebar_doc_docs.PanelSubViewSidebarDocDocs c,
+Map<String, Object?> __panel_sidebar_doc_docsPanelSidebarDocDocs(
+  _panel_sidebar_doc_docs.PanelSidebarDocDocs c,
 ) => {'groups': c.groups.map((i) => i.toJson()).toList()};
-Map<String, Object?> __entries_sub_view_toc_doc_docsEntriesSubViewTocDocDocs(
-  _entries_sub_view_toc_doc_docs.EntriesSubViewTocDocDocs c,
+Map<String, Object?> __entries_toc_doc_docsEntriesTocDocDocs(
+  _entries_toc_doc_docs.EntriesTocDocDocs c,
 ) => {'title': c.title, 'entries': c.entries.map((i) => i.toJson()).toList()};
-Map<String, Object?>
-__board_sub_view_welcome_home_docsBoardSubViewWelcomeHomeDocs(
-  _board_sub_view_welcome_home_docs.BoardSubViewWelcomeHomeDocs c,
+Map<String, Object?> __board_welcome_view_home_docsBoardWelcomeViewHomeDocs(
+  _board_welcome_view_home_docs.BoardWelcomeViewHomeDocs c,
 ) => {
   'toggle': c.toggle,
   'messy': c.messy,
@@ -182,27 +167,29 @@ __board_sub_view_welcome_home_docsBoardSubViewWelcomeHomeDocs(
   'tidyCaption': c.tidyCaption,
   'columns': c.columns.map((i) => i.toJson()).toList(),
 };
-Map<String, Object?>
-__levels_sub_view_welcome_home_docsLevelsSubViewWelcomeHomeDocs(
-  _levels_sub_view_welcome_home_docs.LevelsSubViewWelcomeHomeDocs c,
+Map<String, Object?> __levels_welcome_view_home_docsLevelsWelcomeViewHomeDocs(
+  _levels_welcome_view_home_docs.LevelsWelcomeViewHomeDocs c,
 ) => {
   'title': c.title,
   'levels': c.levels.map((i) => i.toJson()).toList(),
   'door': c.door,
 };
 Map<String, Object?>
-__language_menu_sub_view_top_bar_docsLanguageMenuSubViewTopBarDocs(
-  _language_menu_sub_view_top_bar_docs.LanguageMenuSubViewTopBarDocs c,
+__language_menu_top_bar_view_docsLanguageMenuTopBarViewDocs(
+  _language_menu_top_bar_view_docs.LanguageMenuTopBarViewDocs c,
 ) => {
   'label': c.label,
   'title': c.title,
   'links': c.links.map((i) => i.toJson()).toList(),
 };
-Map<String, Object?> __menu_sub_view_top_bar_docsMenuSubViewTopBarDocs(
-  _menu_sub_view_top_bar_docs.MenuSubViewTopBarDocs c,
+Map<String, Object?> __menu_top_bar_view_docsMenuTopBarViewDocs(
+  _menu_top_bar_view_docs.MenuTopBarViewDocs c,
 ) => {'label': c.label};
-Map<String, Object?> __search_sub_view_top_bar_docsSearchSubViewTopBarDocs(
-  _search_sub_view_top_bar_docs.SearchSubViewTopBarDocs c,
+Map<String, Object?> __version_menu_top_bar_view_docsVersionMenuTopBarViewDocs(
+  _version_menu_top_bar_view_docs.VersionMenuTopBarViewDocs c,
+) => {'label': c.label, 'links': c.links.map((i) => i.toJson()).toList()};
+Map<String, Object?> __search_top_bar_docsSearchTopBarDocs(
+  _search_top_bar_docs.SearchTopBarDocs c,
 ) => {
   'base': c.base,
   'lang': c.lang,
@@ -212,10 +199,6 @@ Map<String, Object?> __search_sub_view_top_bar_docsSearchSubViewTopBarDocs(
   'unavailable': c.unavailable,
   'spec': c.spec,
 };
-Map<String, Object?>
-__version_menu_sub_view_top_bar_docsVersionMenuSubViewTopBarDocs(
-  _version_menu_sub_view_top_bar_docs.VersionMenuSubViewTopBarDocs c,
-) => {'label': c.label, 'links': c.links.map((i) => i.toJson()).toList()};
 Map<String, Object?> __copy_component_sharedCopyComponentShared(
   _copy_component_shared.CopyComponentShared c,
 ) => {'text': c.text, 'copy': c.copy, 'copied': c.copied};

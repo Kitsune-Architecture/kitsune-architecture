@@ -2,7 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/core/core.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/sidebar/container/panel_sub_view_sidebar_doc_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/sidebar/panel/panel_sidebar_doc_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The pages of the version, by group, with the current one marked. What it
@@ -24,17 +24,17 @@ class SidebarViewDocDocs extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    LinkSidebarDocDocs link(GroupNavSiteShared g, PageDocsDataRule d) =>
-        LinkSidebarDocDocs(
+    LinkPanelSidebarDocDocs link(GroupNavSiteShared g, PageDocsDataRule d) =>
+        LinkPanelSidebarDocDocs(
           label: g.labelOf(site, d),
           href: site.url(site.routeOfPage(d)),
           active: d.path == doc?.path,
         );
-    return PanelSubViewSidebarDocDocs(
+    return PanelSidebarDocDocs(
       groups: [
         for (final g in groups)
           if (g.pages.isNotEmpty)
-            GroupSidebarDocDocs(
+            GroupPanelSidebarDocDocs(
               title: g.title,
               subtitles: g.parts.isEmpty
                   ? const [null]

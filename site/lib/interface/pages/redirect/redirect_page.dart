@@ -10,8 +10,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:kitsune_site/configs/configs.dart';
 
-class RedirectLayout extends StatelessComponent {
-  const RedirectLayout({required this.to, super.key});
+class RedirectPage extends StatelessComponent {
+  const RedirectPage({required this.to, super.key});
 
   /// Where it sends the reader: `/kitsune-architecture/en/`.
   final String to;
@@ -27,7 +27,7 @@ class RedirectLayout extends StatelessComponent {
       script(content: 'location.replace(${jsonEncode(to)});'),
       meta(httpEquiv: 'refresh', content: '0; url=$to'),
     ],
-    body: p(classes: 'redirect-layout', [
+    body: p(classes: 'redirect-page', [
       a(href: to, [.text('Kitsune Architecture')]),
     ]),
   );

@@ -2,13 +2,15 @@ import 'package:jaspr/jaspr.dart' show Import;
 
 // Of generation: what only exists while generating is imported with
 // @Import, so the barrel that gathers it compiles in the browser too
-// (Kitsune for Jaspr, *The two environments*).
+// (the Jaspr tutorial, *The two environments*).
 @Import.onServer(
   'dart:io',
   show: [#Directory, #File, #FileSystemEntity, #FileSystemEntityType],
 )
 import 'build_files_infra.imports.dart';
 
+import 'package:archive/archive.dart';
+import 'package:kitsune_site/configs/configs.dart';
 import 'package:path/path.dart' as p;
 
 /// The folder the site is built into (`build/jaspr`): what is written there
@@ -17,10 +19,14 @@ import 'package:path/path.dart' as p;
 /// It is of generation: it writes the disk with `dart:io`. It receives only
 /// simple values (R32).
 final class BuildFilesInfra {
-  BuildFilesInfra(this.root);
+  BuildFilesInfra._();
 
-  /// The folder of the build.
-  final String root;
+  /// The only instance.
+  static final BuildFilesInfra instance = BuildFilesInfra._();
+
+  /// The folder of the build: the one configs/ gives. A test changes it for
+  /// a folder of its own (§8.3).
+  String root = SiteConstantConfig.buildFolder;
 
   /// Whether `jaspr build` has left its folder.
   bool exists() => Directory(root).existsSync();
@@ -29,6 +35,15 @@ final class BuildFilesInfra {
   void write(String path, List<int> bytes) {
     final file = File(p.join(root, path))..createSync(recursive: true);
     file.writeAsBytesSync(bytes);
+  }
+
+  /// Writes at [path] a zip with [files], by their path inside it, in order.
+  void pack(String path, Map<String, List<int>> files) {
+    final archive = Archive();
+    for (final MapEntry(key: name, value: bytes) in files.entries) {
+      archive.addFile(ArchiveFile.bytes(name, bytes));
+    }
+    write(path, ZipEncoder().encode(archive));
   }
 
   /// Removes the file or folder at [path], if it is there. Says whether it

@@ -1,6 +1,6 @@
 /// Barrel of the `docs` domain: the documentation of Kitsune as data. What
 /// `versions.yaml` and the content say, read by `infra/` like any other
-/// source (Kitsune for Jaspr, *The content*): the versions, the
+/// source (the Jaspr tutorial, *The content*): the versions, the
 /// implementations, and each page with its text.
 library;
 

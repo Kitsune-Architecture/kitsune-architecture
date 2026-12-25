@@ -37,8 +37,8 @@ class ColumnBoardWelcomeHomeDocs {
 /// mess and, once seen, puts itself in order; then it falls apart again, and
 /// so on. Without the browser's code it is tidy.
 @client
-class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
-  const BoardSubViewWelcomeHomeDocs({
+class BoardWelcomeViewHomeDocs extends StatefulComponent {
+  const BoardWelcomeViewHomeDocs({
     required this.toggle,
     required this.messy,
     required this.tidy,
@@ -59,14 +59,14 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
   final List<ColumnBoardWelcomeHomeDocs> columns;
 
   @override
-  State<BoardSubViewWelcomeHomeDocs> createState() =>
-      _BoardSubViewWelcomeHomeDocsState();
+  State<BoardWelcomeViewHomeDocs> createState() =>
+      _BoardWelcomeViewHomeDocsState();
 
   @css
   static List<StyleRule> get styles => [
-    css('.board-sub-view-welcome-home-docs')
+    css('.board-welcome-view-home-docs')
         .styles(raw: {'display': 'grid', 'gap': '1rem'}),
-    css('.board-sub-view-welcome-home-docs__toggle').styles(
+    css('.board-welcome-view-home-docs__toggle').styles(
       raw: {
         'justify-self': 'start',
         'display': 'inline-flex',
@@ -76,7 +76,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'border': '1px solid ${StylesConstantConfig.line}',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__toggle button').styles(
+    css('.board-welcome-view-home-docs__toggle button').styles(
       raw: {
         'min-height': '2.5rem',
         'padding': '0.4rem 1.1rem',
@@ -89,7 +89,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'cursor': 'pointer',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__toggle button[aria-pressed="true"]')
+    css('.board-welcome-view-home-docs__toggle button[aria-pressed="true"]')
         .styles(
           raw: {
             'background': StylesConstantConfig.bg,
@@ -97,16 +97,14 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
             'box-shadow': '0 1px 4px rgb(0 0 0 / 0.12)',
           },
         ),
-    css(
-      '.board-sub-view-welcome-home-docs__toggle button:focus-visible',
-    ).styles(
+    css('.board-welcome-view-home-docs__toggle button:focus-visible').styles(
       raw: {
         'outline':
             '3px solid color-mix(in srgb, ${StylesConstantConfig.accent} 55%, transparent)',
         'outline-offset': '2px',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__board').styles(
+    css('.board-welcome-view-home-docs__board').styles(
       raw: {
         'position': 'relative',
         'display': 'grid',
@@ -120,7 +118,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'overflow': 'hidden',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__column').styles(
+    css('.board-welcome-view-home-docs__column').styles(
       raw: {
         'position': 'relative',
         'display': 'flex',
@@ -135,16 +133,16 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'transition': 'border-color 0.5s, background 0.5s',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__name').styles(
+    css('.board-welcome-view-home-docs__name').styles(
       raw: {
         'margin': '0 0 0.25rem',
         'font-weight': '700',
         'transition': 'opacity 0.4s',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__name code')
+    css('.board-welcome-view-home-docs__name code')
         .styles(raw: {'font-weight': '400'}),
-    css('.board-sub-view-welcome-home-docs__chip').styles(
+    css('.board-welcome-view-home-docs__chip').styles(
       raw: {
         'position': 'relative',
         'z-index': '1',
@@ -159,7 +157,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'transition': 'transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1)',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__chip::before').styles(
+    css('.board-welcome-view-home-docs__chip::before').styles(
       raw: {
         'content': '""',
         'display': 'inline-block',
@@ -170,7 +168,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'background': 'var(--board-color)',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__tangle').styles(
+    css('.board-welcome-view-home-docs__tangle').styles(
       raw: {
         'position': 'absolute',
         'inset': '0',
@@ -181,7 +179,7 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
         'transition': 'opacity 0.5s',
       },
     ),
-    css('.board-sub-view-welcome-home-docs__tangle path').styles(
+    css('.board-welcome-view-home-docs__tangle path').styles(
       raw: {
         'stroke': StylesConstantConfig.caution,
         'stroke-width': '1.5',
@@ -191,18 +189,18 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
       },
     ),
     css(
-      '.board-sub-view-welcome-home-docs__board.is-messy '
-      '.board-sub-view-welcome-home-docs__tangle',
+      '.board-welcome-view-home-docs__board.is-messy '
+      '.board-welcome-view-home-docs__tangle',
     ).styles(raw: {'opacity': '1', 'transition-delay': '0.5s'}),
     css(
-      '.board-sub-view-welcome-home-docs__board.is-messy '
-      '.board-sub-view-welcome-home-docs__column',
+      '.board-welcome-view-home-docs__board.is-messy '
+      '.board-welcome-view-home-docs__column',
     ).styles(raw: {'border-color': 'transparent', 'background': 'transparent'}),
     css(
-      '.board-sub-view-welcome-home-docs__board.is-messy '
-      '.board-sub-view-welcome-home-docs__name',
+      '.board-welcome-view-home-docs__board.is-messy '
+      '.board-welcome-view-home-docs__name',
     ).styles(raw: {'opacity': '0'}),
-    css('.board-sub-view-welcome-home-docs__caption').styles(
+    css('.board-welcome-view-home-docs__caption').styles(
       raw: {
         'margin': '0',
         'color': StylesConstantConfig.fgSoft,
@@ -211,19 +209,18 @@ class BoardSubViewWelcomeHomeDocs extends StatefulComponent {
       },
     ),
     css.media(MediaQuery.raw(StylesConstantConfig.narrow), [
-      css('.board-sub-view-welcome-home-docs__board')
+      css('.board-welcome-view-home-docs__board')
           .styles(raw: {'grid-template-columns': 'minmax(0, 1fr)'}),
     ]),
     css.media(MediaQuery.raw(StylesConstantConfig.stillMotion), [
-      css('.board-sub-view-welcome-home-docs *').styles(
+      css('.board-welcome-view-home-docs *').styles(
         raw: {'animation': 'none !important', 'transition': 'none !important'},
       ),
     ]),
   ];
 }
 
-class _BoardSubViewWelcomeHomeDocsState
-    extends State<BoardSubViewWelcomeHomeDocs> {
+class _BoardWelcomeViewHomeDocsState extends State<BoardWelcomeViewHomeDocs> {
   static const _colors = {
     'configs': StylesConstantConfig.note,
     'core': StylesConstantConfig.accent,
@@ -276,9 +273,7 @@ class _BoardSubViewWelcomeHomeDocsState
     final board = _board.currentNode;
     if (board == null) return;
     final box = board.getBoundingClientRect();
-    final chips = board.querySelectorAll(
-      '.board-sub-view-welcome-home-docs__chip',
-    );
+    final chips = board.querySelectorAll('.board-welcome-view-home-docs__chip');
     final moves = <String?>[];
     final centres = <(double, double)>[];
     for (var i = 0; i < chips.length; i++) {
@@ -323,12 +318,12 @@ class _BoardSubViewWelcomeHomeDocsState
     var n = 0;
     return AutoplayComponentShared(
       tag: 'div',
-      classes: 'board-sub-view-welcome-home-docs',
+      classes: 'board-welcome-view-home-docs',
       beat: _beat,
       first: const Duration(milliseconds: 1600),
       children: [
         div(
-          classes: 'board-sub-view-welcome-home-docs__toggle',
+          classes: 'board-welcome-view-home-docs__toggle',
           attributes: {'role': 'group', 'aria-label': component.toggle},
           [
             for (final (messy, label) in [
@@ -346,28 +341,28 @@ class _BoardSubViewWelcomeHomeDocsState
         div(
           key: _board,
           classes: [
-            'board-sub-view-welcome-home-docs__board',
+            'board-welcome-view-home-docs__board',
             if (_messy) 'is-messy',
           ].join(' '),
           [
             svg(
-              classes: 'board-sub-view-welcome-home-docs__tangle',
+              classes: 'board-welcome-view-home-docs__tangle',
               viewBox: _view,
               attributes: {'aria-hidden': 'true'},
               [if (_threads case final d?) path(d: d, [])],
             ),
             for (final col in component.columns)
               div(
-                classes: 'board-sub-view-welcome-home-docs__column',
+                classes: 'board-welcome-view-home-docs__column',
                 styles: Styles(raw: {'--board-color': _colors[col.id]!}),
                 [
-                  p(classes: 'board-sub-view-welcome-home-docs__name', [
+                  p(classes: 'board-welcome-view-home-docs__name', [
                     .text('${col.name} '),
                     code([.text('${col.id}/')]),
                   ]),
                   for (final chip in col.chips)
                     span(
-                      classes: 'board-sub-view-welcome-home-docs__chip',
+                      classes: 'board-welcome-view-home-docs__chip',
                       styles: switch (_moves.elementAtOrNull(n++)) {
                         final move? => Styles(raw: {'transform': move}),
                         null => null,
@@ -379,7 +374,7 @@ class _BoardSubViewWelcomeHomeDocsState
           ],
         ),
         p(
-          classes: 'board-sub-view-welcome-home-docs__caption',
+          classes: 'board-welcome-view-home-docs__caption',
           attributes: {'aria-live': 'polite'},
           [.text(_messy ? component.messyCaption : component.tidyCaption)],
         ),

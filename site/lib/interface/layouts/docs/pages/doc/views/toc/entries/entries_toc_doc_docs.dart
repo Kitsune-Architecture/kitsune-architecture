@@ -4,27 +4,27 @@ import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 /// A heading of the page in its table of contents.
-class EntryTocDocDocs {
-  const EntryTocDocDocs({
+class LinkEntriesTocDocDocs {
+  const LinkEntriesTocDocDocs({
     required this.id,
     required this.text,
     this.children = const [],
   });
 
   @decoder
-  factory EntryTocDocDocs.fromJson(Map<String, Object?> json) =>
-      EntryTocDocDocs(
+  factory LinkEntriesTocDocDocs.fromJson(Map<String, Object?> json) =>
+      LinkEntriesTocDocDocs(
         id: json['id']! as String,
         text: json['text']! as String,
         children: [
           for (final c in json['children']! as List)
-            EntryTocDocDocs.fromJson(c as Map<String, Object?>),
+            LinkEntriesTocDocDocs.fromJson(c as Map<String, Object?>),
         ],
       );
 
   final String id;
   final String text;
-  final List<EntryTocDocDocs> children;
+  final List<LinkEntriesTocDocDocs> children;
 
   @encoder
   Map<String, Object?> toJson() => {
@@ -37,8 +37,8 @@ class EntryTocDocDocs {
 /// The headings of the page, with the section being read marked as the
 /// reader scrolls, and kept in sight in a long list (the rules have 49).
 @client
-class EntriesSubViewTocDocDocs extends StatefulComponent {
-  const EntriesSubViewTocDocDocs({
+class EntriesTocDocDocs extends StatefulComponent {
+  const EntriesTocDocDocs({
     required this.title,
     required this.entries,
     super.key,
@@ -46,14 +46,13 @@ class EntriesSubViewTocDocDocs extends StatefulComponent {
 
   /// `En esta página`.
   final String title;
-  final List<EntryTocDocDocs> entries;
+  final List<LinkEntriesTocDocDocs> entries;
 
   @override
-  State<EntriesSubViewTocDocDocs> createState() =>
-      _EntriesSubViewTocDocDocsState();
+  State<EntriesTocDocDocs> createState() => _EntriesTocDocDocsState();
 }
 
-class _EntriesSubViewTocDocDocsState extends State<EntriesSubViewTocDocDocs> {
+class _EntriesTocDocDocsState extends State<EntriesTocDocDocs> {
   static const _headings =
       '.content-component-shared h2[id], .content-component-shared h3[id]';
 
@@ -115,7 +114,7 @@ class _EntriesSubViewTocDocDocsState extends State<EntriesSubViewTocDocDocs> {
     }
   }
 
-  Iterable<Component> _entriesPartView(List<EntryTocDocDocs> list) sync* {
+  Iterable<Component> _entriesPartView(List<LinkEntriesTocDocDocs> list) sync* {
     for (final e in list) {
       yield li([
         a(href: '#${e.id}', classes: e.id == _current ? 'is-active' : null, [

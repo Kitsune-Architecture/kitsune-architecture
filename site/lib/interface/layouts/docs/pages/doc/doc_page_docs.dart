@@ -2,7 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart' show TableOfContents;
 import 'package:kitsune_site/core/core.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/views_doc.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/views_doc_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// A page of the documentation: the sidebar of its version, its Markdown

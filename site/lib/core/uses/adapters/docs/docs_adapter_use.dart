@@ -7,24 +7,24 @@ import 'package:path/path.dart' as p;
 class DocsAdapterUse {
   const DocsAdapterUse._();
 
-  /// [status] says where each version stands: the service use asks the
-  /// policy (R42). [specs] come newest first.
+  /// [status] says where each version of the spec stands, newest first: the
+  /// service use asked the policy (R42), and the versions come in its order.
   static DocsDataRule toDataRule(
     DocsOriginUse origin, {
     required String current,
-    required int Function(String a, String b) compare,
-    required StatusDocsDataRule Function(String version) status,
+    required Map<String, StatusDocsDataRule> status,
   }) {
     final specs = [
-      for (final s in origin.specs)
-        SpecDocsDataRule.fromParts(
-          version: s.version,
-          path: s.path,
-          frozen: s.frozen,
-          languages: s.languages,
-          status: status(s.version),
-        ),
-    ]..sort((a, b) => compare(b.version, a.version));
+      for (final MapEntry(key: version, value: status) in status.entries)
+        for (final s in origin.specs.where((s) => s.version == version))
+          SpecDocsDataRule.fromParts(
+            version: version,
+            path: s.path,
+            frozen: s.frozen,
+            languages: s.languages,
+            status: status,
+          ),
+    ];
     return DocsDataRule.fromParts(
       languages: origin.languages,
       current: specs.firstWhere((s) => s.version == current),
@@ -45,7 +45,7 @@ class DocsAdapterUse {
       },
       pages: {
         for (final MapEntry(key: lang, value: pages) in origin.pages.entries)
-          lang: [for (final page in pages) _page(page)],
+          lang: [for (final path in pages.keys) _page(origin, lang, path)],
       },
     );
   }
@@ -75,18 +75,22 @@ class DocsAdapterUse {
     stage: i.stage as String?,
   );
 
-  static PageDocsDataRule _page(PageDocsOrigin page) {
-    final doc = page.doc;
+  static PageDocsDataRule _page(
+    DocsOriginUse origin,
+    String lang,
+    String path,
+  ) {
+    final doc = origin.pages[lang]![path]!;
     final fm = doc.frontmatter;
     final title = fm?['title']?.toString();
     return PageDocsDataRule.fromParts(
-      lang: page.lang,
-      path: page.path,
+      lang: lang,
+      path: path,
       // Its frontmatter title, or its first heading, or its file name.
       title: title != null && title.isNotEmpty
           ? title
           : doc.headings.firstOrNull?.text ??
-                p.posix.basenameWithoutExtension(page.path),
+                p.posix.basenameWithoutExtension(path),
       content: doc.raw,
       body: doc.body,
       headings: [
@@ -124,4 +128,7 @@ class DocsAdapterUse {
     for (final MapEntry(key: path, value: bytes) in origin.files.entries)
       FileDocsDataRule.fromParts(path: path, bytes: bytes),
   ];
+
+  /// A file that is a single value, the license: its bytes (§5.4).
+  static List<int> toValue(List<int> raw) => List.unmodifiable(raw);
 }

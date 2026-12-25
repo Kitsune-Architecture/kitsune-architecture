@@ -6,8 +6,8 @@ import 'package:kitsune_site/interface/layouts/docs/logic/logic_docs.dart';
 
 /// The button that opens the sidebar on a narrow screen.
 @client
-class MenuSubViewTopBarDocs extends StatelessComponent {
-  const MenuSubViewTopBarDocs({required this.label, super.key});
+class MenuTopBarViewDocs extends StatelessComponent {
+  const MenuTopBarViewDocs({required this.label, super.key});
 
   /// What a screen reader says it is.
   final String label;
@@ -16,7 +16,7 @@ class MenuSubViewTopBarDocs extends StatelessComponent {
   Component build(BuildContext context) {
     final open = context.watch(menuLogicDocsProvider);
     return button(
-      classes: 'menu-sub-view-top-bar-docs',
+      classes: 'menu-top-bar-view-docs',
       attributes: {
         'aria-label': label,
         'aria-controls': 'sidebar',
@@ -29,7 +29,7 @@ class MenuSubViewTopBarDocs extends StatelessComponent {
 
   @css
   static List<StyleRule> get styles => [
-    css('.menu-sub-view-top-bar-docs').styles(
+    css('.menu-top-bar-view-docs').styles(
       raw: {
         'display': 'none',
         'font-size': '1.25rem',
@@ -43,7 +43,7 @@ class MenuSubViewTopBarDocs extends StatelessComponent {
       },
     ),
     css.media(MediaQuery.raw(StylesConstantConfig.narrow), [
-      css('.menu-sub-view-top-bar-docs').styles(raw: {'display': 'block'}),
+      css('.menu-top-bar-view-docs').styles(raw: {'display': 'block'}),
     ]),
   ];
 }

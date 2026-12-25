@@ -14,6 +14,9 @@ class BuildConsumerRule {
   Future<ResponseRule<Unit>> write(String path, List<int> bytes) =>
       _service.write(path, bytes);
 
+  Future<ResponseRule<Unit>> pack(String path, Map<String, List<int>> files) =>
+      _service.pack(path, files);
+
   Future<ResponseRule<Unit>> remove(String path) => _service.remove(path);
 
   Future<ResponseRule<Unit>> copy(String from, String to) =>

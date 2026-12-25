@@ -1,4 +1,4 @@
-/// Barrel of the `rules/` sub-layer.
+/// Barrel of the `rules/` container.
 library;
 
 export 'consumers/consumers_rules.dart';

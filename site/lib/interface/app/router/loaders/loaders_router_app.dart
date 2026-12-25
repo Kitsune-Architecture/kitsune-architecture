@@ -1,6 +1,6 @@
 /// The pages of the site for `jaspr_content`, as its logic gives them: the
 /// content, read by `core/`, and the pages written in code (the homes). It
-/// reads nothing itself (Kitsune for Jaspr, *The content*).
+/// reads nothing itself (the Jaspr tutorial, *The content*).
 ///
 /// One change on how `jaspr_content` names routes: a page whose route ends
 /// in a segment with a dot (`archive/2.0/index.md`,
@@ -18,8 +18,8 @@ import 'package:path/path.dart' as p;
 import 'package:kitsune_site/interface/app/router/pages/pages_router_app.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
-final class SiteLoader extends RouteLoaderBase<MemoryPageSource> {
-  SiteLoader(this.site);
+final class LoadersRouterApp extends RouteLoaderBase<MemoryPageSource> {
+  LoadersRouterApp(this.site);
 
   final SiteLogicShared site;
 
@@ -38,7 +38,10 @@ final class SiteLoader extends RouteLoaderBase<MemoryPageSource> {
 
   @override
   Future<List<MemoryPageSource>> loadPageSources() async => [
-    for (final page in [...contentPages(site), ...homePages(site)])
+    for (final page in [
+      ...contentPagesRouterApp(site),
+      ...homePagesRouterApp(site),
+    ])
       ..._sources(page),
   ];
 
@@ -59,7 +62,7 @@ final class SiteLoader extends RouteLoaderBase<MemoryPageSource> {
 
 /// The pages of the content, as the logic has them now: each one at
 /// `<lang>/<path>`, with its Markdown.
-List<MemoryPage> contentPages(SiteLogicShared site) => [
+List<MemoryPage> contentPagesRouterApp(SiteLogicShared site) => [
   for (final lang in site.languages)
     for (final d in site.pagesOf(lang))
       MemoryPage(path: '$lang/${d.path}', content: d.content),

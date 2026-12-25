@@ -44,8 +44,8 @@ class LinkVersionTopBarDocs {
 /// The menu of the versions of the spec. It closes when the reader clicks
 /// elsewhere.
 @client
-class VersionMenuSubViewTopBarDocs extends StatefulComponent {
-  const VersionMenuSubViewTopBarDocs({
+class VersionMenuTopBarViewDocs extends StatefulComponent {
+  const VersionMenuTopBarViewDocs({
     required this.label,
     required this.links,
     super.key,
@@ -56,14 +56,14 @@ class VersionMenuSubViewTopBarDocs extends StatefulComponent {
   final List<LinkVersionTopBarDocs> links;
 
   @override
-  State<VersionMenuSubViewTopBarDocs> createState() =>
-      _VersionMenuSubViewTopBarDocsState();
+  State<VersionMenuTopBarViewDocs> createState() =>
+      _VersionMenuTopBarViewDocsState();
 
   @css
   static List<StyleRule> get styles => [
-    css('.version-menu-sub-view-top-bar-docs')
+    css('.version-menu-top-bar-view-docs')
         .styles(raw: {'position': 'relative'}),
-    css('.version-menu-sub-view-top-bar-docs summary').styles(
+    css('.version-menu-top-bar-view-docs summary').styles(
       raw: {
         'cursor': 'pointer',
         'list-style': 'none',
@@ -73,11 +73,11 @@ class VersionMenuSubViewTopBarDocs extends StatefulComponent {
         'color': StylesConstantConfig.fgSoft,
       },
     ),
-    css('.version-menu-sub-view-top-bar-docs summary::-webkit-details-marker')
+    css('.version-menu-top-bar-view-docs summary::-webkit-details-marker')
         .styles(raw: {'display': 'none'}),
-    css('.version-menu-sub-view-top-bar-docs summary::after')
+    css('.version-menu-top-bar-view-docs summary::after')
         .styles(raw: {'content': '" ▾"'}),
-    css('.version-menu-sub-view-top-bar-docs ul').styles(
+    css('.version-menu-top-bar-view-docs ul').styles(
       raw: {
         'position': 'absolute',
         'right': '0',
@@ -91,7 +91,7 @@ class VersionMenuSubViewTopBarDocs extends StatefulComponent {
         'box-shadow': '0 12px 32px rgb(0 0 0 / 0.18)',
       },
     ),
-    css('.version-menu-sub-view-top-bar-docs a').styles(
+    css('.version-menu-top-bar-view-docs a').styles(
       raw: {
         'display': 'block',
         'padding': '0.35rem 0.9rem',
@@ -99,21 +99,20 @@ class VersionMenuSubViewTopBarDocs extends StatefulComponent {
         'text-decoration': 'none',
       },
     ),
-    css('.version-menu-sub-view-top-bar-docs a:hover')
+    css('.version-menu-top-bar-view-docs a:hover')
         .styles(raw: {'background': StylesConstantConfig.bgSoft}),
     css(
-      '.version-menu-sub-view-top-bar-docs a.is-active',
+      '.version-menu-top-bar-view-docs a.is-active',
     ).styles(raw: {'font-weight': '650', 'color': StylesConstantConfig.accent}),
     css(
-      '.version-menu-sub-view-top-bar-docs .version-menu-sub-view-top-bar-docs__status',
+      '.version-menu-top-bar-view-docs .version-menu-top-bar-view-docs__status',
     ).styles(
       raw: {'color': StylesConstantConfig.fgFaint, 'font-weight': '400'},
     ),
   ];
 }
 
-class _VersionMenuSubViewTopBarDocsState
-    extends State<VersionMenuSubViewTopBarDocs> {
+class _VersionMenuTopBarViewDocsState extends State<VersionMenuTopBarViewDocs> {
   bool _open = false;
 
   @override
@@ -122,7 +121,7 @@ class _VersionMenuSubViewTopBarDocsState
     if (!kIsWeb) return;
     web.EventStreamProviders.clickEvent.forTarget(web.document).listen((e) {
       if (!_open) return;
-      if (!isInsideEvent(e, '.version-menu-sub-view-top-bar-docs')) {
+      if (!isInsideEvent(e, '.version-menu-top-bar-view-docs')) {
         setState(() => _open = false);
       }
     });
@@ -130,7 +129,7 @@ class _VersionMenuSubViewTopBarDocsState
 
   @override
   Component build(BuildContext context) =>
-      details(classes: 'version-menu-sub-view-top-bar-docs', open: _open, [
+      details(classes: 'version-menu-top-bar-view-docs', open: _open, [
         summary(
           events: {
             'click': (e) {
@@ -145,7 +144,7 @@ class _VersionMenuSubViewTopBarDocsState
             li([
               a(href: l.href, classes: l.active ? 'is-active' : null, [
                 .text(l.version),
-                span(classes: 'version-menu-sub-view-top-bar-docs__status', [
+                span(classes: 'version-menu-top-bar-view-docs__status', [
                   .text(' · ${l.status}'),
                 ]),
               ]),

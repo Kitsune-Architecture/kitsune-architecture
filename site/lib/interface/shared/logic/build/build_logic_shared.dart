@@ -28,6 +28,10 @@ final class BuildLogicShared {
   Future<void> writeBytes(String path, List<int> bytes) async =>
       _done(await _consumer.write(path, bytes), path);
 
+  /// Writes at [path] a zip with [files], by their path inside it.
+  Future<void> pack(String path, Map<String, List<int>> files) async =>
+      _done(await _consumer.pack(path, files), path);
+
   /// Removes the file or folder at [path], if it is there.
   Future<void> remove(String path) async =>
       _doneOrAbsent(await _consumer.remove(path), path);

@@ -42,8 +42,8 @@ class LinkLanguageTopBarDocs {
 /// The menu of the languages of the docs. It closes when the reader clicks
 /// elsewhere.
 @client
-class LanguageMenuSubViewTopBarDocs extends StatefulComponent {
-  const LanguageMenuSubViewTopBarDocs({
+class LanguageMenuTopBarViewDocs extends StatefulComponent {
+  const LanguageMenuTopBarViewDocs({
     required this.label,
     required this.title,
     required this.links,
@@ -58,14 +58,14 @@ class LanguageMenuSubViewTopBarDocs extends StatefulComponent {
   final List<LinkLanguageTopBarDocs> links;
 
   @override
-  State<LanguageMenuSubViewTopBarDocs> createState() =>
-      _LanguageMenuSubViewTopBarDocsState();
+  State<LanguageMenuTopBarViewDocs> createState() =>
+      _LanguageMenuTopBarViewDocsState();
 
   @css
   static List<StyleRule> get styles => [
-    css('.language-menu-sub-view-top-bar-docs')
+    css('.language-menu-top-bar-view-docs')
         .styles(raw: {'position': 'relative'}),
-    css('.language-menu-sub-view-top-bar-docs summary').styles(
+    css('.language-menu-top-bar-view-docs summary').styles(
       raw: {
         'cursor': 'pointer',
         'list-style': 'none',
@@ -75,11 +75,11 @@ class LanguageMenuSubViewTopBarDocs extends StatefulComponent {
         'color': StylesConstantConfig.fgSoft,
       },
     ),
-    css('.language-menu-sub-view-top-bar-docs summary::-webkit-details-marker')
+    css('.language-menu-top-bar-view-docs summary::-webkit-details-marker')
         .styles(raw: {'display': 'none'}),
-    css('.language-menu-sub-view-top-bar-docs summary::after')
+    css('.language-menu-top-bar-view-docs summary::after')
         .styles(raw: {'content': '" ▾"'}),
-    css('.language-menu-sub-view-top-bar-docs ul').styles(
+    css('.language-menu-top-bar-view-docs ul').styles(
       raw: {
         'position': 'absolute',
         'right': '0',
@@ -93,7 +93,7 @@ class LanguageMenuSubViewTopBarDocs extends StatefulComponent {
         'box-shadow': '0 12px 32px rgb(0 0 0 / 0.18)',
       },
     ),
-    css('.language-menu-sub-view-top-bar-docs a').styles(
+    css('.language-menu-top-bar-view-docs a').styles(
       raw: {
         'display': 'block',
         'padding': '0.35rem 0.9rem',
@@ -101,16 +101,16 @@ class LanguageMenuSubViewTopBarDocs extends StatefulComponent {
         'text-decoration': 'none',
       },
     ),
-    css('.language-menu-sub-view-top-bar-docs a:hover')
+    css('.language-menu-top-bar-view-docs a:hover')
         .styles(raw: {'background': StylesConstantConfig.bgSoft}),
     css(
-      '.language-menu-sub-view-top-bar-docs a.is-active',
+      '.language-menu-top-bar-view-docs a.is-active',
     ).styles(raw: {'font-weight': '650', 'color': StylesConstantConfig.accent}),
   ];
 }
 
-class _LanguageMenuSubViewTopBarDocsState
-    extends State<LanguageMenuSubViewTopBarDocs> {
+class _LanguageMenuTopBarViewDocsState
+    extends State<LanguageMenuTopBarViewDocs> {
   bool _open = false;
 
   @override
@@ -119,7 +119,7 @@ class _LanguageMenuSubViewTopBarDocsState
     if (!kIsWeb) return;
     web.EventStreamProviders.clickEvent.forTarget(web.document).listen((e) {
       if (!_open) return;
-      if (!isInsideEvent(e, '.language-menu-sub-view-top-bar-docs')) {
+      if (!isInsideEvent(e, '.language-menu-top-bar-view-docs')) {
         setState(() => _open = false);
       }
     });
@@ -127,7 +127,7 @@ class _LanguageMenuSubViewTopBarDocsState
 
   @override
   Component build(BuildContext context) =>
-      details(classes: 'language-menu-sub-view-top-bar-docs', open: _open, [
+      details(classes: 'language-menu-top-bar-view-docs', open: _open, [
         summary(
           attributes: {'aria-label': '${component.title}: ${component.label}'},
           events: {

@@ -1,4 +1,4 @@
-/// Barrel of the `shared/` sub-layer.
+/// Barrel of the `shared/` container.
 library;
 
 export 'components/components_shared.dart';

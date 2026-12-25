@@ -1,4 +1,4 @@
-/// Barrel of the `uses/` sub-layer.
+/// Barrel of the `uses/` container.
 library;
 
 export 'adapters/adapters_uses.dart';

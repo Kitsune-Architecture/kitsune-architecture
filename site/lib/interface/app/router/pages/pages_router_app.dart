@@ -1,5 +1,5 @@
 /// The pages of the site that are not in the content: the root, which only
-/// opens the default language (`RedirectLayout`), and the home of each
+/// opens the default language (`RedirectPage`), and the home of each
 /// language. They are written here, and not as files, because they link to
 /// the current version, which `versions.yaml` says.
 library;
@@ -9,7 +9,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 import 'package:kitsune_site/core/core.dart';
 
-List<MemoryPage> homePages(SiteLogicShared site) => [
+List<MemoryPage> homePagesRouterApp(SiteLogicShared site) => [
   MemoryPage(
     path: 'index.md',
     initialData: {

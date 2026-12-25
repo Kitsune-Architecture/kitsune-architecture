@@ -5,18 +5,24 @@ import 'package:kitsune_site/core/rules/rules_core.dart';
 import 'package:kitsune_site/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_site/core/uses/origins/origins_uses.dart';
 
-/// Reads the documentation from the repository at [root]. It is the error
-/// boundary (§5.3): it catches what the disk throws, records it and turns
-/// it into a typed failure; no exception goes past it (R29).
+/// Reads the documentation from the repository the site is in. It is the
+/// error boundary (§5.3): it catches what the disk throws, records it and
+/// turns it into a typed failure; no exception goes past it (R29).
 class DocsServiceUse implements DocsServiceRule {
-  DocsServiceUse({required String root}) : _files = DocsFilesInfra(root);
-
-  final DocsFilesInfra _files;
+  final DocsFilesInfra _files = DocsFilesInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
 
   @override
   Future<ResponseRule<DocsDataRule>> read() => _boundary(() async {
-    final origin = DocsOriginUse.fromRepo(_files.read());
+    final source = _files.read();
+    final origin = DocsOriginUse(
+      languages: _files.languages,
+      current: source.current,
+      specs: source.specs,
+      implementations: source.implementations,
+      agents: source.agents,
+      pages: source.pages,
+    );
     final current = origin.current;
     if (origin.specs.isEmpty) {
       return const FailureResponseRule(
@@ -32,8 +38,12 @@ class DocsServiceUse implements DocsServiceRule {
       data: DocsAdapterUse.toDataRule(
         origin,
         current: current,
-        compare: DocsPolicyRule.compareVersions,
-        status: (v) => DocsPolicyRule.statusOf(v, current),
+        status: {
+          for (final version in DocsPolicyRule.newestFirst(
+            origin.specs.map((s) => s.version),
+          ))
+            version: DocsPolicyRule.statusOf(version, current),
+        },
       ),
     );
   });
@@ -72,7 +82,7 @@ class DocsServiceUse implements DocsServiceRule {
   @override
   Future<ResponseRule<List<AssetDocsDataRule>>> assets() => _boundary(() async {
     final origin = AssetsDocsOriginUse(
-      files: {for (final lang in DocsRepo.languages) lang: _files.files(lang)},
+      files: {for (final lang in _files.languages) lang: _files.files(lang)},
     );
     return SuccessResponseRule(data: DocsAdapterUse.toAssets(origin));
   });
@@ -90,7 +100,7 @@ class DocsServiceUse implements DocsServiceRule {
     if (bytes == null) {
       return const FailureResponseRule(failure: NotFoundFailuresResponseRule());
     }
-    return SuccessResponseRule(data: bytes);
+    return SuccessResponseRule(data: DocsAdapterUse.toValue(bytes));
   });
 
   Future<ResponseRule<T>> _boundary<T>(

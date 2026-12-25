@@ -2,7 +2,6 @@
 // the single HTML and the search index. Run from `site/`: `dart test`.
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
 import 'package:jaspr/server.dart' show Request, Response;
 import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/interface/interface.dart';
@@ -296,10 +295,10 @@ Future<void> main() async {
           'kitsune-setup/SKILL.md',
         ]),
       );
-      final zip = ZipDecoder().decodeBytes(outputs.skillsZip());
-      expect([
-        for (final f in zip.files) f.name,
-      ], containsAll([...skills, 'LICENSE']));
+      expect(
+        outputs.skillsDownload().keys,
+        containsAll([...skills, 'LICENSE']),
+      );
     });
   });
 

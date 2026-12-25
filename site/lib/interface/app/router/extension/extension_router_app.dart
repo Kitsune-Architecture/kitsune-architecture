@@ -15,8 +15,8 @@ import 'package:kitsune_site/interface/shared/shared_interface.dart';
   return (parts.first, p.posix.joinAll(parts.skip(1)));
 }
 
-final class DocsExtension implements PageExtension {
-  DocsExtension(this.site);
+final class ExtensionRouterApp implements PageExtension {
+  ExtensionRouterApp(this.site);
 
   final SiteLogicShared site;
 

@@ -1,12 +1,11 @@
 // The service against the real docs of this repository. Run from `site/`:
 // `dart test`.
-import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/core/core.dart';
 import 'package:test/test.dart';
 
 void main() {
   test('cancelling the watch stops it at once (R36)', () async {
-    final service = DocsServiceUse(root: SiteEnvironmentConfig.root);
+    final service = DocsServiceUse();
     final subscription = service.watch().listen((_) {});
     // Let the watchers start, with no change on the disk.
     await Future<void>.delayed(const Duration(milliseconds: 200));

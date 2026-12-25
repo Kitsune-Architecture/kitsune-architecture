@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:jaspr/jaspr.dart' show Import;
+import 'package:kitsune_site/configs/configs.dart';
 import 'package:path/path.dart' as p;
 
 // Of generation: what only exists while generating is imported with
 // @Import, so the barrel that gathers it compiles in the browser too
-// (Kitsune for Jaspr, *The two environments*).
+// (the Jaspr tutorial, *The two environments*).
 @Import.onServer('dart:io', show: [#File])
 @Import.onServer(
   'package:docs_check/docs_check.dart',
@@ -21,8 +22,6 @@ import 'docs_files_infra.imports.dart';
 // stand-ins: as a type, the origin names them with `OrStubbed`.
 export 'docs_files_infra.imports.dart'
     show
-        DocsRepo,
-        DocsRepoOrStubbed,
         EditionOrStubbed,
         MarkdownDocOrStubbed,
         SpecVersionOrStubbed,
@@ -35,20 +34,49 @@ export 'docs_files_infra.imports.dart'
 ///
 /// It is of generation: it reads the disk with `dart:io`.
 final class DocsFilesInfra {
-  DocsFilesInfra(this.root);
+  DocsFilesInfra._();
 
-  /// The root of the repository.
-  final String root;
+  /// The only instance.
+  static final DocsFilesInfra instance = DocsFilesInfra._();
 
-  /// Reads the repository, every time from the disk. Throws when
+  /// The root of the repository: the one configs/ gives. A test changes it
+  /// for a folder of its own (§8.3).
+  String root = SiteEnvironmentConfig.root;
+
+  /// The languages of the content; the first one is the source.
+  List<String> get languages => DocsRepo.languages;
+
+  /// Reads the repository whole, every time from the disk: `versions.yaml`
+  /// and every page, by language and by its path inside it. What it gives is
+  /// already read, so nobody else touches the disk (R51). Throws when
   /// `versions.yaml` is missing or broken: the service use turns it into a
   /// failure (R29).
-  DocsRepoOrStubbed read() {
+  ({
+    String? current,
+    List<SpecVersionOrStubbed> specs,
+    List<EditionOrStubbed> implementations,
+    EditionOrStubbed? agents,
+    Map<String, Map<String, MarkdownDocOrStubbed>> pages,
+  })
+  read() {
     final repo = DocsRepo(root);
     if (repo.versions == null) {
       throw StateError('versions.yaml is missing or broken');
     }
-    return repo;
+    return (
+      current: repo.currentVersion,
+      specs: repo.specs,
+      implementations: repo.implementations,
+      agents: repo.agents,
+      pages: {
+        for (final lang in languages)
+          lang: {
+            for (final MapEntry(key: path, value: file)
+                in repo.markdownOf(lang).entries)
+              path: repo.doc(file),
+          },
+      },
+    );
   }
 
   /// The files of the content of [lang] that are not Markdown (the images),

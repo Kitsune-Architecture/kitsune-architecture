@@ -5,6 +5,7 @@ The Kitsune Architecture site, made with [Jaspr](https://jaspr.site) and
 specification lives here, and the site is where Kitsune is read, in one place.
 It follows [Kitsune for screens](content/en/implementations/screens/kitsune-screens.md), written in Jaspr as the
 [Jaspr tutorial](content/en/tutorials/jaspr/kitsune-task-board/08-jaspr-and-dart.md) gathers it.
+[`kitsune.json`](kitsune.json) says its form, and `dart test` checks the code against it.
 
 It is static: the pages are HTML made at build time. Only the pieces that
 respond to the reader are compiled for the browser, as `@client` components:
@@ -45,6 +46,15 @@ and its links are checked, but it is not published.
 The versions are pinned (R-10): Dart 3.13, `jaspr_cli` 0.23.4 and, through
 `pubspec.lock`, every package. CI uses the same ones.
 
+The tool that checks the architecture,
+[`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart),
+is taken from a clone next to this repository: without it, `dart pub get`
+fails.
+
+```sh
+git clone https://github.com/Kitsune-Architecture/kitsune_check_dart ../kitsune_check_dart  # from the root of the repository
+```
+
 ```sh
 cd site
 dart pub get
@@ -53,12 +63,13 @@ jaspr build                       # the pages, into build/jaspr
 dart run tool/after_build.dart    # what is not a page (see lib/interface/shared/outputs/)
 dart run tool/check_links.dart    # every link of the site, and its anchor
 dart run tool/serve.dart          # http://localhost:8080/
-dart test                         # routes, links, rules, the HTML download, search
+dart run kitsune_check_dart .     # the architecture, against kitsune.json
+dart test                         # the architecture, routes, links, rules, the HTML download, search
 ```
 
 While writing, `jaspr serve` shows a page that changes in `content/` when the
 browser reloads, without starting again: the logic of the site subscribes to
-the changes, through `core/` (Kitsune for Jaspr, *The content*).
+the changes, through `core/` (the Jaspr tutorial, *The content*).
 
 Two values say where the site is published. `configs/` reads them as
 definitions of compilation, so `jaspr build` and `tool/after_build.dart` take
@@ -89,8 +100,9 @@ from PowerShell, or with `MSYS_NO_PATHCONV=1`.
 | `lib/core/` | Everything that comes from outside or goes to it, answered with a `ResponseRule`. Three domains: `docs` (`versions.yaml` and every page with its text, read through `docs_check`, and its changes while writing), `build` (what is written into `build/jaspr`) and `search` (the index, asked for from the browser, and its policy: what a search finds). The only place that reads the disk or the network is `infra/` |
 | `lib/interface/app/` | The `ContentApp`: its loader, which takes the pages from the site's logic and reads nothing, the extension of the Markdown (ids, links, alerts, colours, the map of chapter 5), its `PageLayout` and the global styles |
 | `lib/interface/layouts/docs/` | The layout of every page, with its top bar, its logics (the menu and the search) and its pages: the home of each language and the page of a document |
-| `lib/interface/layouts/redirect/` | The root of the site and `404.html`: they open the home of the default language, English (`SiteConstantConfig.defaultLanguage`). The top bar changes the language |
-| `lib/interface/shared/` | What the interface shares: the logics of the site and of the build, the injections, the components, the helpers, the words, and the files that are not pages (`outputs/`, put together here and written through `core/` by `tool/after_build.dart`) |
+| `lib/interface/pages/redirect/` | The root of the site and `404.html`: they open the home of the default language, English (`SiteConstantConfig.defaultLanguage`). The top bar changes the language |
+| `lib/interface/shared/` | What the interface shares: the logics of the site and of the build, the injections, the components, the helpers, the words, and the files that are not pages (`outputs/`, put together here, and packed and written through `core/` by `tool/after_build.dart`) |
+| `kitsune.json` | The form of `interface/`, the layer of each package and the inventory of the data rules, which `kitsune_check_dart` checks |
 | `web/` | The icons |
 
 The site has no `<base>` element: it would send the links to `#anchors` to
