@@ -80,12 +80,12 @@ agents:
 examples:
   - name: kitsune_task_flow
     repo: https://github.com/Kitsune-Architecture/kitsune_task_flow
-    tag: draft-3.0
+    tag: v3.0.0
     implements: "3.0"
     screenshots: tutorials/flutter/kitsune-task-flow/images
   - name: kitsune_task_board
     repo: https://github.com/Kitsune-Architecture/kitsune_task_board
-    tag: draft-3.0
+    tag: v1.0.0
     implements: "3.0"
     screenshots: tutorials/jaspr/kitsune-task-board/images
 
