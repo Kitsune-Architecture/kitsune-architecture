@@ -1,5 +1,5 @@
 ---
-source_hash: 9bf2237f5c9643eb2884f5709bf8892380c78af5778a21648af2ef6a287856c1
+source_hash: 956c0dda5e98e7ffcb81d930919297fa09c1f200c59f63273af19333cc9b332d
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -97,7 +97,7 @@ Its implementations are not fixed; they are created according to the needs of th
 **infra/ does not hand over the resource**: whoever holds it can already touch it, even without naming it. What it hands over is a closed list, and what it returns counts the same as what it passes to a function it receives:
 
 - **values of the language** (texts, numbers, dates, bytes), and lists, maps and records of them;
-- **types of infra/'s own**, which come out through its barrel;
+- **types of infra/'s own**, which come out through its barrel, its exceptions too;
 - **types of a pure package**, which touches neither data nor platform (R31): what they hold comes from this same list;
 - **types that only give the format of the source**, like the one of a row, which the project declares by name (§8.4). A row that can save or delete itself is not data: it is the resource;
 - **what is already the caller's**: what the caller gives it, or what the function given by the caller returns, as in a transaction (§5.9).
@@ -338,7 +338,7 @@ When container/ groups a sealed hierarchy, the domain barrel composes it with pa
 
 Error handling has a single, explicit boundary, so that the universal response is truly the only result channel of the core.
 
-- **infra/** throws its own exceptions or those of the external resource it uses. It never produces a failure from **rules/**, because it knows neither **rules/** nor **uses/.**
+- **infra/** throws its own exceptions, already classified. One of the resource that it did not expect may come out too, and the **service use** catches it **without naming it**: what it means belongs to infra/ (R51). It never produces a failure from **rules/**, because it knows neither **rules/** nor **uses/.**
 - **uses/** catches and translates. Since **infra/** is only consumed from **uses/**, catching the exception and translating it into a typed failure happens in the **service use**, which is the only producer of the universal response. That is also where the failures that do not come from an exception are decided, for example an empty result that corresponds to a not-found case.
 - Nothing crosses above. No exception crosses above the service use. **interface/** never receives an exception from the core: it always receives the universal response and resolves it through its two branches.
 
@@ -346,7 +346,7 @@ Error handling has a single, explicit boundary, so that the universal response i
 >
 > **Error boundary**
 >
-> infra/   → throws (its own exceptions or the external resource's).
+> infra/   → throws (its own exceptions; one of the resource that it did not expect may come out too).
 >
 > uses/    → captures and translates into a typed failure inside FailureResponseRule.
 >

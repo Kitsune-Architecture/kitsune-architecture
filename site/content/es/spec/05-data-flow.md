@@ -96,7 +96,7 @@ Sus implementaciones no son fijas: se crean según las necesidades del proyecto,
 **infra/ no entrega el recurso**: quien lo tiene en la mano ya puede tocarlo, aunque no lo nombre. Lo que entrega es una lista cerrada, y cuenta igual lo que devuelve y lo que pasa a una función que recibe:
 
 - **valores del lenguaje** (textos, números, fechas, bytes), y listas, mapas y registros de ellos;
-- **tipos propios de infra/**, que salen por su barril;
+- **tipos propios de infra/**, que salen por su barril, también sus excepciones;
 - **tipos de un paquete puro**, que no toca datos ni plataforma (R31): lo que guardan sale de esta misma lista;
 - **tipos que solo dan el formato de la fuente**, como el de una fila, que el proyecto declara por su nombre (§8.4). Una fila que sabe guardarse o borrarse a sí misma no es un dato: es el recurso;
 - **lo que ya es de quien la llama**: lo que él le da, o lo que devuelve la función que le da, como en una transacción (§5.9).
@@ -337,7 +337,7 @@ Cuando container/ agrupa una jerarquía sealed, el barril del Dominio la compone
 
 El manejo de errores tiene una frontera única y explícita, para que la respuesta universal sea de verdad el único canal de resultado del core.
 
-- **infra/** Lanza sus propias excepciones o las del recurso externo que utiliza. Nunca produce un fallo de **rules/**, porque no conoce **rules/** ni **uses/**.
+- **infra/** lanza sus propias excepciones, ya clasificadas. Una del recurso que no esperaba también puede salir, y el **service use** la captura **sin nombrarla**: qué significa es de infra/ (R51). Nunca produce un fallo de **rules/**, porque no conoce **rules/** ni **uses/**.
 - **uses/** captura y traduce. Como **infra/** solo se consume desde **uses/**, la captura de la excepción y su traducción a un fallo tipado ocurre en el **service use**, que es el único productor de la respuesta universal. Ahí también se deciden los fallos que no vienen de una excepción, por ejemplo un resultado vacío que corresponde a un caso de no encontrado.
 - Nada cruza por encima. Ninguna excepción cruza por encima del **service use**. **interface/** nunca recibe una excepción del **core:** recibe siempre la respuesta universal y la resuelve por sus dos ramas.
 
@@ -345,7 +345,7 @@ El manejo de errores tiene una frontera única y explícita, para que la respues
 >
 > **Frontera de error**
 >
-> infra/   → lanza (excepciones propias o del recurso externo).
+> infra/   → lanza (excepciones propias; también puede salir una del recurso que no esperaba).
 >
 > uses/    → captura y traduce a un fallo tipado dentro de FailureResponseRule.
 >

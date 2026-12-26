@@ -3,6 +3,8 @@ include: package:lints/recommended.yaml
 # In core/, every value has a known type (R51, §5.2.4): this rule sees what is
 # not written.
 analyzer:
+  language:
+    strict-casts: true
   errors:
     avoid_dynamic_calls: error
 
