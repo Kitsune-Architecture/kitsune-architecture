@@ -21,7 +21,7 @@ import 'package:path/path.dart' as p;
   'package:watcher/watcher.dart',
   show: [#Watcher, #DirectoryWatcher, #FileWatcher, #WatchEvent],
 )
-import 'docs_files_infra.imports.dart';
+import 'folder_docs_files_infra.imports.dart';
 
 /// The documentation on disk, as `docs_check` reads it: `site/versions.yaml`
 /// and `site/content/`, and what the site publishes as it is. The site and the checks read the same repository, so
@@ -29,11 +29,11 @@ import 'docs_files_infra.imports.dart';
 ///
 /// It is of generation: it reads the disk with `dart:io`. What it gives are
 /// types of its own (§5.2.4), which also exist in the browser.
-final class DocsFilesInfra {
-  DocsFilesInfra._();
+final class FolderDocsFilesInfra {
+  FolderDocsFilesInfra._();
 
   /// The only instance.
-  static final DocsFilesInfra instance = DocsFilesInfra._();
+  static final FolderDocsFilesInfra instance = FolderDocsFilesInfra._();
 
   /// The root of the repository: the one configs/ gives. A test changes it
   /// for a folder of its own (§8.3).

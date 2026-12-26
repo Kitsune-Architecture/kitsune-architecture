@@ -1,5 +1,5 @@
 ---
-source_hash: 8918960122efbb34e34bdbe2c8ceccfcc2a91efb904d129a3026dadcb54ca67a
+source_hash: 1458bdc44c7d82f4f8d0d7e2f670bff17de116a9bbe2a78fdda9c5505ed8a022
 title: "6. Naming Conventions"
 ---
 # 6. Naming Conventions
@@ -54,7 +54,7 @@ All the code files and barrels of the system use the same naming convention: a n
 
 The name of a file is built by reading its path from the file outward:
 
-1. **What sets it apart**, if it shares its container with other files and is not the element the chain alone already names (*When a container holds several elements*, below).
+1. **What sets it apart**, if it shares its container with other files and is not the element the chain alone already names (*When a container holds several elements*, below). **If the barrel of the container already has that name, as in infra/, it always carries it** (§4.3.4).
 2. **Every container that holds it, from the nearest to the first-level one of core/ or interface/, without skipping any.** In **configs/**, up to configs/. In **interface/**, a container that groups a type of element goes in only as the type of the element the file is, and in its own barrel (below).
 
 `container/` never goes in: it names nothing, it only ends the organization. The layer only goes in in **configs/** and in the barrel of a first-level container.

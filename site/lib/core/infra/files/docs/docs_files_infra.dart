@@ -2,8 +2,8 @@
 /// gives.
 library;
 
-export 'container/docs_files_infra.dart';
 export 'container/edition_docs_files_infra.dart';
+export 'container/folder_docs_files_infra.dart';
 export 'container/heading_docs_files_infra.dart';
 export 'container/page_docs_files_infra.dart';
 export 'container/spec_docs_files_infra.dart';

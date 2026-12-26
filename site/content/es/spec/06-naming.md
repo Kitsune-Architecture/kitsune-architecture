@@ -53,7 +53,7 @@ Todos los archivos del sistema de código y barriles usan la misma convención d
 
 El nombre de un archivo se construye leyendo su ruta desde el archivo hacia afuera:
 
-1. **Lo que lo distingue**, si comparte su contenedor con otros archivos y no es el elemento que la cadena sola ya nombra (*Cuando un contenedor alberga varios elementos*, abajo).
+1. **Lo que lo distingue**, si comparte su contenedor con otros archivos y no es el elemento que la cadena sola ya nombra (*Cuando un contenedor alberga varios elementos*, abajo). **Si el barril del contenedor ya tiene ese nombre, como en infra/, lo lleva siempre** (§4.3.4).
 2. **Cada contenedor que lo contiene, del más cercano al del primer nivel de core/ o de interface/, sin saltarse ninguno.** En **configs/**, hasta configs/. En **interface/**, un contenedor que agrupa un tipo de elementos entra solo como el tipo del elemento que es el archivo, y en su propio barril (abajo).
 
 `container/` no entra nunca: no nombra nada, solo termina la organización. La capa solo entra en **configs/** y en el barril de un contenedor del primer nivel.

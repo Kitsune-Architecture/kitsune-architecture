@@ -9,7 +9,7 @@ import 'package:kitsune_site/core/uses/origins/origins_uses.dart';
 /// error boundary (§5.3): it catches what the disk throws, records it and
 /// turns it into a typed failure; no exception goes past it (R29).
 class DocsServiceUse implements DocsServiceRule {
-  final DocsFilesInfra _files = DocsFilesInfra.instance;
+  final FolderDocsFilesInfra _files = FolderDocsFilesInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
 
   @override
