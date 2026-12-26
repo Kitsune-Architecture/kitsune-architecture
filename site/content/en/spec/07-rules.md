@@ -1,5 +1,5 @@
 ---
-source_hash: afa94380ecc9203463dc2a5171edb7fa87978a4ee2a62cded82fce36ef37b06b
+source_hash: c44698716233dbcc9bd1ce2f256292e531a32afeeff670c8674c7cc2101c529c
 title: "7. Fundamental Rules"
 ---
 # 7. Fundamental Rules
@@ -376,7 +376,7 @@ It lives only in core/rules/data/ and in core/rules/policies/: it has no service
 
 ### R51 · Only infra/ touches an external resource
 
-The files, the database, the network, the processes, the system clock and randomness are only touched by infra/. A service use asks infra/ for them; it never touches them itself, and neither does any other element of core/. **And infra/ does not hand it over**: it gives values, types of its own or format types, never the resource (§5.2.4). **In core/, measuring or waiting for a time also belongs to infra/**, because it decides the response just like a date; in interface/, waiting is its own. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). What several service uses need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
+The files, the database, the network, the processes, the system clock and randomness are only touched by infra/. A service use asks infra/ for them; it never touches them itself, and neither does any other element of core/. **And infra/ does not hand it over**: it gives values, types of its own, of a pure package or of format, never the resource (§5.2.4). **In core/, measuring or waiting for a time also belongs to infra/**, because it decides the response just like a date; in interface/, waiting is its own. **What an element of uses/ knows of its source is its format, not the resource** (§5.4): the type of a row an origin reads, or the one of a value a service use writes. **Opening the connection is touching the resource. The service rule knows neither**: it is the contract, it lives in rules/ and only uses pure packages (R31). What several service uses need to know at once, like which project is open, is also a resource, and lives in infra/ (§5.2.4).
 
 <a id="r52"></a>
 

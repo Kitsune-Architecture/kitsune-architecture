@@ -1,5 +1,5 @@
 ---
-source_hash: 9ed8d3f5780e03dfb1b2ca69f84ae961d3d022d66a5edbae37d2f98bf9de0493
+source_hash: 3d404d1a9acc7f372654fd83f7865010b5049503a5fc0f88a9ecb56f2bda4612
 title: "Glossary"
 ---
 # Glossary
@@ -98,7 +98,7 @@ One of the two types of container. It is always named container/. It is the term
 
 ### infra/
 
-Fixed container of core/ that implements the access to external resources: databases, external APIs, secure storage. It is the only part of the system that accesses these resources directly, including the files, the system clock and randomness (R51), and it does not hand them over: it gives values, types of its own or format types. Only the Service Uses access infra/: no other element of the system knows it. Its structures are created according to the needs of the project.
+Fixed container of core/ that implements the access to external resources: databases, external APIs, secure storage. It is the only part of the system that accesses these resources directly, including the files, the system clock and randomness (R51), and it does not hand them over: it gives values, types of its own, of a pure package or of format. Only the Service Uses access infra/: no other element of the system knows it. Its structures are created according to the needs of the project.
 
 *See also: core/, Service Use. Chapter [4](04-structure.md).*
 

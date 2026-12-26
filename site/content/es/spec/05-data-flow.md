@@ -97,6 +97,7 @@ Sus implementaciones no son fijas: se crean según las necesidades del proyecto,
 
 - **valores del lenguaje** (textos, números, fechas, bytes), y listas, mapas y registros de ellos;
 - **tipos propios de infra/**, que salen por su barril;
+- **tipos de un paquete puro**, que no toca datos ni plataforma (R31): lo que guardan sale de esta misma lista;
 - **tipos que solo dan el formato de la fuente**, como el de una fila, que el proyecto declara por su nombre (§8.4). Una fila que sabe guardarse o borrarse a sí misma no es un dato: es el recurso;
 - **lo que ya es de quien la llama**: lo que él le da, o lo que devuelve la función que le da, como en una transacción (§5.9).
 

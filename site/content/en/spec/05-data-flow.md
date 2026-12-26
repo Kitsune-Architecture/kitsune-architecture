@@ -1,5 +1,5 @@
 ---
-source_hash: b9fc0f81019b64c9cedcc5cf204320a8aa12d3b0dea8a48f1c19957ad7761f4b
+source_hash: 9bf2237f5c9643eb2884f5709bf8892380c78af5778a21648af2ef6a287856c1
 title: "5. Data Flow"
 ---
 # 5. Data Flow
@@ -98,6 +98,7 @@ Its implementations are not fixed; they are created according to the needs of th
 
 - **values of the language** (texts, numbers, dates, bytes), and lists, maps and records of them;
 - **types of infra/'s own**, which come out through its barrel;
+- **types of a pure package**, which touches neither data nor platform (R31): what they hold comes from this same list;
 - **types that only give the format of the source**, like the one of a row, which the project declares by name (§8.4). A row that can save or delete itself is not data: it is the resource;
 - **what is already the caller's**: what the caller gives it, or what the function given by the caller returns, as in a transaction (§5.9).
 
