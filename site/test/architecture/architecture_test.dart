@@ -7,6 +7,7 @@ library;
 
 import 'dart:io';
 
+import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -370,6 +371,103 @@ void main() {
       ]);
     });
 
+    test('a scope is recognised by its place, not by its name (F20)', () {
+      // The three in the `container/` are called `…_view_…`, as their place asks,
+      // and are scopes: the view places them, and none places another.
+      const folder = 'interface/pages/home/views/plans';
+      const inside = '$folder/container';
+      const _File cloud = (
+        path: '$inside/cloud_plans_view_home.dart',
+        code: 'class CloudPlansViewHome extends StatelessComponent {}',
+      );
+      const List<_File> split = [
+        (
+          path: '$folder/plans_view_home.dart',
+          code:
+              'class PlansViewHome extends StatelessComponent {}\n'
+              'Component _a() => CloudPlansViewHome();',
+        ),
+        cloud,
+        (
+          path: '$inside/price_plans_view_home.dart',
+          code: 'Component _b() => CloudPlansViewHome();',
+        ),
+      ];
+      expect(_viewFiles(split), {'$folder/plans_view_home.dart'});
+      expect(_builtByOne(split.take(2).toList()), isEmpty);
+      expect(_sideways(split), [
+        '$inside/price_plans_view_home.dart · CloudPlansViewHome',
+      ]);
+
+      // The view does not share a `container/` with its scope: behind a normal
+      // barrel both are views, and one is built only by the other.
+      const List<_File> together = [
+        (
+          path: '$folder/plans_view_home.dart',
+          code: "export 'container/section_plans_view_home.dart';",
+        ),
+        (
+          path: '$inside/section_plans_view_home.dart',
+          code:
+              'class SectionPlansViewHome extends StatelessComponent {}\n'
+              'Component _a() => CloudPlansViewHome();',
+        ),
+        cloud,
+      ];
+      expect(_builtByOne(together), [
+        '$inside/section_plans_view_home.dart · CloudPlansViewHome · a sub-view of whoever places it, or the page places it',
+      ]);
+
+      // Behind a normal barrel several views are grouped, and each one is a view.
+      expect(_viewFiles(together), {
+        '$inside/section_plans_view_home.dart',
+        '$inside/cloud_plans_view_home.dart',
+      });
+    });
+
+    test('the type a view gives is used by all its sub-views (F14)', () {
+      const folder = 'interface/pages/editor/views/format';
+      List<_File> given({
+        String view = 'final _args = ArgsFormatEditor(1);',
+        String args = 'final class ArgsFormatEditor {}',
+      }) => [
+        (path: '$folder/format_view_editor.dart', code: view),
+        (path: '$folder/args/args_format_editor.dart', code: args),
+        (
+          path: '$folder/shape/shape_format_editor.dart',
+          code:
+              'class ShapeFormatEditor extends StatelessComponent {\n'
+              '  final ArgsFormatEditor args;\n'
+              '}',
+        ),
+      ];
+      const fault = '$folder/shape/shape_format_editor.dart · ArgsFormatEditor';
+      expect(_sideways(given()), isEmpty);
+      // If the view does not use it, two scopes share something behind its back.
+      expect(_sideways(given(view: 'final _a = 1;')), [fault]);
+      // And if there is a piece in its scope, it belongs to that scope.
+      expect(
+        _sideways(
+          given(
+            args:
+                'final class ArgsFormatEditor {}\n'
+                'class BarFormatEditor extends StatelessComponent {}',
+          ),
+        ),
+        [fault],
+      );
+    });
+
+    test(
+      'the interface does not build or transform the data rules (F13, F18)',
+      () {
+        _none([
+          for (final fault in businessInInterfaceIn(Project.load('.')))
+            fault.shown,
+        ]);
+      },
+    );
+
     test('nothing is mixed into the views (F16)', () {
       _none(_mixins(files));
       expect(_mixins(_built), [
@@ -398,7 +496,7 @@ void main() {
       _none(_loose(files));
       // The table calculates where the caret falls, puts its pieces in
       // another's list and keeps a constant: none of that is a piece. The layer
-      // carries its level though it returns a record, and the view places it;
+      // returns a record with pieces, and the view places it;
       // the dialog opens its piece; what paints, its styles and what is private
       // do not count. And the layer, by its level, counts in *Nothing goes
       // sideways*: the table does not place it.
@@ -411,7 +509,7 @@ void main() {
           path: '$manuscript/manuscript_view_editor.dart',
           code:
               'class ManuscriptViewEditor extends StatelessComponent {}\n'
-              'Component _a() => layerSubViewManuscriptEditor(1).front;',
+              'Component _a() => layerManuscriptEditor(1).front;',
         ),
         (
           path: table,
@@ -428,6 +526,8 @@ void main() {
               'const double gapTableManuscriptEditor = 4;\n'
               '@css\n'
               'final stylesTableManuscriptEditor = [];\n'
+              'int widthSubViewManuscriptEditor(int cm) => cm * 2;\n'
+              'final List<Component> rowsTableManuscriptEditor = [];\n'
               'double _width(double cm) => cm * 2;',
         ),
         (
@@ -435,7 +535,7 @@ void main() {
           code:
               'class LayerSubViewManuscriptEditor extends StatelessComponent {}\n'
               '({List<Component> behind, List<Component> front})\n'
-              'layerSubViewManuscriptEditor(double scale) =>\n'
+              'layerManuscriptEditor(double scale) =>\n'
               '    (behind: [], front: []);',
         ),
         (
@@ -445,10 +545,7 @@ void main() {
               '    showDialog(builder: (context) => const _FormSubViewAsk());\n'
               'class _FormSubViewAsk extends StatelessComponent {}',
         ),
-        (
-          path: cell,
-          code: 'Component _b() => layerSubViewManuscriptEditor(1).front;',
-        ),
+        (path: cell, code: 'Component _b() => layerManuscriptEditor(1).front;'),
       ];
       expect(
         _loose(loose),
@@ -456,9 +553,11 @@ void main() {
           '$table · spotTableManuscriptEditor',
           '$table · freeTableManuscriptEditor',
           '$table · gapTableManuscriptEditor',
+          '$table · widthSubViewManuscriptEditor',
+          '$table · rowsTableManuscriptEditor',
         ]),
       );
-      expect(_sideways(loose), ['$cell · layerSubViewManuscriptEditor']);
+      expect(_sideways(loose), ['$cell · layerManuscriptEditor']);
     });
 
     test('a piece of a screen is used only by its screen', () {
@@ -941,19 +1040,24 @@ const List<_File> _format = [
 /// its view. And in that file the view composes, not one of its sub-views; a
 /// part, not even the view.
 List<String> _sideways(List<_File> files) {
-  final views = _viewFiles(files);
+  final viewFiles = _viewFiles(files);
   final found = <String>[];
   for (final f in files) {
-    final place = _placeOf(f.path, views.keys.toSet());
+    final place = _placeOf(f.path, viewFiles);
     if (place == null || _isBarrel(f)) continue;
     final names = _shownNames(f);
+    final given = _isGiven(place, files, viewFiles);
     for (final other in files) {
-      if (_placeOf(other.path, views.keys.toSet())?.scope == place.scope ||
+      final there = _placeOf(other.path, viewFiles);
+      if (there?.scope == place.scope ||
+          given && there?.view == place.view ||
           _isBarrel(other)) {
         continue;
       }
       final code = _withoutText(other.code);
-      final view = other.path == views[place.view];
+      final view =
+          viewFiles.contains(other.path) &&
+          p.posix.dirname(other.path) == place.view;
       for (final name in names) {
         for (final use in RegExp('\\b$name\\b').allMatches(code)) {
           if (!view) {
@@ -1023,11 +1127,10 @@ String _ownerAt(String code, int at) {
 /// a `with` do not build it. If it is a single file, and it belongs to another
 /// view, it fails.
 List<String> _builtByOne(List<_File> files) {
+  final viewFiles = _viewFiles(files);
   final found = <String>[];
   for (final f in files.where(_isOfView)) {
-    if (!f.path.contains('/views/') || !_isViewFile(f.path) || _isBarrel(f)) {
-      continue;
-    }
+    if (!f.path.contains('/views/') || !viewFiles.contains(f.path)) continue;
     for (final type in RegExp(
       r'^(?:(?:abstract|final|base|sealed)\s+)*class\s+([A-Z]\w*)(?:<[^{]*?>)?'
       r'\s+extends\s+(\w+)',
@@ -1063,7 +1166,7 @@ List<String> _builtByOne(List<_File> files) {
       final inViews =
           builder.contains('/views/') || builder.contains('/dialogs/');
       final ownScope =
-          !_isViewFile(builder) &&
+          !viewFiles.contains(builder) &&
           builder.startsWith('${p.posix.dirname(f.path)}/');
       if (inViews && !ownScope) {
         found.add(
@@ -1194,23 +1297,30 @@ final _viewFile = RegExp(
   r'^(?!.*_(?:sub|part)_view_)\w+_(?:view|dialog)_\w+\.dart$',
 );
 
-/// Whether the file at [path] is the one of a view or of a dialog. **A scope is
-/// recognised by its place, not by its name**: in the `container/` of its view
-/// it carries `_view_` too, and it is a scope.
-bool _isViewFile(String path) =>
-    p.posix.basename(p.posix.dirname(path)) != 'container' &&
-    _viewFile.hasMatch(p.posix.basename(path));
-
-Map<String, String> _viewFiles(List<_File> files) => {
-  for (final f in files.where(_isOfView))
-    if (_isViewFile(f.path)) p.posix.dirname(f.path): f.path,
-};
+/// **The files of the views and of the dialogs.** A scope is recognised by its
+/// place, not by its name (F20): in the `container/` of the folder of a view it
+/// carries `_view_` too, and it is a scope. A normal barrel is not a view, and
+/// what its `container/` groups are several views.
+Set<String> _viewFiles(List<_File> files) {
+  final named = {
+    for (final f in files.where(_isOfView))
+      if (_viewFile.hasMatch(p.posix.basename(f.path)) && !_isBarrel(f)) f.path,
+  };
+  final folders = {for (final path in named) p.posix.dirname(path)};
+  return {
+    for (final path in named)
+      if (p.posix.basename(p.posix.dirname(path)) != 'container' ||
+          !folders.contains(p.posix.dirname(p.posix.dirname(path))))
+        path,
+  };
+}
 
 /// **The view and the scope of a file of a sub-view**: the view is the
 /// nearest folder with the file of a view; the scope, the folder hanging from
 /// it or, in its `container/`, the file itself.
-({String view, String scope})? _placeOf(String path, Set<String> views) {
-  if (_isViewFile(path)) return null;
+({String view, String scope})? _placeOf(String path, Set<String> viewFiles) {
+  if (viewFiles.contains(path)) return null;
+  final views = {for (final view in viewFiles) p.posix.dirname(view)};
   var folder = p.posix.dirname(path);
   while (folder.contains('/views/') || folder.contains('/dialogs/')) {
     if (views.contains(folder)) {
@@ -1227,9 +1337,8 @@ Map<String, String> _viewFiles(List<_File> files) => {
   return null;
 }
 
-/// What a file of a view names: its public types, the functions that return a
-/// piece and the loose ones that carry their level, even if they return
-/// something else (F17).
+/// What a file of a view names: its public types and the functions that return
+/// pieces, alone or in a group of values (F17).
 Set<String> _shownNames(_File f) => {
   for (final (name, _) in _publicTypes(f)) name,
   for (final m in RegExp(
@@ -1237,14 +1346,52 @@ Set<String> _shownNames(_File f) => {
     multiLine: true,
   ).allMatches(f.code))
     m[1]!,
-  for (final (name, _) in _looseNames(f))
-    if (RegExp('SubView|PartView').hasMatch(name)) name,
+  for (final (name, start) in _looseNames(f))
+    if (_givesPieces(f.code, start)) name,
 };
 
+/// **Whether the loose function named at [start] returns pieces**, alone or
+/// inside something else, like a record with those of a layer (F17). What it
+/// returns says it, not its name.
+bool _givesPieces(String code, int start) {
+  final function = RegExp(r'\w+\s*(?:<[^()=;]*>)?\s*\(');
+  if (function.matchAsPrefix(code, start) == null) return false;
+  final before = code.substring(0, start).trimRight();
+  final previous = RegExp(
+    r'^(?:\}|.*;|\s*)$',
+    multiLine: true,
+  ).allMatches(before).lastOrNull;
+  return RegExp(r'\bComponent\b')
+      .hasMatch(before.substring(previous?.end ?? 0));
+}
+
+/// **Whether the scope [place] is only the type a view uses to pass data to its
+/// sub-views**: it declares no piece, and the file of the view uses it.
+bool _isGiven(
+  ({String view, String scope}) place,
+  List<_File> files,
+  Set<String> viewFiles,
+) {
+  final own = [
+    for (final f in files)
+      if (!_isBarrel(f) && _placeOf(f.path, viewFiles)?.scope == place.scope) f,
+  ];
+  final names = {for (final f in own) ..._shownNames(f)};
+  return own.every((f) => _componentsOf(f).isEmpty) &&
+      !names.any((name) => name.startsWith(RegExp('[a-z]'))) &&
+      files.any(
+        (f) =>
+            viewFiles.contains(f.path) &&
+            p.posix.dirname(f.path) == place.view &&
+            names.any(
+              (name) => RegExp('\\b$name\\b').hasMatch(_withoutText(f.code)),
+            ),
+      );
+}
+
 /// **What a view declares loose and public is a piece or an entry** (F17 of
-/// Kitsune for screens): a function returning a piece, one that
-/// carries its level in its name even if it returns something else, or the
-/// entry of a dialog, which opens it by building a piece of its file. The rest
+/// Kitsune for screens): a function returning a piece, or a group
+/// of values with pieces inside, or the entry of a dialog, which opens it by building a piece of its file. The rest
 /// has its place outside: a calculation, in a helper; what reads the logic, in
 /// it; what places pieces in another's list, in whoever composes; and what
 /// only its file uses, private. What it declares is measured, not who uses it.

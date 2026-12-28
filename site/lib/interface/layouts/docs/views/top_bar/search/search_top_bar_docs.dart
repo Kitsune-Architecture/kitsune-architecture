@@ -218,8 +218,11 @@ class _SearchTopBarDocsState extends State<SearchTopBarDocs> {
     }
   }
 
-  List<Component> _marked(String text, List<String> terms) => [
-    for (final piece in markSearch(text, terms))
+  List<Component> _marked(
+    ({String text, String folded}) found,
+    List<String> terms,
+  ) => [
+    for (final piece in markSearch(found, terms))
       if (piece.marked)
         .element(tag: 'mark', children: [.text(piece.text)])
       else
@@ -263,12 +266,23 @@ class _SearchTopBarDocsState extends State<SearchTopBarDocs> {
                   ]),
                   span(
                     classes: 'search-top-bar-docs__what',
-                    _marked(e.section.isEmpty ? e.page : e.section, terms),
+                    _marked(
+                      e.section.isEmpty
+                          ? (text: e.page, folded: e.foldedPage)
+                          : (text: e.section, folded: e.foldedSection),
+                      terms,
+                    ),
                   ),
                   if (e.text.isNotEmpty)
                     span(
                       classes: 'search-top-bar-docs__text',
-                      _marked(snippetSearch(e.text, terms), terms),
+                      _marked(
+                        snippetSearch((
+                          text: e.text,
+                          folded: e.foldedText,
+                        ), terms),
+                        terms,
+                      ),
                     ),
                 ],
               ),

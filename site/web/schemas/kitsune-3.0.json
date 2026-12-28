@@ -89,7 +89,7 @@
     },
     "inventory": {
       "type": "object",
-      "description": "The inventory of the data rules (R22): of what a data rule has with a body, its statics, its factories and its methods with parameters but copyWith, what each one is. The file → the member (Type.member) → its kind. It is not a list of faults: it says what is right, and grows with every factory or helper.",
+      "description": "The inventory of the data rules (R22): of what a data rule has with a body, its statics, its factories and its methods with parameters but copyWith, what each one is. A factory that only redirects has no body, and is declared only as a request. The file → the member (Type.member) → its kind. It is not a list of faults: it says what is right, and grows with every factory or helper.",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": {

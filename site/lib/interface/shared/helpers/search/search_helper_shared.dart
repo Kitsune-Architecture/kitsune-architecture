@@ -1,18 +1,19 @@
 /// How the search box paints what its search found: the words looked for,
 /// marked, and the part of the text around them. What is found, and in what
 /// order, is decided by `core/` (`SearchPolicyRule`); here the text is only
-/// compared as the index compares it ([SearchDataRule.folded]).
+/// compared in the form the index gives with each text (`folded`).
 library;
-
-import 'package:kitsune_site/core/core.dart';
 
 /// A piece of text, marked when it is one of the terms searched.
 typedef PieceSearchShared = ({String text, bool marked});
 
-/// [text] in pieces, with the [terms] marked, comparing without accents or
-/// case.
-List<PieceSearchShared> markSearch(String text, List<String> terms) {
-  final folded = SearchDataRule.folded(text);
+/// The text of [found] in pieces, with the [terms] marked, comparing without
+/// accents or case.
+List<PieceSearchShared> markSearch(
+  ({String text, String folded}) found,
+  List<String> terms,
+) {
+  final (:text, :folded) = found;
   final ranges = <(int, int)>[];
   for (final t in terms) {
     var from = 0;
@@ -35,18 +36,24 @@ List<PieceSearchShared> markSearch(String text, List<String> terms) {
   return out;
 }
 
-/// The part of [text] around the first term found.
-String snippetSearch(String text, List<String> terms) {
-  final folded = SearchDataRule.folded(text);
+/// The part of [found] around the first term found.
+({String text, String folded}) snippetSearch(
+  ({String text, String folded}) found,
+  List<String> terms,
+) {
+  final (:text, :folded) = found;
   var first = -1;
   for (final t in terms) {
     final i = folded.indexOf(t);
     if (i >= 0 && (first < 0 || i < first)) first = i;
   }
   if (first < 0) {
-    return text.substring(0, text.length < 140 ? text.length : 140);
+    final end = text.length < 140 ? text.length : 140;
+    return (text: text.substring(0, end), folded: folded.substring(0, end));
   }
   final start = first - 50 < 0 ? 0 : first - 50;
   final end = start + 160 > text.length ? text.length : start + 160;
-  return '${start > 0 ? '…' : ''}${text.substring(start, end)}…';
+  String cut(String of) =>
+      '${start > 0 ? '…' : ''}${of.substring(start, end)}…';
+  return (text: cut(text), folded: cut(folded));
 }
