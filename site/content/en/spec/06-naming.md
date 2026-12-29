@@ -1,5 +1,5 @@
 ---
-source_hash: 1458bdc44c7d82f4f8d0d7e2f670bff17de116a9bbe2a78fdda9c5505ed8a022
+source_hash: 2c1a21b49a14393fa5ce075c91801c1c07a55cd3f4c62e20c28f22f2120e741a
 title: "6. Naming Conventions"
 ---
 # 6. Naming Conventions
@@ -259,13 +259,13 @@ tasks_adapter_use.dart     →   class:  TasksAdapterUse
 
 **Several service uses of the same rule** (§2.3.1) carry in front what sets each one apart, like the variants of a closed type: `PrimaryTasksServiceUse` and `BackupTasksServiceUse` both implement `TasksServiceRule`. **Neither keeps the name with nothing in front**, `TasksServiceUse`, which belongs to a service with a single implementation. What goes in front of a split service is what it does, and it has its own rule; what goes in front of an implementation is what it does it with, and it shares the rule.
 
-**A closed type counts as a single main class.** Its base and its variants (the cases it admits) are a single type, so **they can live in the same file even if they all carry the suffix**; they can also be spread over the `container/` of their container. **The variants of a closed type carry in front what sets them apart**, which is the most specific part: `NotFoundFailuresResponseRule` is one of the `FailuresResponseRule`, and `_WriteJob`, one of the `_Job`. The name of the base can be left out if the rest already says which one it is: `EmptyProjectsHome`, a variant of `StateProjectsHome`.
+**A closed type counts as a single main class.** Its base and its variants (the cases it admits) are a single type, so **they can live in the same file even if they all carry the suffix**; they can also be spread over the `container/` of their container. **The variants of a closed type carry in front what sets them apart**, which is the most specific part: `NotFoundFailuresResponseRule` is one of the `FailuresResponseRule`, and `_WriteJob`, one of the `_Job`. The name of the base can be left out if the rest already says which one it is: `EmptyProjectsHome`, a variant of `StateProjectsHome`. **A variant carries the suffix if its base does**, in the same file or in another: it is that element too. What can be left out is the name of the base, not the suffix.
 
 **"Small" refers to its role, not its size.** An auxiliary class **serves the primary class of its file and is not used outside it**; as long as that holds, it stays in that file, even if it is long. If it is used outside, it is no longer auxiliary: it is **a member** of its element, or it is **another element**.
 
 **A member only makes sense with its element**: it is the type of one of its fields, its state, or something only it receives or gives. **It stays in the file of its element, even if it is used outside**, and it is named after its role, **without the suffix**: `StepTasks`, each of the steps a `TasksDataRule` holds.
 
-**If it is used on its own, it is another element**: an operation of a service receives it or returns it, a policy decides with it, or an element that is not its own holds it. Then **it carries the suffix and goes in its own file**: `StatusTasksDataRule`, in `status_tasks_data_rule.dart`, or the keys of the failures of a domain, `KeyTasksDataRule`. It holds for any type, not only for classes: for an `enum` or an alias too.
+**If it is used on its own, it is another element**: an operation of a service or of a policy receives it or returns it, or an element that is not its own holds it, receives it or gives it. Then **it carries the suffix and goes in its own file**: `StatusTasksDataRule`, in `status_tasks_data_rule.dart`, or the keys of the failures of a domain, `KeyTasksDataRule`. It holds for any type, not only for classes: for an `enum` or an alias too. **What a policy only reads through its element is a member**, and what inherits from its element is not another one: what it inherits is its own too.
 
 **So the suffix says it**: what carries it is the primary one of its file. **Taking it away from an element to avoid giving it its file does not comply**: what decides is whether it is used on its own, not what it is called.
 
