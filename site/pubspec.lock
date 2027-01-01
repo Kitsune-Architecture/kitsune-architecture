@@ -413,7 +413,7 @@ packages:
     description:
       path: "packages/kitsune_check_dart"
       ref: "v3.0.0"
-      resolved-ref: "6c97f5a02bed209f6fc1d23ad2bbf9008b43e5bc"
+      resolved-ref: e4c8e9423d1df701c09c20089942752dfc7dc86e
       url: "https://github.com/Kitsune-Architecture/kitsune_check_dart"
     source: git
     version: "3.0.0"
