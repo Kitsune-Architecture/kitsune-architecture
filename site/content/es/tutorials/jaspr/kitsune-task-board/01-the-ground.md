@@ -37,10 +37,13 @@ dev_dependencies:
   build_web_compilers: 4.8.5
   jaspr_builder: 0.23.4
   # Comprueba la Base de Kitsune (§8.4): la corre una prueba de
-  # test/architecture/. En local, por su carpeta; después, desde el
-  # repositorio de la organización y, al final, desde pub.dev.
+  # test/architecture/. Viene de su repositorio, por su etiqueta: v3.0.x
+  # comprueba Kitsune 3.0.
   kitsune_check_dart:
-    path: ../../kitsune_check_dart/packages/kitsune_check_dart
+    git:
+      url: https://github.com/Kitsune-Architecture/kitsune_check_dart
+      path: packages/kitsune_check_dart
+      ref: v3.0.0
   lints: 6.1.0
   test: 1.31.1
 

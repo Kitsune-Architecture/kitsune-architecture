@@ -79,6 +79,11 @@ contenedores (R1 a R11).
   cualquier tecnología, solo en texto, y sus *skills*; y la herramienta que comprueba la Base en Dart,
   `kitsune_check_dart`. La 1.0 se conserva también en Markdown, solo en español, tal como se escribió.
 
+## 2.1 (no publicada)
+
+Se desarrolló después de la 2.0 y no llegó a publicarse: la 3.0 ocupa su lugar. No tiene páginas,
+etiqueta ni guía de migración. De la 2.0 se pasa directamente a la 3.0.
+
 ## 2.0
 
 Rompe proyectos 1.x. Un proyecto 1.x va directamente a la 3.0, con su guía:
@@ -182,6 +187,11 @@ R11).
   Flutter and `kitsune_task_board` in Jaspr; **Kitsune with agents 0.1, in alpha**, with a single agent
   for any technology, only text, and its *skills*; and the tool that checks the Base in Dart,
   `kitsune_check_dart`. Version 1.0 is also kept in Markdown, in Spanish only, as it was written.
+
+### 2.1 (not released)
+
+It was developed after 2.0 and never released: 3.0 takes its place. It has no pages, tag or migration
+guide. From 2.0, a project goes directly to 3.0.
 
 ### 2.0
 

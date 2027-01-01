@@ -1,5 +1,5 @@
 ---
-source_hash: f86d8d84a2e66ca0b1d49d4ebc99cfa4f5083872a164f0becb8cded75e51e497
+source_hash: e7be57127afc579c8938abaa58b177c0469913f4a2f4f5483706c2657c6f943d
 title: "Stage 0 · The ground"
 version: "1.0"
 spec: "3.0"
@@ -38,10 +38,12 @@ dev_dependencies:
   build_web_compilers: 4.8.5
   jaspr_builder: 0.23.4
   # Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
-  # Locally, by its folder; later, from the repository of the organization and,
-  # in the end, from pub.dev.
+  # It comes from its repository, at its tag: v3.0.x checks Kitsune 3.0.
   kitsune_check_dart:
-    path: ../../kitsune_check_dart/packages/kitsune_check_dart
+    git:
+      url: https://github.com/Kitsune-Architecture/kitsune_check_dart
+      path: packages/kitsune_check_dart
+      ref: v3.0.0
   lints: 6.1.0
   test: 1.31.1
 

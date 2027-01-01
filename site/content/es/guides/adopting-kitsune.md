@@ -75,7 +75,7 @@ spec: "3.0"
 
 ## 4. Las pruebas, con la lista llena
 
-1. **Se añaden las pruebas de arquitectura** de la Base ([§8.4](../spec/08-testing.md#84-pruebas-de-arquitectura)) y las que recomiende la forma que sigue, si sigue una, y **se ejecutan sobre el código tal como está**. En Dart no se escriben: las trae la herramienta de Kitsune, `kitsune_check_dart`, que lee el código, el mapa y las listas de `kitsune.json`.
+1. **Se añaden las pruebas de arquitectura** de la Base ([§8.4](../spec/08-testing.md#84-pruebas-de-arquitectura)) y las que recomiende la forma que sigue, si sigue una, y **se ejecutan sobre el código tal como está**. En Dart no se escriben: las trae la herramienta de Kitsune, [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart), que lee el código, el mapa y las listas de `kitsune.json`.
 2. **Lo que falla entra en la lista de excepciones**, `exceptions` de `kitsune.json`, por regla y archivo, cada grupo **con el bloque que la resolverá** (`resolvedBy`). Las pruebas pasan en verde **con la lista llena**.
 3. **Desde ese momento la lista no puede crecer** (§8.4): una falta nueva pone las pruebas en rojo. **Lo nuevo nace cumpliendo**, aunque viva al lado de lo viejo.
 

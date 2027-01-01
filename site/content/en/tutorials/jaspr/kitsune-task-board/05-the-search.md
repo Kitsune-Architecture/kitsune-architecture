@@ -1,5 +1,5 @@
 ---
-source_hash: 241e5eedd412a940464c85d278261cc1f53c88a1f840ecc1f15d0a3bcd0a005f
+source_hash: e38a087083c639b79c9041d05e091c22ab15e81688adc145be2f90bb794ab82f
 title: "Stage 4 · The search"
 version: "1.0"
 spec: "3.0"
@@ -114,9 +114,8 @@ final class BuildLogicShared {
     );
   }
 
-  static Never _stop(FailuresResponseRule failure) => throw StateError(
-    'Cannot write the index: ${failureText(failure)}',
-  );
+  static Never _stop(FailuresResponseRule failure) =>
+      throw StateError('Cannot write the index: ${failureText(failure)}');
 }
 ```
 

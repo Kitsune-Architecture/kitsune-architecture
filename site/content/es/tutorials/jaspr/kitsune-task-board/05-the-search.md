@@ -113,9 +113,8 @@ final class BuildLogicShared {
     );
   }
 
-  static Never _stop(FailuresResponseRule failure) => throw StateError(
-    'Cannot write the index: ${failureText(failure)}',
-  );
+  static Never _stop(FailuresResponseRule failure) =>
+      throw StateError('Cannot write the index: ${failureText(failure)}');
 }
 ```
 

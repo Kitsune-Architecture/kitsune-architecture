@@ -43,6 +43,8 @@ in each one, in the [CHANGELOG](CHANGELOG.md).
   agent, with an `AGENTS.md` template, and [the Kitsune agent](site/content/en/agents/agent/index.md), one for
   any technology and only text, which prepares the working folder. It is installed from
   [`kitsune-agents`](https://github.com/Kitsune-Architecture/kitsune-agents).
+- [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart): the tool that checks the Base in a Dart
+  project, with any technology.
 - Migration: [from 2.0 to 3.0](site/content/en/migration/v2.0-to-v3.0.md) and
   [from 1.0 to 3.0](site/content/en/migration/v1.0-to-v3.0.md).
 

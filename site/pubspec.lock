@@ -411,9 +411,11 @@ packages:
   kitsune_check_dart:
     dependency: "direct dev"
     description:
-      path: "../../kitsune_check_dart/packages/kitsune_check_dart"
-      relative: true
-    source: path
+      path: "packages/kitsune_check_dart"
+      ref: "v3.0.0"
+      resolved-ref: "6c97f5a02bed209f6fc1d23ad2bbf9008b43e5bc"
+      url: "https://github.com/Kitsune-Architecture/kitsune_check_dart"
+    source: git
     version: "3.0.0"
   lints:
     dependency: "direct dev"

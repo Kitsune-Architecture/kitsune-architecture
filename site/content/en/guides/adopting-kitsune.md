@@ -1,5 +1,5 @@
 ---
-source_hash: 12787120ffbad375ba5a3dd6255f46f680dbc85af6f9e2c01363d1c9c2002e9e
+source_hash: 6a747242c4e71d8467c9413d76de913dc129ce7cfcb9ab959be2ff5226b882c8
 title: "Adopting Kitsune in an existing project"
 spec: "3.0"
 ---
@@ -76,7 +76,7 @@ spec: "3.0"
 
 ## 4. The tests, with the list full
 
-1. **Add the architecture tests** of the Base ([§8.4](../spec/08-testing.md#84-architecture-tests)) and those recommended by the form it follows, if it follows one, and **run them over the code as it is**. In Dart they are not written: Kitsune's tool, `kitsune_check_dart`, brings them, and reads the code, the map and the lists of `kitsune.json`.
+1. **Add the architecture tests** of the Base ([§8.4](../spec/08-testing.md#84-architecture-tests)) and those recommended by the form it follows, if it follows one, and **run them over the code as it is**. In Dart they are not written: Kitsune's tool, [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart), brings them, and reads the code, the map and the lists of `kitsune.json`.
 2. **What fails goes into the list of exceptions**, `exceptions` in `kitsune.json`, by rule and file, each group **with the block that will solve it** (`resolvedBy`). The tests pass green **with the list full**.
 3. **From that moment the list cannot grow** (§8.4): a new fault turns the tests red. **What is new is born complying**, even if it lives next to the old.
 

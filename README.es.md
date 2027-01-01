@@ -43,6 +43,8 @@ una, el [CHANGELOG](CHANGELOG.md).
   con una plantilla de `AGENTS.md`, y [el agente de Kitsune](site/content/es/agents/agent/index.md), uno para
   cualquier tecnología y solo en texto, que prepara la carpeta de trabajo. Se instala desde
   [`kitsune-agents`](https://github.com/Kitsune-Architecture/kitsune-agents).
+- [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart): la herramienta que comprueba la Base en un
+  proyecto de Dart, con cualquier tecnología.
 - Migración: [de la 2.0 a la 3.0](site/content/es/migration/v2.0-to-v3.0.md) y
   [de la 1.0 a la 3.0](site/content/es/migration/v1.0-to-v3.0.md).
 

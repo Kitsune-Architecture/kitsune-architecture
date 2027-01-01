@@ -9,12 +9,11 @@
 
 - en: |-
     Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
-    Locally, by its folder; later, from the repository of the organization and,
-    in the end, from pub.dev.
+    It comes from its repository, at its tag: v3.0.x checks Kitsune 3.0.
   es: |-
     Comprueba la Base de Kitsune (§8.4): la corre una prueba de
-    test/architecture/. En local, por su carpeta; después, desde el
-    repositorio de la organización y, al final, desde pub.dev.
+    test/architecture/. Viene de su repositorio, por su etiqueta: v3.0.x
+    comprueba Kitsune 3.0.
 
 - en: |-
     The startup file of the generation: it reads the board through `core/` and

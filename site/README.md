@@ -48,12 +48,8 @@ The versions are pinned (R-10): Dart 3.13, `jaspr_cli` 0.23.4 and, through
 
 The tool that checks the architecture,
 [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart),
-is taken from a clone next to this repository: without it, `dart pub get`
-fails.
-
-```sh
-git clone https://github.com/Kitsune-Architecture/kitsune_check_dart ../kitsune_check_dart  # from the root of the repository
-```
+comes from its repository, at the tag `pubspec.yaml` names, like any other
+package.
 
 ```sh
 cd site

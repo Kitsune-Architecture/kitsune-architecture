@@ -27,10 +27,6 @@ jobs:
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.13.3
-      # The site checks its own code with kitsune_check_dart, which its
-      # pubspec takes from a clone next to this repository.
-      - name: Clone the tool that checks the architecture
-        run: git clone --depth 1 https://github.com/Kitsune-Architecture/kitsune_check_dart "$GITHUB_WORKSPACE/../kitsune_check_dart"
       - run: dart pub get --enforce-lockfile
       - run: dart pub global activate jaspr_cli 0.23.4
       - run: jaspr build --dart-define=KITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" --dart-define=KITSUNE_SITE_URL="$KITSUNE_SITE_URL"

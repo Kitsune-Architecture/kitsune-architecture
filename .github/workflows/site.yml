@@ -54,10 +54,6 @@ jobs:
           fi
           echo "KITSUNE_SITE_BASE=${BASE_PATH}/" >> "$GITHUB_ENV"
           echo "KITSUNE_SITE_URL=${BASE_URL}/" >> "$GITHUB_ENV"
-      # The site checks its own code with kitsune_check_dart, which its
-      # pubspec takes from a clone next to this repository.
-      - name: Clone the tool that checks the architecture
-        run: git clone --depth 1 https://github.com/Kitsune-Architecture/kitsune_check_dart "$GITHUB_WORKSPACE/../kitsune_check_dart"
       - run: dart pub get --enforce-lockfile
       - run: dart pub global activate jaspr_cli 0.23.4
       - run: dart format --output=none --set-exit-if-changed lib tool test
