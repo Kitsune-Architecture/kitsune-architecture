@@ -9,7 +9,7 @@ It follows [Kitsune for screens](content/en/implementations/screens/kitsune-scre
 
 It is static: the pages are HTML made at build time. Only the pieces that
 respond to the reader are compiled for the browser, as `@client` components:
-the search box, the version and language menus, the menu on narrow screens, the table of
+the search box, the version, language and theme menus, the menu on narrow screens, the table of
 contents, the copy buttons, and the board, the levels and the map of the
 welcome page. The pages read well without them.
 
@@ -27,6 +27,8 @@ and its links are checked, but it is not published.
 - **The same anchors as GitHub.** A heading gets the id `docs_check` gives it
   (`githubSlug`), which comes from `core/` with its page, so a link that works
   on GitHub works on the site, and the `links` check covers both.
+- **Light and dark**: the theme of the system, or the one the reader chooses in
+  the top bar, which the browser remembers.
 - **Search** in the browser, over `<lang>/search.json`: one entry per section,
   in the version being read. `R41` goes straight to the rule. What a search
   finds, and in what order, is a policy of `core/` (`SearchPolicyRule`): the
@@ -93,7 +95,7 @@ from PowerShell, or with `MSYS_NO_PATHCONV=1`.
 |---|---|
 | `lib/main.server.dart`, `lib/main.client.dart` | The two entry points: the server loads the docs and builds every page; the browser hydrates the `@client` pieces, under one `ProviderScope` |
 | `lib/configs/` | The constants (the repository, the colours by role, the widths where the page changes) and the environment (`KITSUNE_SITE_BASE`, `KITSUNE_SITE_URL`) |
-| `lib/core/` | Everything that comes from outside or goes to it, answered with a `ResponseRule`. Three domains: `docs` (`versions.yaml` and every page with its text, read through `docs_check`, and its changes while writing), `build` (what is written into `build/jaspr`) and `search` (the index, asked for from the browser, and its policy: what a search finds). The only place that reads the disk or the network is `infra/` |
+| `lib/core/` | Everything that comes from outside or goes to it, answered with a `ResponseRule`. Four domains: `docs` (`versions.yaml` and every page with its text, read through `docs_check`, and its changes while writing), `build` (what is written into `build/jaspr`), `search` (the index, asked for from the browser, and its policy: what a search finds) and `theme` (the one the reader chose). The only place that touches the disk, the network or the storage of the browser is `infra/` |
 | `lib/interface/app/` | The `ContentApp`: its loader, which takes the pages from the site's logic and reads nothing, the extension of the Markdown (ids, links, alerts, colours, the map of chapter 5), its `PageLayout` and the global styles |
 | `lib/interface/layouts/docs/` | The layout of every page, with its top bar, its logics (the menu and the search) and its pages: the home of each language and the page of a document |
 | `lib/interface/pages/redirect/` | The root of the site and `404.html`: they open the home of the default language, English (`SiteConstantConfig.defaultLanguage`). The top bar changes the language |

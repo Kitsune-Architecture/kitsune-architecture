@@ -17,6 +17,49 @@ the interface layer changes with the type of project. Its central idea is that *
 container**: there are two types, the named container and `container/`, and a fixed form that every
 project shares.
 
+## The problem it solves
+
+Every project starts organized. As it grows, with more domains, more developers, and artificial
+intelligence agents that also write code, that order erodes: business logic gets mixed with presentation,
+parts that should be independent depend on each other, and each file ends up where it is convenient.
+Kitsune fixes, from the first commit, where each thing goes and what it is called, with
+[rules that can be checked](site/content/en/spec/07-rules.md).
+
+## Everything is a container
+
+| Type | What it is |
+|---|---|
+| **Named container** | Every folder that organizes: a layer, a structure, a domain, or a screen. It exposes what it contains through its **barrel**, the only point it is imported by, and its name goes into the name of everything that lives inside |
+| **`container/`** | The last level: it groups two or more files, is not subdivided, and has no barrel of its own |
+
+The rules are the same for all of them, with 5 domains or with 500
+([the containers](site/content/en/spec/03-containers.md)).
+
+## The structure of a project
+
+```text
+lib/                 The code folder: lib/, src/…
+├── main.lang        The startup file
+├── configs/         The global configuration
+├── core/            The business logic, identical in backend and frontend
+│   ├── rules/       What is protected: responses · data · policies · services · consumers
+│   ├── uses/        The implementations: services · origins · adapters
+│   └── infra/       The access to outside resources: database, files, network…
+└── interface/       The entry and the exit: screens, commands, an API…
+```
+
+The three layers and the form of `core/` are fixed. Each project decides the form of `interface/`, and
+writes it in its `kitsune.json` ([the structure](site/content/en/spec/04-structure.md)).
+
+## The data flow
+
+<p align="center">
+  <img src="site/content/en/spec/diagrams/data-flow.svg" alt="The data flow of Kitsune 3.0: interface/ invokes a consumer rule, which delegates to the service use, and receives a ResponseRule with the success or the failure" width="820">
+</p>
+
+`interface/` only enters `core/` through a *consumer rule*, and always receives a `ResponseRule`: a success
+or a typed failure ([the flow, step by step](site/content/en/spec/05-data-flow.md)).
+
 ## Where to read it
 
 - **[The site](https://kitsune-architecture.github.io/kitsune-architecture/en/)**: the
@@ -62,7 +105,8 @@ in each one, in the [CHANGELOG](CHANGELOG.md).
 
 A change to the specification starts with an issue from the **Spec change** template, which lists
 what has to be updated in each repository. How the documents are changed (Spanish first, frozen
-versions, the checks) is in [CONTRIBUTING.md](CONTRIBUTING.md).
+versions, the checks) is in [CONTRIBUTING.md](CONTRIBUTING.md). Each commit is
+[signed off by a person](https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md#sign-off-the-commits) (DCO), also when an agent helped.
 
 ## License
 

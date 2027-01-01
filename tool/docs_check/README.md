@@ -10,7 +10,7 @@ fixed by hand again and again. CI runs them on every pull request.
 | `links` | Every relative link, image and anchor **exists** (anchors use GitHub's slugs, which the site uses too) |
 | `rules` | Each rule is defined **once** per version and language, with the id `r<n>` before its heading; no gaps in the numbering; every `R<n>` cited exists in the version the page follows |
 | `frozen` | A version marked `frozen` in `versions.yaml` **does not change**: its `MANIFEST.sha256` says so |
-| `versions` | `versions.yaml` is valid, its folders exist, and the READMEs name the current version |
+| `versions` | `versions.yaml` is valid, its folders exist, the READMEs name the current version, and the repository of the agent, at its tag, holds what the site says |
 | `private` | Nothing private reaches the public docs, the READMEs or the site (`private.yaml`) |
 | `includes` | The code of the guides **is the example's, at its tag**, with its comments in the language of the page, and their screenshots are the example's, byte for byte; the example implements the version `versions.yaml` says |
 
@@ -22,11 +22,14 @@ dart run docs_check links rules    # only some checks
 dart run docs_check:source_hash ../../site/content/es/<page>.md   # the source_hash of a translation
 dart run docs_check:freeze ../../site/content/es/archive/<version>  # freeze a version, once
 dart run docs_check:includes      # write the code and the screenshots of the guides from the examples
+dart run docs_check:agent <kitsune-agents folder>   # write the method, the setup and the skills into the repository of the agent
+dart run docs_check:archive <implementation> --next <version>   # archive the current version of an implementation and start the next one
 ```
 
 `includes` reads each example of `versions.yaml` from a clone at its tag: next
 to this repository (`../kitsune_task_flow`), or inside the folder the
-environment variable `KITSUNE_EXAMPLES` names. CI clones it.
+environment variable `KITSUNE_EXAMPLES` names. The repository of the agent is
+read in the same way. CI clones them.
 
 ## Writing the docs
 

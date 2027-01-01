@@ -28,7 +28,7 @@ lib/
 
 The three layers and the startup file are the only elements allowed at the root. No additional containers are added at the same level as configs/, core/ and interface/. All the project code lives inside one of these three layers.
 
-**The startup file** (`main.lang`) is the only file allowed at the root, together with the files the framework requires at that level. It starts the system: it imports the layers, and none of them imports it (R54). What a tool generates, be it a file or a folder, does not count (invisibility rule). No logic, configuration, or domain file lives outside the layers.**
+**The startup file** (`main.lang`) is the only file allowed at the root, together with the files the framework requires at that level. It starts the system: it imports the layers, and none of them imports it (R54). What a tool generates, be it a file or a folder, does not count (invisibility rule). No logic, configuration, or domain file lives outside the layers.
 
 > [!WARNING]
 >
