@@ -218,10 +218,10 @@ The examples use the names of the Kitsune example project: a `home` layout with 
 ```text
 shared/components/button/                ← way 2
 ├── button_component_shared              ← the head and the only unit: the component, and the rest as part of it
-└── container/                           ← sin barril (R9)
+└── container/                           ← no barrel (R9)
     ├── theme_button_shared              ← ThemeButtonShared
     ├── settings_button_shared           ← SettingsButtonShared
-    └── animation_button_shared          ← AnimationButtonShared, cerrada, y sus variantes, privadas
+    └── animation_button_shared          ← AnimationButtonShared, sealed, and its variants, private
 ```
 
 **Its pieces do not carry `component` in the name**: the theme of a button is not a component (§6.2.4 of the Base). This same button, with its code and its animations, is built in both tutorials: [in Flutter](../../tutorials/flutter/kitsune-task-flow/07-the-layout.md#64-a-component-spread-over-several-files) and [in Jaspr](../../tutorials/jaspr/kitsune-task-board/04-what-responds.md#35-a-component-spread-over-several-files).

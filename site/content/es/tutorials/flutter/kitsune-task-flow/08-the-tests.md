@@ -78,7 +78,7 @@ import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('el proyecto sigue Kitsune Architecture', () {
+  test('the project follows Kitsune Architecture', () {
     expect(runCommand(['.'], rules: baseRules, tool: 'kitsune_check_dart'), 0);
   });
 }
@@ -128,9 +128,9 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       fresh,
-      'Faltas NUEVAS de $rule: se corrigen en este trabajo, o, si no cabe en '
-      'él, se declaran en exceptionsArchitecture con el trabajo que las '
-      'resolverá.',
+      'NEW faults of $rule: they are fixed in this work, or, if they do not '
+      'fit in it, declared in exceptionsArchitecture with the work that will '
+      'solve them.',
     ),
   );
   final gone = declared.difference(found).toList()..sort();
@@ -139,8 +139,8 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       gone,
-      'Excepciones de $rule que ya no se dan: están corregidas. Bórralas de '
-      'exceptionsArchitecture: la lista solo puede vaciarse.',
+      'Exceptions of $rule that no longer hold: they are fixed. Delete them from '
+      'exceptionsArchitecture: the list can only be emptied.',
     ),
   );
 }
@@ -149,7 +149,7 @@ void expectRuleArchitecture(String rule, Set<String> found) {
 void expectNoFaultsArchitecture(String rule, Set<String> found) =>
     expectNoneArchitecture(
       found,
-      'Faltas de $rule: esta regla no admite excepciones.',
+      'Faults of $rule: this rule accepts no exceptions.',
     );
 
 /// **Que [found] esté vacío**, y si no, el [message] con la lista entera.
@@ -162,7 +162,7 @@ void expectNoneArchitecture(Iterable<String> found, String message) {
 /// solo escribe los 24 primeros de una lista larga, y el resto se ve como
 /// `...`. En el mensaje van todos, con cuántos son.
 String listedArchitecture(List<String> found, String message) =>
-    '$message\n${found.length} en total:\n${found.join('\n')}';
+    '$message\n${found.length} in total:\n${found.join('\n')}';
 ```
 
 **Declarar no es exceptuar.** Lo que el proyecto decide (el caso atómico, los consumers coordinadores y los comprobantes de la [etapa 5](06-real-time-and-atomic.md), un *shared kernel*) va en su lista de `kitsune.json` (`atomic`, `coordinators`, `proofs`, `kernel`), con su porqué, y no tiene que vaciarse.

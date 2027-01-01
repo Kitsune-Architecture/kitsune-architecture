@@ -18,24 +18,24 @@ A task keeps `projectId`, **only the id of the project**, not the whole project.
 
 <!-- include kitsune_task_flow:lib/core/rules/data/tasks/container/tasks_data_rule.dart -->
 ```dart
-/// Modelo de dominio limpio de una tarea (Data Rule).
+/// Clean domain model of a task (Data Rule).
 ///
-/// Referencia a su proyecto por identificador (`projectId`): nunca embebe el
-/// `ProjectsDataRule`. Es la regla de aislamiento entre dominios (§5.10).
+/// It references its project by identifier (`projectId`): it never embeds the
+/// `ProjectsDataRule`. It is the rule of isolation between domains (§5.10).
 class TasksDataRule {
-  /// Identificador de la tarea.
+  /// Identifier of the task.
   final int id;
 
-  /// Identificador del proyecto al que pertenece (referencia por id).
+  /// Identifier of the project it belongs to (reference by id).
   final int projectId;
 
-  /// Título de la tarea.
+  /// Title of the task.
   final String title;
 
-  /// Si está completada.
+  /// Whether it is completed.
   final bool done;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
 
   const TasksDataRule._({
@@ -46,7 +46,7 @@ class TasksDataRule {
     required this.createdAt,
   });
 
-  /// Construye un `TasksDataRule` a partir de sus partes.
+  /// Builds a `TasksDataRule` from its parts.
   factory TasksDataRule.fromParts({
     required int id,
     required int projectId,
@@ -61,7 +61,7 @@ class TasksDataRule {
     createdAt: createdAt,
   );
 
-  /// Copia con cambios.
+  /// Copy with changes.
   TasksDataRule copyWith({bool? done}) => TasksDataRule._(
     id: id,
     projectId: projectId,
@@ -90,12 +90,13 @@ The list of tasks is a view of the detail. **Its list sub-view is a method**, be
 
 <!-- include kitsune_task_flow:lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart#view -->
 ```dart
-/// Las tareas del proyecto. **Lee la lógica de las tareas** y pinta su estado.
+/// The tasks of the project. **It reads the logic of the tasks** and paints its
+/// state.
 class TaskListViewProjectDetail extends ConsumerWidget {
   /// Constructor.
   const TaskListViewProjectDetail({required this.projectId, super.key});
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
   @override
@@ -128,8 +129,8 @@ class TaskListViewProjectDetail extends ConsumerWidget {
     ],
   );
 
-  /// La lista: una fila por tarea. Es un método porque usa el [projectId] de
-  /// su vista.
+  /// The list: one row per task. It is a method because it uses the [projectId]
+  /// of its view.
   Widget _listSubViewTaskList(WidgetRef ref, List<TasksDataRule> tasks) {
     final logic = ref.read(tasksLogicProjectDetailProvider(projectId).notifier);
     return ListView.builder(
@@ -155,8 +156,8 @@ class TaskListViewProjectDetail extends ConsumerWidget {
   }
 }
 
-/// Una tarea de la lista: se repite, así que es una parte. Recibe lo que
-/// enseña y avisa de lo que se pulsa.
+/// A task of the list: it repeats, so it is a part. It receives what it shows
+/// and reports what is pressed.
 class _RowPartViewList extends StatelessWidget {
   const _RowPartViewList({
     required this.title,

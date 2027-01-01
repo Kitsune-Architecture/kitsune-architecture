@@ -1,5 +1,5 @@
 ---
-source_hash: 30622593f304524c80959d4f2a53f0825ab74eb9bc81a8e2a62b5c60de3db682
+source_hash: f75de020bcccc49bec4e8d0205abeb93ff5e918f80aacb47a752d6295fb23780
 title: "Stage 2 · Generating the pages"
 version: "1.0"
 spec: "3.0"
@@ -36,8 +36,8 @@ An injection **instantiates and composes, nothing more**: not one condition. It 
 
 <!-- include kitsune_task_board:lib/interface/shared/injections/tasks/tasks_injection_shared.dart#injection -->
 ```dart
-/// Las tareas, leídas de los archivos de sus proyectos. Instancia y compone,
-/// nada más (R27): ni una condición. De la generación.
+/// The tasks, read from the files of their projects. It instantiates and
+/// composes, nothing else (R27): not a single condition. Of the generation.
 TasksConsumerRule tasksInjectionShared() =>
     TasksConsumerRule(service: TasksServiceUse());
 ```
@@ -52,8 +52,8 @@ import 'package:kitsune_task_board/core/core.dart';
 import 'package:kitsune_task_board/interface/shared/helpers/helpers_shared.dart';
 import 'package:kitsune_task_board/interface/shared/injections/injections_shared.dart';
 
-/// Lo que una página muestra de las tareas de un proyecto: las tareas y su
-/// avance, o por qué no se pueden mostrar.
+/// What a page shows of the tasks of a project: the tasks and their progress,
+/// or why they cannot be shown.
 typedef StateTasksShared = ({
   List<TasksDataRule> tasks,
   ProgressTasksDataRule? progress,
@@ -61,24 +61,24 @@ typedef StateTasksShared = ({
 });
 
 // #region logic
-/// Las tareas de un proyecto, al generar. La usan la portada y la página del
-/// proyecto: por eso es global (§4.4, el alcance decide).
+/// The tasks of a project, while generating. The home page and the page of the
+/// project use it: that is why it is global (§4.4, the scope decides).
 ///
-/// La página, al generarse, es el punto de entrada (§5.11) y se lo pide a
-/// esta lógica, que invoca el consumer y procesa la respuesta como cualquier
-/// otra (R28).
+/// The page, when it is generated, is the entry point (§5.11) and asks this
+/// logic for it, which invokes the consumer and processes the response like any
+/// other (R28).
 final class TasksLogicShared {
   TasksLogicShared({TasksConsumerRule? consumer})
     : _tasks = consumer ?? tasksInjectionShared();
 
   final TasksConsumerRule _tasks;
 
-  /// Las tareas de [projectId] y su avance.
+  /// The tasks of [projectId] and their progress.
   ///
-  /// **Por el tipo del fallo, de forma exhaustiva** (R30): un archivo con
-  /// una tarea mal escrita genera la página con un aviso ([problem]), para
-  /// que el resto del tablero se publique; cualquier otro fallo para la
-  /// compilación. Nunca se traga en silencio.
+  /// **By the type of the failure, exhaustively** (R30): a file with a badly
+  /// written task generates the page with a notice ([problem]), so that the
+  /// rest of the board is published; any other failure stops the build. It is
+  /// never swallowed in silence.
   Future<StateTasksShared> load(String projectId) async {
     final response = await _tasks.byProject(projectId);
     return response.resolve<StateTasksShared>(
@@ -105,7 +105,7 @@ final class TasksLogicShared {
 
   static Never _stop(String projectId, FailuresResponseRule failure) =>
       throw StateError(
-        'No se puede generar el proyecto $projectId: ${failureText(failure)}',
+        'Cannot generate the project $projectId: ${failureText(failure)}',
       );
 }
 // #endregion logic
@@ -124,9 +124,9 @@ What matters is **the decision on a failure**. There are two ways out, and never
 
 <!-- include kitsune_task_board:lib/interface/shared/helpers/failures/failures_helper_shared.dart#failures -->
 ```dart
-/// **La frase de cada fallo, en un solo sitio** (§5.3): `core/` dice por
-/// qué, y la interfaz decide cómo decirlo. Por el tipo y la clave, de forma
-/// exhaustiva (R30): un tipo o una clave nueva sin su frase no compila.
+/// **The sentence of each failure, in a single place** (§5.3): `core/` says
+/// why, and the interface decides how to say it. By the type and the key,
+/// exhaustively (R30): a new type or key without its sentence does not compile.
 String failureText(FailuresResponseRule failure) => switch (failure) {
   ProjectValidationFailuresResponseRule(:final projectId, :final key) =>
     '${AppConstantConfig.projectsFolder}/$projectId.yaml: ${_keyText(key)}',
@@ -138,7 +138,8 @@ String failureText(FailuresResponseRule failure) => switch (failure) {
   UnauthorizedFailuresResponseRule() => 'no se pudo abrir',
 };
 
-/// La frase de la clave de un dominio, o una general si el fallo no trae.
+/// The sentence of the key of a domain, or a general one if the failure brings
+/// none.
 String _keyText(KeyFailuresResponseRule? key) => switch (key) {
   final KeyProjectsDataRule key => _projectsText(key),
   final KeyTasksDataRule key => _tasksText(key),
@@ -177,11 +178,11 @@ import 'package:kitsune_task_board/core/core.dart';
 import 'package:kitsune_task_board/interface/layouts/board/pages/project/views/views_project_board.dart';
 import 'package:kitsune_task_board/interface/shared/shared_interface.dart';
 
-/// La página de un proyecto: su cabecera y sus tareas.
+/// The page of a project: its header and its tasks.
 ///
-/// Espera a su lógica antes de generarse. Si la lógica trae un aviso, la
-/// página se genera con él, **declarado**: nunca una página vacía sin decir
-/// por qué.
+/// It waits for its logic before being generated. If the logic brings a notice,
+/// the page is generated with it, **declared**: never an empty page that does
+/// not say why.
 class ProjectPageBoard extends AsyncStatelessComponent {
   const ProjectPageBoard({
     required this.board,
@@ -206,8 +207,8 @@ class ProjectPageBoard extends AsyncStatelessComponent {
           p([.text(failureText(problem))]),
         ])
       else
-        // Lo que se hidrata recibe tipos simples, no data rules: la página
-        // lee los campos y le pasa solo lo que necesita (R31, R37).
+        // What is hydrated receives simple types, not data rules: the page
+        // reads the fields and passes it only what it needs (R31, R37).
         TasksViewProjectBoard(
           tasks: [
             for (final t in state.tasks)
@@ -265,20 +266,21 @@ The application lives in `app/`: the document and the router. **There is one rou
 
 <!-- include kitsune_task_board:lib/interface/app/app_interface.dart#router -->
 ```dart
-/// El tablero, con los proyectos que su lógica [board] ya leyó por `core/`.
+/// The board, with the projects its logic [board] has already read through
+/// `core/`.
 ///
-/// **Las rutas salen de los datos**: una por proyecto. En modo estático,
-/// cada una se genera como su propio HTML. **El marco se declara una sola
-/// vez**, en la `ShellRoute`: una página no puede olvidarse de él.
+/// **The routes come out of the data**: one per project. In static mode, each
+/// one is generated as its own HTML. **The frame is declared only once**, in
+/// the `ShellRoute`: a page cannot forget it.
 Component appInterface(BoardLogicShared board) => Document(
   title: AppConstantConfig.name,
   lang: 'es',
-  // Sin <base>: mandaría los enlaces a #anclas a la raíz.
+  // No <base>: it would send the links to #anchors to the root.
   base: null,
   meta: {'description': BoardTextShared.description},
   head: [
-    // El script del navegador, con la base delante: Jaspr lo escribiría
-    // desde la raíz del dominio.
+    // The browser script, with the base in front: Jaspr would write it from the
+    // root of the domain.
     script(src: '${board.base}main.client.dart.js', defer: true),
   ],
   body: Router(

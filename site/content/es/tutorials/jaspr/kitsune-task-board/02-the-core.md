@@ -153,8 +153,8 @@ infra (lee el texto) → origin (lo guarda como vino) → policy (¿está bien?)
 import 'package:jaspr/jaspr.dart' show Import;
 
 // De la generación: lo que solo existe al generar se importa con @Import, y
-// así el barril que la reúne compila también en el navegador (Kitsune para
-// Jaspr, *Los dos entornos*).
+// así el barril que la reúne compila también en el navegador (Jaspr y
+// Dart, *Los dos entornos*).
 @Import.onServer('dart:io', show: [#File, #Directory])
 import 'board_files_infra.imports.dart';
 

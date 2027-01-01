@@ -7,12 +7,30 @@ import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 import 'package:universal_web/web.dart' as web;
 
-/// A column of the board: a folder of a project and what goes in it.
+/// A box inside a column of the board: its folder and the pieces it keeps.
+class BoxBoardWelcomeHomeDocs {
+  const BoxBoardWelcomeHomeDocs({required this.folder, required this.chips});
+
+  @decoder
+  factory BoxBoardWelcomeHomeDocs.fromJson(Map<String, Object?> json) =>
+      BoxBoardWelcomeHomeDocs(
+        folder: json['folder']! as String,
+        chips: [for (final c in json['chips']! as List) c as String],
+      );
+
+  final String folder;
+  final List<String> chips;
+
+  @encoder
+  Map<String, Object?> toJson() => {'folder': folder, 'chips': chips};
+}
+
+/// A column of the board: an area of a project and the boxes in it.
 class ColumnBoardWelcomeHomeDocs {
   const ColumnBoardWelcomeHomeDocs({
     required this.id,
     required this.name,
-    required this.chips,
+    required this.boxes,
   });
 
   @decoder
@@ -20,20 +38,27 @@ class ColumnBoardWelcomeHomeDocs {
       ColumnBoardWelcomeHomeDocs(
         id: json['id']! as String,
         name: json['name']! as String,
-        chips: [for (final c in json['chips']! as List) c as String],
+        boxes: [
+          for (final b in json['boxes']! as List)
+            BoxBoardWelcomeHomeDocs.fromJson((b as Map).cast()),
+        ],
       );
 
   /// The folder: `configs`, `core` or `interface`.
   final String id;
   final String name;
-  final List<String> chips;
+  final List<BoxBoardWelcomeHomeDocs> boxes;
 
   @encoder
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'chips': chips};
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'boxes': [for (final b in boxes) b.toJson()],
+  };
 }
 
 /// The board that goes from mess to order: the pieces of a project, first
-/// thrown anywhere and tangled, then each one in its folder. It starts in a
+/// thrown anywhere and tangled, then each one in its box. It starts in a
 /// mess and, once seen, puts itself in order; then it falls apart again, and
 /// so on. Without the browser's code it is tidy.
 @client
@@ -127,7 +152,8 @@ class BoardWelcomeViewHomeDocs extends StatefulComponent {
         'gap': '0.5rem',
         'padding': '0.9rem',
         'border-radius': '14px',
-        'border': '2px dashed color-mix(in srgb, var(--board-color) 55%, transparent)',
+        'border':
+            '2px solid color-mix(in srgb, var(--board-color) 50%, transparent)',
         'background':
             'color-mix(in srgb, var(--board-color) 7%, ${StylesConstantConfig.bg})',
         'transition': 'border-color 0.5s, background 0.5s',
@@ -142,6 +168,28 @@ class BoardWelcomeViewHomeDocs extends StatefulComponent {
     ),
     css('.board-welcome-view-home-docs__name code')
         .styles(raw: {'font-weight': '400'}),
+    css('.board-welcome-view-home-docs__box').styles(
+      raw: {
+        'align-self': 'stretch',
+        'display': 'flex',
+        'flex-wrap': 'wrap',
+        'gap': '0.35rem',
+        'padding': '0.4rem 0.55rem 0.55rem',
+        'border':
+            '1.5px solid color-mix(in srgb, var(--board-color) 35%, ${StylesConstantConfig.line})',
+        'border-radius': '12px',
+        'background': StylesConstantConfig.bg,
+        'transition': 'border-color 0.5s, background 0.5s',
+      },
+    ),
+    css('.board-welcome-view-home-docs__folder').styles(
+      raw: {
+        'flex-basis': '100%',
+        'font': '600 0.76rem/1.3 ${StylesConstantConfig.mono}',
+        'color': 'var(--board-color)',
+        'transition': 'opacity 0.4s',
+      },
+    ),
     css('.board-welcome-view-home-docs__chip').styles(
       raw: {
         'position': 'relative',
@@ -194,11 +242,11 @@ class BoardWelcomeViewHomeDocs extends StatefulComponent {
     ).styles(raw: {'opacity': '1', 'transition-delay': '0.5s'}),
     css(
       '.board-welcome-view-home-docs__board.is-messy '
-      '.board-welcome-view-home-docs__column',
+      ':is(.board-welcome-view-home-docs__column, .board-welcome-view-home-docs__box)',
     ).styles(raw: {'border-color': 'transparent', 'background': 'transparent'}),
     css(
       '.board-welcome-view-home-docs__board.is-messy '
-      '.board-welcome-view-home-docs__name',
+      ':is(.board-welcome-view-home-docs__name, .board-welcome-view-home-docs__folder)',
     ).styles(raw: {'opacity': '0'}),
     css('.board-welcome-view-home-docs__caption').styles(
       raw: {
@@ -360,15 +408,21 @@ class _BoardWelcomeViewHomeDocsState extends State<BoardWelcomeViewHomeDocs> {
                     .text('${col.name} '),
                     code([.text('${col.id}/')]),
                   ]),
-                  for (final chip in col.chips)
-                    span(
-                      classes: 'board-welcome-view-home-docs__chip',
-                      styles: switch (_moves.elementAtOrNull(n++)) {
-                        final move? => Styles(raw: {'transform': move}),
-                        null => null,
-                      },
-                      [.text(chip)],
-                    ),
+                  for (final box in col.boxes)
+                    div(classes: 'board-welcome-view-home-docs__box', [
+                      span(classes: 'board-welcome-view-home-docs__folder', [
+                        .text(box.folder),
+                      ]),
+                      for (final chip in box.chips)
+                        span(
+                          classes: 'board-welcome-view-home-docs__chip',
+                          styles: switch (_moves.elementAtOrNull(n++)) {
+                            final move? => Styles(raw: {'transform': move}),
+                            null => null,
+                          },
+                          [.text(chip)],
+                        ),
+                    ]),
                 ],
               ),
           ],

@@ -12,12 +12,14 @@ import 'package:kitsune_site/interface/layouts/docs/pages/doc/views/toc/entries/
     deferred as _entries_toc_doc_docs;
 import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_welcome_view_home_docs.dart'
     deferred as _board_welcome_view_home_docs;
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_welcome_view_home_docs.dart'
-    deferred as _levels_welcome_view_home_docs;
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/forms_welcome_view_home_docs.dart'
+    deferred as _forms_welcome_view_home_docs;
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_top_bar_view_docs.dart'
     deferred as _language_menu_top_bar_view_docs;
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_top_bar_view_docs.dart'
     deferred as _menu_top_bar_view_docs;
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/theme_menu_top_bar_view_docs.dart'
+    deferred as _theme_menu_top_bar_view_docs;
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_top_bar_view_docs.dart'
     deferred as _version_menu_top_bar_view_docs;
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/search/search_top_bar_docs.dart'
@@ -89,24 +91,28 @@ ClientOptions get defaultClientOptions => ClientOptions(
       ),
       loader: _board_welcome_view_home_docs.loadLibrary,
     ),
-    'levels_welcome_view_home_docs': ClientLoader(
-      (p) => _levels_welcome_view_home_docs.LevelsWelcomeViewHomeDocs(
+    'forms_welcome_view_home_docs': ClientLoader(
+      (p) => _forms_welcome_view_home_docs.FormsWelcomeViewHomeDocs(
         title: p['title'] as String,
-        levels: (p['levels'] as List<Object?>)
+        forms: (p['forms'] as List<Object?>)
             .map(
-              (i) =>
-                  _levels_welcome_view_home_docs.LevelWelcomeHomeDocs.fromJson(
-                    i as Map<String, Object?>,
-                  ),
+              (i) => _forms_welcome_view_home_docs.FormWelcomeHomeDocs.fromJson(
+                i as Map<String, Object?>,
+              ),
             )
             .toList(),
-        door: p['door'] as String,
+        fixedTitle: p['fixedTitle'] as String,
+        fixedText: p['fixedText'] as String,
+        teamTitle: p['teamTitle'] as String,
+        teamText: p['teamText'] as String,
+        rules: p['rules'] as String,
       ),
-      loader: _levels_welcome_view_home_docs.loadLibrary,
+      loader: _forms_welcome_view_home_docs.loadLibrary,
     ),
     'language_menu_top_bar_view_docs': ClientLoader(
       (p) => _language_menu_top_bar_view_docs.LanguageMenuTopBarViewDocs(
         label: p['label'] as String,
+        shortLabel: p['shortLabel'] as String,
         title: p['title'] as String,
         links: (p['links'] as List<Object?>)
             .map(
@@ -123,9 +129,19 @@ ClientOptions get defaultClientOptions => ClientOptions(
       ),
       loader: _menu_top_bar_view_docs.loadLibrary,
     ),
+    'theme_menu_top_bar_view_docs': ClientLoader(
+      (p) => _theme_menu_top_bar_view_docs.ThemeMenuTopBarViewDocs(
+        title: p['title'] as String,
+        system: p['system'] as String,
+        light: p['light'] as String,
+        dark: p['dark'] as String,
+      ),
+      loader: _theme_menu_top_bar_view_docs.loadLibrary,
+    ),
     'version_menu_top_bar_view_docs': ClientLoader(
       (p) => _version_menu_top_bar_view_docs.VersionMenuTopBarViewDocs(
         label: p['label'] as String,
+        shortLabel: p['shortLabel'] as String,
         links: (p['links'] as List<Object?>)
             .map(
               (i) => _version_menu_top_bar_view_docs

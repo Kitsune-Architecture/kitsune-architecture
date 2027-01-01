@@ -1,5 +1,5 @@
 ---
-source_hash: 924aa94a66b73413b9f08eb73abfdf3eb260591271992b707a450902720435c0
+source_hash: 346e727d843165a5293de9fc78019db7eeaeff4a607c66642178b701f651dcf4
 title: "Stage 5 · The tests"
 version: "1.0"
 spec: "3.0"
@@ -28,17 +28,17 @@ test/
 
 <!-- include kitsune_task_board:test/architecture/kitsune_architecture_test.dart -->
 ```dart
-// **La Base de Kitsune, comprobada por su herramienta** (§8.4): todas sus
-// reglas, contra el código de lib/, el mapa de interface/ y las listas de
-// kitsune.json. Lo que no pasa sale escrito, regla por regla, con cada falta.
+// **The Base of Kitsune, checked by its tool** (§8.4): all its rules, against
+// the code of lib/, the map of interface/ and the lists of kitsune.json. What
+// does not pass comes out written, rule by rule, with each fault.
 //
-// Las demás pruebas de esta carpeta son las del proyecto: las que recomienda
-// Kitsune para pantallas y las de su tecnología.
+// The other tests of this folder are the project's: the ones Kitsune for
+// screens recommends and the ones of its technology.
 import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('el proyecto sigue Kitsune Architecture', () {
+  test('the project follows Kitsune Architecture', () {
     expect(runCommand(['.'], rules: baseRules, tool: 'kitsune_check_dart'), 0);
   });
 }
@@ -50,10 +50,11 @@ Among what it checks there is a rule that matters more in Jaspr than in other te
 
 <!-- include kitsune_task_board:test/architecture/architecture_test.dart#names -->
 ```dart
-test('una pieza @client, por los nombres que usa, nunca llega a una '
-    'pieza de la generación (R14)', () {
-  // Todo compila en los dos entornos; lo que separa los entornos es
-  // quién instancia. Se siguen los nombres, no los imports.
+test('a @client piece, by the names it uses, never reaches a '
+    'piece of the generation (R14)', () {
+  // Everything compiles in the two environments; what separates the
+  // environments is who instantiates. The names are followed, not the
+  // imports.
   final declared = _declarations(files);
   final found = <String>[];
   for (final client in files.where(isClient)) {
@@ -101,7 +102,7 @@ The rest of the project's:
 <!-- include kitsune_task_board:test/core/uses/services/board_services_use_test.dart#tasks -->
 ```dart
   group('TasksServiceUse', () {
-    test('lee las tareas, numeradas desde 1', () async {
+    test('reads the tasks, numbered from 1', () async {
       write('web', '''
 name: Web
 tasks:
@@ -117,7 +118,7 @@ tasks:
       expect(tasks.first.projectId, 'web');
     });
 
-    test('un estado desconocido es una validación', () async {
+    test('an unknown status is a validation', () async {
       write(
         'web',
         'name: Web\ntasks:\n  - title: Portada\n    status: hecho\n',
@@ -127,7 +128,7 @@ tasks:
       expect(failure.key, KeyTasksDataRule.statusUnknown);
     });
 
-    test('un proyecto que no existe no se encuentra', () async {
+    test('a project that does not exist is not found', () async {
       final response = await TasksServiceUse().byProject('nada');
       expect(
         (response as FailureResponseRule).failure,
@@ -135,7 +136,7 @@ tasks:
       );
     });
 
-    test('un archivo que no es YAML es un fallo de infraestructura', () async {
+    test('a file that is not YAML is an infrastructure failure', () async {
       write('web', 'name: [sin cerrar\n');
       final response = await TasksServiceUse().byProject('web');
       expect(
@@ -152,9 +153,9 @@ tasks:
 
 <!-- include kitsune_task_board:test/interface/shared/logic/tasks_logic_shared_test.dart#double -->
 ```dart
-/// Un doble del service rule de tareas: responde lo que se le diga, sin
-/// archivos. La lógica no nota la diferencia, porque solo conoce el consumer
-/// (R13).
+/// A double of the service rule of tasks: it answers what it is told, without
+/// files. The logic does not notice the difference, because it only knows the
+/// consumer (R13).
 class _TasksServiceDouble implements TasksServiceRule {
   _TasksServiceDouble(this.answer);
 

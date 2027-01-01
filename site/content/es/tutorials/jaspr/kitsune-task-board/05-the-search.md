@@ -33,7 +33,7 @@ import 'package:kitsune_task_board/interface/interface.dart';
 Future<void> main() async {
   final board = await BoardLogicShared.load();
   await BuildLogicShared().writeIndex(board);
-  print('Escrito el índice de búsqueda en build/jaspr.');
+  print('Search index written in build/jaspr.');
 }
 ```
 
@@ -106,7 +106,7 @@ final class BuildLogicShared {
       onSuccess: (_, _) {},
       onFailure: (failure) => switch (failure) {
         NotFoundFailuresResponseRule() => throw StateError(
-          'No hay sitio compilado: corre `jaspr build` antes.',
+          'There is no built site: run `jaspr build` first.',
         ),
         _ => _stop(failure),
       },
@@ -114,7 +114,7 @@ final class BuildLogicShared {
   }
 
   static Never _stop(FailuresResponseRule failure) => throw StateError(
-    'No se pudo escribir el índice: ${failureText(failure)}',
+    'Cannot write the index: ${failureText(failure)}',
   );
 }
 ```
@@ -151,7 +151,7 @@ final class SiteHttpInfra {
   Future<String> text(String url) async {
     final response = await web.window.fetch(url.toJS).toDart;
     if (!response.ok) {
-      throw StateError('$url respondió ${response.status}');
+      throw StateError('$url answered ${response.status}');
     }
     return (await response.text().toDart).toDart;
   }

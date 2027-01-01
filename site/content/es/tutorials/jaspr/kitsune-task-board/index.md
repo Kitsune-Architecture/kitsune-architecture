@@ -19,7 +19,7 @@ Te enseña a construir un sitio Jaspr con Kitsune Architecture. **Da por sabido 
 
 **Todo el código de este tutorial es el del ejemplo, en su etiqueta `v1.0.0`**, que implementa Kitsune 3.0 y sigue Kitsune para pantallas 1.0. No se copia a mano: cada bloque lleva encima de qué archivo y de qué región sale, y una comprobación del repositorio falla si el bloque y el ejemplo dejan de coincidir. **Las capturas** las genera un script del ejemplo (`dart run tool/screenshots.dart`), en esa misma etiqueta.
 
-Como el ejemplo ya está terminado, cada etapa enseña **la forma final** de lo que añade. Los comentarios del código explican por qué cada pieza vive donde vive: léelos, son parte del tutorial.
+Como el ejemplo ya está terminado, cada etapa enseña **la forma final** de lo que añade. Los comentarios del código explican por qué cada pieza vive donde vive: léelos, son parte del tutorial. **Aquí los lees en español; en el repositorio están en inglés**, el idioma que el ejemplo declara en su `kitsune.json` (`language`, [§8.5](../../../spec/08-testing.md)). Solo cambian los comentarios: el código es el mismo. Los textos que ve la persona están en español en los dos sitios, porque son del producto.
 
 ## 3. El sitio que vamos a construir
 

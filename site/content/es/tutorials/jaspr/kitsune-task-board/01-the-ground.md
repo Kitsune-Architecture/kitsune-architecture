@@ -16,7 +16,7 @@ Un sitio estático de Jaspr se declara con `mode: static`: al compilar, **cada r
 <!-- include kitsune_task_board:pubspec.yaml -->
 ```yaml
 name: kitsune_task_board
-description: "Ejemplo de Kitsune Architecture 3.0 y Kitsune para pantallas 1.0 en Jaspr: un tablero público de proyectos y tareas, generado como sitio estático."
+description: "Example of Kitsune Architecture 3.0 and Kitsune for screens 1.0 in Jaspr: a public board of projects and tasks, generated as a static site."
 publish_to: none
 version: 1.0.0
 

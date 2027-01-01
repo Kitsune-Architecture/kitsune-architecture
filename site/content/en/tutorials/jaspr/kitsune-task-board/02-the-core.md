@@ -1,5 +1,5 @@
 ---
-source_hash: efc7574f8a16b921a6bf3f31ef02b945f6efdc92ea4e2fc1466cbbd11ba9795e
+source_hash: 0f41b0f8bae5f5ddf664f9d890a86cf01f7dc7e0441c4cfed6ef6967fe349da2
 title: "Stage 1 · The brain: core/"
 version: "1.0"
 spec: "3.0"
@@ -38,10 +38,10 @@ A task is its number, its project, its title and its status. **It names its proj
 
 <!-- include kitsune_task_board:lib/core/rules/data/tasks/container/tasks_data_rule.dart#data -->
 ```dart
-/// Una tarea, limpia (Data Rule).
+/// A task, clean (Data Rule).
 ///
-/// **Nombra a su proyecto por su id** ([projectId]), nunca lo lleva dentro:
-/// es la regla de aislamiento entre dominios (§5.10).
+/// **It names its project by its id** ([projectId]), it never carries it
+/// inside: it is the rule of isolation between domains (§5.10).
 final class TasksDataRule {
   TasksDataRule._({
     required this.id,
@@ -50,7 +50,7 @@ final class TasksDataRule {
     required this.status,
   });
 
-  /// Construye una tarea a partir de sus partes ya convertidas.
+  /// Builds a task from its parts, already converted.
   factory TasksDataRule.fromParts({
     required int id,
     required String projectId,
@@ -63,16 +63,16 @@ final class TasksDataRule {
     status: status,
   );
 
-  /// Su número dentro de su proyecto, desde 1.
+  /// Its number inside its project, from 1.
   final int id;
 
-  /// El id del proyecto al que pertenece.
+  /// The id of the project it belongs to.
   final String projectId;
 
-  /// Qué hay que hacer.
+  /// What has to be done.
   final String title;
 
-  /// En qué punto está.
+  /// At what point it is.
   final StatusTasksDataRule status;
 }
 ```
@@ -83,16 +83,16 @@ The status is an `enum`, and **why an operation of the domain can fail** is anot
 ```dart
 import 'package:kitsune_task_board/core/rules/responses/responses_rules.dart';
 
-/// **Por qué falló una operación del dominio de tareas** (§5.3). No es una
-/// frase: la frase la decide la interfaz.
+/// **Why an operation of the domain of tasks failed** (§5.3). It is not a
+/// sentence: the sentence is decided by the interface.
 enum KeyTasksDataRule implements KeyFailuresResponseRule {
-  /// Una tarea no tiene título.
+  /// A task has no title.
   titleEmpty,
 
-  /// El título de una tarea supera el largo máximo.
+  /// The title of a task exceeds the maximum length.
   titleTooLong,
 
-  /// Una tarea tiene un estado que no es `todo`, `doing` ni `done`.
+  /// A task has a status that is not `todo`, `doing` or `done`.
   statusUnknown,
 }
 ```
@@ -103,15 +103,15 @@ enum KeyTasksDataRule implements KeyFailuresResponseRule {
 
 <!-- include kitsune_task_board:lib/core/rules/policies/tasks/tasks_policy_rule.dart#policy -->
 ```dart
-/// Las reglas de negocio puras del dominio de tareas (R41). Solo las llama
-/// el service use (R42).
+/// The pure business rules of the domain of tasks (R41). Only the service use
+/// calls them (R42).
 abstract final class TasksPolicyRule {
-  /// El largo máximo del título de una tarea.
+  /// The maximum length of the title of a task.
   static const titleMaxLength = 120;
 
-  /// **Por qué una tarea con este [title] y este [status] no se puede
-  /// publicar**, o `null` si se puede. El estado llega como texto: decidir
-  /// qué textos son un estado es una regla del dominio, no de la fuente.
+  /// **Why a task with this [title] and this [status] cannot be published**, or
+  /// `null` if it can. The status arrives as text: deciding which texts are a
+  /// status is a rule of the domain, not of the source.
   static KeyTasksDataRule? problem({
     required String title,
     required String status,
@@ -124,7 +124,7 @@ abstract final class TasksPolicyRule {
     return null;
   }
 
-  /// **Cuánto lleva hecho** un proyecto con estas [tasks].
+  /// **How much is done** of a project with these [tasks].
   static ProgressTasksDataRule progress(List<TasksDataRule> tasks) {
     int count(StatusTasksDataRule status) =>
         tasks.where((t) => t.status == status).length;
@@ -153,9 +153,9 @@ infra (reads the text) → origin (keeps it as it came) → policy (is it right?
 ```dart
 import 'package:jaspr/jaspr.dart' show Import;
 
-// De la generación: lo que solo existe al generar se importa con @Import, y
-// así el barril que la reúne compila también en el navegador (Kitsune para
-// Jaspr, *Los dos entornos*).
+// Of the generation: what only exists while generating is imported with
+// @Import, and so the barrel that gathers it also compiles in the browser
+// (Jaspr and Dart, *The two environments*).
 @Import.onServer('dart:io', show: [#File, #Directory])
 import 'board_files_infra.imports.dart';
 
@@ -163,24 +163,24 @@ import 'package:kitsune_task_board/configs/configs.dart';
 import 'package:path/path.dart' as p;
 
 // #region infra
-/// Los archivos del tablero: un YAML por proyecto, en `data/projects/`.
+/// The files of the board: one YAML per project, in `data/projects/`.
 ///
-/// Es de la generación: lee el disco con `dart:io`. No conoce a ningún otro
-/// elemento de `core/` (R16) y solo entrega valores simples: textos.
+/// It belongs to the generation: it reads the disk with `dart:io`. It knows no
+/// other element of `core/` (R16) and only hands over simple values: texts.
 final class BoardFilesInfra {
   BoardFilesInfra._();
 
-  /// Instancia única.
+  /// Single instance.
   static final BoardFilesInfra instance = BoardFilesInfra._();
 
-  /// La raíz del paquete: la que da configs/. Una prueba la cambia por una
-  /// carpeta suya (§8.3).
+  /// The root of the package: the one configs/ gives. A test changes it for a
+  /// folder of its own (§8.3).
   String root = BoardEnvironmentConfig.root;
 
   String get _folder => p.join(root, AppConstantConfig.projectsFolder);
 
-  /// El texto de cada proyecto, por su id (el nombre de su archivo sin
-  /// `.yaml`), en el orden de su id. Lanza si la carpeta no se puede leer.
+  /// The text of each project, by its id (the name of its file without
+  /// `.yaml`), in the order of its id. It throws if the folder cannot be read.
   Map<String, String> projects() {
     final files =
         Directory(_folder)
@@ -195,7 +195,7 @@ final class BoardFilesInfra {
     };
   }
 
-  /// El texto del proyecto [id], o `null` si no tiene archivo.
+  /// The text of the project [id], or `null` if it has no file.
   String? project(String id) {
     final file = File(p.join(_folder, '$id.yaml'));
     return file.existsSync() ? file.readAsStringSync() : null;
@@ -210,13 +210,13 @@ final class BoardFilesInfra {
 ```dart
 import 'package:yaml/yaml.dart';
 
-/// Las tareas de un proyecto **tal como están en su archivo YAML** (R23):
-/// cada una con su título y su estado como texto, vacíos si faltan.
+/// The tasks of a project **just as they are in its YAML file** (R23): each one
+/// with its title and its status as text, empty if they are missing.
 final class TasksOriginUse {
   const TasksOriginUse({required this.projectId, required this.entries});
 
-  /// Las tareas del proyecto [projectId], leídas de [text]. Lanza si [text]
-  /// no es YAML.
+  /// The tasks of the project [projectId], read from [text]. It throws if
+  /// [text] is not YAML.
   factory TasksOriginUse.fromYaml(String projectId, String text) {
     final yaml = loadYaml(text);
     final tasks = yaml is YamlMap ? yaml['tasks'] : null;
@@ -235,7 +235,7 @@ final class TasksOriginUse {
 
   final String projectId;
 
-  /// Cada tarea como vino, en el orden del archivo.
+  /// Each task as it came, in the order of the file.
   final List<({String title, String status})> entries;
 
   static String _text(Object? value) =>
@@ -250,10 +250,10 @@ final class TasksOriginUse {
 import 'package:kitsune_task_board/core/rules/rules_core.dart';
 import 'package:kitsune_task_board/core/uses/origins/origins_uses.dart';
 
-/// De las tareas tal como se leyeron a sus data rules (R24).
+/// From the tasks as they were read to their data rules (R24).
 ///
-/// Recibe un origin que la policy ya dio por bueno: cada estado es el
-/// nombre de uno de [StatusTasksDataRule].
+/// It receives an origin the policy has already accepted: each status is the
+/// name of one of [StatusTasksDataRule].
 class TasksAdapterUse {
   const TasksAdapterUse._();
 
@@ -275,12 +275,13 @@ A badly written task is a **validation**, one of the five types of failure of th
 
 <!-- include kitsune_task_board:lib/core/rules/responses/failures/container/project_validation_failures_response_rule.dart#refined -->
 ```dart
-/// Una validación que dice **en qué proyecto** falló.
+/// A validation that says **in which project** it failed.
 ///
-/// **Es una validación, no un sexto tipo** (§4.3): quien resuelve por los
-/// cinco tipos la ve como una validación, y quien necesita más la distingue
-/// por su tipo. **Lleva el dato, no la frase**: el [projectId], para que la
-/// interfaz diga qué archivo revisar, y una clave que dice qué está mal.
+/// **It is a validation, not a sixth type** (§4.3): whoever resolves by the
+/// five types sees it as a validation, and whoever needs more tells it apart by
+/// its type. **It carries the data, not the sentence**: the [projectId], so
+/// that the interface says which file to check, and a key that says what is
+/// wrong.
 final class ProjectValidationFailuresResponseRule
     extends ValidationFailuresResponseRule {
   const ProjectValidationFailuresResponseRule({
@@ -288,7 +289,7 @@ final class ProjectValidationFailuresResponseRule
     required KeyFailuresResponseRule super.key,
   });
 
-  /// El id del proyecto: el nombre de su archivo.
+  /// The id of the project: the name of its file.
   final String projectId;
 }
 ```
@@ -306,8 +307,9 @@ import 'package:kitsune_task_board/core/rules/rules_core.dart';
 import 'package:kitsune_task_board/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_task_board/core/uses/origins/origins_uses.dart';
 
-/// Lee las tareas de un proyecto de su archivo, y calcula su avance con la
-/// policy (R42). Es de la generación, y es la frontera de error (§5.3).
+/// Reads the tasks of a project from its file, and works out its progress with
+/// the policy (R42). It belongs to the generation, and it is the error boundary
+/// (§5.3).
 class TasksServiceUse implements TasksServiceRule {
   final BoardFilesInfra _files = BoardFilesInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
@@ -373,8 +375,8 @@ The interface knows no services, origins or `infra/`: only **consumers**. A cons
 
 <!-- include kitsune_task_board:lib/core/rules/consumers/tasks/tasks_consumer_rule.dart#consumer -->
 ```dart
-/// Cómo llega `interface/` a las tareas (R13). Solo pasa cada pedido a su
-/// service rule: no decide nada.
+/// How `interface/` reaches the tasks (R13). It only passes each request to its
+/// service rule: it decides nothing.
 class TasksConsumerRule {
   const TasksConsumerRule({required TasksServiceRule service})
     // ignore: prefer_initializing_formals

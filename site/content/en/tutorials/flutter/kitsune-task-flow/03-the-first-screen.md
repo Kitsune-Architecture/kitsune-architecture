@@ -36,17 +36,17 @@ The projects screen already lives inside a layout, `home`, which arrives in [sta
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 
-/// Inyección del dominio de proyectos (composition root).
+/// Injection of the domain of projects (composition root).
 ///
-/// Único lugar de `interface/` donde se decide la implementación concreta del
-/// service: crea el `ProjectsConsumerRule` con su `ProjectsServiceUse` (R14).
-/// El día que el service local se cambie por uno en línea, cambia este archivo
-/// y ninguna pantalla se entera.
+/// The only place of `interface/` where the concrete implementation of the
+/// service is decided: it creates the `ProjectsConsumerRule` with its
+/// `ProjectsServiceUse` (R14). The day the local service is swapped for an
+/// online one, this file changes and no screen notices.
 final projectsInjectionProvider = Provider<ProjectsConsumerRule>((ref) {
   return ProjectsConsumerRule(service: ProjectsServiceUse());
 });
 
-/// Abrir un proyecto, quitando antes las copias que sobran.
+/// Opening a project, first removing the backups that are left over.
 final openingProjectsInjectionProvider = Provider<OpeningProjectsConsumerRule>((
   ref,
 ) {
@@ -56,7 +56,7 @@ final openingProjectsInjectionProvider = Provider<OpeningProjectsConsumerRule>((
   );
 });
 
-/// Borrar un proyecto, con su copia.
+/// Deleting a project, with its backup.
 final removalProjectsInjectionProvider = Provider<RemovalProjectsConsumerRule>((
   ref,
 ) {
@@ -77,10 +77,11 @@ A screen needs to know **what situation it is in**: loading, without projects, w
 
 <!-- include kitsune_task_flow:lib/interface/layouts/home/pages/projects/logic/projects/projects_logic_home.dart#logic -->
 ```dart
-/// Coordinación y estado de la lista de proyectos.
+/// Coordination and state of the list of projects.
 ///
-/// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-/// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+/// It consumes the `ProjectsConsumerRule` through its injection and translates
+/// the universal response into states with `.resolve()`. It decides no
+/// business: that lives in `core/`.
 @riverpod
 class ProjectsLogicHome extends _$ProjectsLogicHome {
   ProjectsConsumerRule get _consumer => ref.read(projectsInjectionProvider);
@@ -91,7 +92,7 @@ class ProjectsLogicHome extends _$ProjectsLogicHome {
     return const LoadingProjectsHome();
   }
 
-  /// Carga todos los proyectos.
+  /// Loads every project.
   Future<void> fetchAll() async {
     final result = await _consumer.fetchAll();
     if (!ref.mounted) {
@@ -105,16 +106,16 @@ class ProjectsLogicHome extends _$ProjectsLogicHome {
     );
   }
 
-  /// Crea un proyecto. Devuelve el fallo, o `null` si salió bien.
+  /// Creates a project. Returns the failure, or `null` if it went well.
   Future<FailuresResponseRule?> create(String name) async =>
       _refreshing(await _consumer.create(name));
 
-  /// Elimina un proyecto y sus tareas, con su copia hecha. Devuelve el fallo, o
-  /// `null`.
+  /// Deletes a project and its tasks, with its backup made. Returns the
+  /// failure, or `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
       _refreshing(await ref.read(removalProjectsInjectionProvider).delete(id));
 
-  /// Si salió bien, vuelve a cargar la lista.
+  /// If it went well, loads the list again.
   Future<FailuresResponseRule?> _refreshing<T>(ResponseRule<T> result) =>
       result.resolve<Future<FailuresResponseRule?>>(
         onSuccess: (_, _) async {
@@ -138,8 +139,8 @@ The **page** is a single route, made of **views**. Here, the page puts the bar, 
 
 <!-- include kitsune_task_flow:lib/interface/layouts/home/pages/projects/views/project_list/project_list_view_projects_home.dart#view -->
 ```dart
-/// La lista de proyectos. **Lee la lógica** y pinta su estado; sus filas
-/// reciben lo que enseñan.
+/// The list of projects. **It reads the logic** and paints its state; its rows
+/// receive what they show.
 class ProjectListViewProjectsHome extends ConsumerWidget {
   /// Constructor.
   const ProjectListViewProjectsHome({super.key});
@@ -164,7 +165,7 @@ class ProjectListViewProjectsHome extends ConsumerWidget {
   };
 }
 
-/// El fallo de la carga, con su frase y la opción de reintentar.
+/// The failure of the loading, with its sentence and the option to retry.
 Widget _failureSubViewProjectList(
   WidgetRef ref,
   FailuresResponseRule failure,
@@ -178,7 +179,7 @@ Widget _failureSubViewProjectList(
   ),
 );
 
-/// La lista: una fila por proyecto.
+/// The list: one row per project.
 Widget _listSubViewProjectList(
   WidgetRef ref,
   List<ProjectsDataRule> projects,
@@ -205,8 +206,8 @@ Widget _listSubViewProjectList(
   },
 );
 
-/// Una fila de la lista: se repite, así que es una parte. No lee la lógica:
-/// recibe lo que enseña y avisa de lo que se pulsa.
+/// A row of the list: it repeats, so it is a part. It does not read the logic:
+/// it receives what it shows and reports what is pressed.
 class _RowPartViewList extends StatelessWidget {
   const _RowPartViewList({
     required this.name,
@@ -247,8 +248,8 @@ The page asks for the name with a shared **dialog** and passes the result to the
 
 <!-- include kitsune_task_flow:lib/interface/layouts/home/pages/projects/projects_page_home.dart#create -->
 ```dart
-/// Pide el nombre y crea el proyecto. **Qué falló lo dice el ayudante de los
-/// fallos**, a partir del tipo y la clave que da `core/`.
+/// Asks for the name and creates the project. **What failed is told by the
+/// helper of the failures**, from the type and the key `core/` gives.
 Future<void> _create(BuildContext context, WidgetRef ref) async {
   final name = await TextDialogShared.open(
     context,
@@ -278,17 +279,18 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
 
 <!-- include kitsune_task_flow:lib/interface/shared/helpers/failures/failures_helper_shared.dart#helper -->
 ```dart
-/// **La frase de un fallo**, escrita por la interfaz (§5.3).
+/// **The sentence of a failure**, written by the interface (§5.3).
 ///
-/// `core/` dice **por qué** falló: con el tipo del fallo (uno refinado lleva sus
-/// datos en sus campos) o con **el código de su dominio**. Aquí se resuelve
-/// **primero por el tipo refinado, después por el código y al final por la frase
-/// general de cada uno de los cinco tipos**, que es lo que dice un fallo sin
-/// clave. Los `switch` son exhaustivos: un código nuevo sin su frase no compila.
+/// `core/` says **why** it failed: with the type of the failure (a refined one
+/// carries its data in its fields) or with **the code of its domain**. Here it
+/// is resolved **first by the refined type, then by the code and last by the
+/// general sentence of each of the five types**, which is what a failure
+/// without a key says. The `switch`es are exhaustive: a new code without its
+/// sentence does not compile.
 ///
-/// **Nunca se lee `message`**: es técnico, para el registro.
+/// **`message` is never read**: it is technical, for the log.
 abstract final class FailuresHelperShared {
-  /// Lo que se le dice a la persona de [failure].
+  /// What the person is told about [failure].
   static String sentence(FailuresResponseRule failure) {
     if (_withData(failure) case final said?) {
       return said;
@@ -301,14 +303,14 @@ abstract final class FailuresHelperShared {
     return general(failure);
   }
 
-  /// La frase de [key], o `null` si ningún dominio la declara.
+  /// The sentence of [key], or `null` if no domain declares it.
   static String? ofKey(KeyFailuresResponseRule key) => switch (key) {
     KeyProjectsDataRule() => _projects(key),
     KeyTasksDataRule() => _tasks(key),
     _ => null,
   };
 
-  /// La frase general de cada tipo: lo que dice un fallo sin clave.
+  /// The general sentence of each type: what a failure without a key says.
   static String general(FailuresResponseRule failure) => switch (failure) {
     NotFoundFailuresResponseRule() => 'Lo que se busca ya no está.',
     ValidationFailuresResponseRule() => 'Hay un dato que no es válido.',
@@ -318,7 +320,7 @@ abstract final class FailuresHelperShared {
       'No se pudieron leer o guardar los datos.',
   };
 
-  /// Las frases de los tipos refinados, que llevan datos.
+  /// The sentences of the refined types, which carry data.
   static String? _withData(FailuresResponseRule failure) => switch (failure) {
     TooLongValidationFailuresResponseRule(:final key, :final limit) =>
       switch (key) {
@@ -355,9 +357,11 @@ import 'package:flutter/material.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 import 'package:kitsune_task_flow/interface/shared/helpers/helpers_shared.dart';
 
-/// Avisa de un fallo con un `SnackBar`, con la frase del ayudante de los fallos.
+/// Reports a failure with a `SnackBar`, with the sentence of the helper of the
+/// failures.
 extension FailureExtensionShared on BuildContext {
-  /// Enseña la frase de [failure], si hay fallo y la pantalla sigue montada.
+  /// Shows the sentence of [failure], if there is a failure and the screen is
+  /// still mounted.
   void showFailure(FailuresResponseRule? failure) {
     if (failure == null || !mounted) {
       return;

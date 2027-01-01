@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import 'agent.dart';
+import 'comments.dart';
 import 'includes.dart';
 import 'markdown.dart';
 import 'repo.dart';
@@ -115,7 +116,9 @@ List<Violation> checkTranslations(DocsRepo repo) {
   final out = <Violation>[];
   final source = DocsRepo.sourceLanguage;
   final sources = repo.markdownOf(source);
+  final sourceWords = _proseWords(repo, source);
   for (final language in DocsRepo.languages.skip(1)) {
+    final words = _proseWords(repo, language);
     for (final MapEntry(key: path, value: file)
         in repo.markdownOf(language).entries) {
       final sourceFile = sources[path];
@@ -154,6 +157,41 @@ List<Violation> checkTranslations(DocsRepo repo) {
           ),
         );
       }
+      final untranslated = {
+        for (final (_, line) in original.textLines)
+          if (_soundsSpanish(line)) line.trim(),
+      };
+      final reported = <int>{};
+      for (final (line, text) in doc.textLines) {
+        if (!untranslated.contains(text.trim())) continue;
+        reported.add(line);
+        out.add(
+          Violation(
+            'translations',
+            '$where:$line',
+            'still in the language of the source: "${text.trim()}"',
+          ),
+        );
+      }
+      // The words of a block: one the source uses in its prose and no page of
+      // this language does was left behind. A frozen page stays as it is.
+      for (final (line, text)
+          in path.startsWith('archive/')
+              ? const <(int, String)>[]
+              : doc.explanations) {
+        if (reported.contains(line)) continue;
+        final left = _wordsOf(text)
+            .where((w) => sourceWords.contains(w) && !words.contains(w))
+            .toSet();
+        if (left.isEmpty) continue;
+        out.add(
+          Violation(
+            'translations',
+            '$where:$line',
+            'still in the language of the source (${left.join(', ')}): "${text.trim()}"',
+          ),
+        );
+      }
       final ids = {for (final (id, _) in doc.htmlIds) id};
       final sourceIds = {for (final (id, _) in original.htmlIds) id};
       if (ids.length != sourceIds.length || !ids.containsAll(sourceIds)) {
@@ -169,6 +207,36 @@ List<Violation> checkTranslations(DocsRepo repo) {
   }
   return out;
 }
+
+/// The words of the prose of the docs in [language], without the frozen pages.
+Set<String> _proseWords(DocsRepo repo, String language) => {
+  for (final MapEntry(key: path, value: file)
+      in repo.markdownOf(language).entries)
+    if (!path.startsWith('archive/'))
+      for (final (_, line) in repo.doc(file).proseLines) ..._wordsOf(line),
+};
+
+/// The words of [text], of four letters or more, that are not code: neither
+/// between backticks, nor part of a name or a path.
+Iterable<String> _wordsOf(String text) =>
+    RegExp(
+          r'(?<![\p{L}\d_/.$@-])\p{L}\p{Ll}{3,}(?![\p{L}\d_/(-]|\.\p{L})',
+          unicode: true,
+        )
+        .allMatches(text.replaceAll(RegExp(r'`[^`]*`|\]\([^)]*\)'), ' '))
+        .map((m) => m[0]!.toLowerCase());
+
+/// Whether [line] is a sentence in Spanish, and not a name or a path that is
+/// written the same in every language: it has a letter only Spanish writes, or
+/// two of its most common words. It does not see a loose word without an
+/// accent.
+bool _soundsSpanish(String line) =>
+    RegExp('[áéíóúñ¿¡]', caseSensitive: false).hasMatch(line) ||
+    RegExp(
+          r'(?<![\w/.-])(el|la|los|las|un|una|del|al|que|se|su|con|por|para|de|en|es|y|lo)(?![\w/-])',
+          caseSensitive: false,
+        ).allMatches(line).length >=
+        2;
 
 // ---------------------------------------------------------------------------
 // links · every relative link and image points to something that exists
@@ -1297,6 +1365,7 @@ List<Violation> checkIncludes(DocsRepo repo) {
       }
     }
   }
+  final shown = <String, Set<String>>{};
   for (final language in repo.docsLanguages) {
     for (final MapEntry(key: path, value: file)
         in repo.markdownOf(language).entries) {
@@ -1320,10 +1389,37 @@ List<Violation> checkIncludes(DocsRepo repo) {
         if (from != null && unreadable.contains('${from.name}@${from.tag}')) {
           continue;
         }
-        final (code, problem) = source.code(include, at: path);
-        if (code == null) {
+        final (original, problem) = source.code(include, at: path);
+        if (original == null) {
           out.add(Violation('includes', at, problem!, line: include.line));
-        } else if (code != include.code) {
+          continue;
+        }
+        final (code, missing) = source.inLanguage(
+          include,
+          original,
+          language,
+          at: path,
+        );
+        shown
+            .putIfAbsent('$language/${include.example}', () => {})
+            .addAll(
+              commentsOf(
+                original,
+                yaml: !include.path.endsWith('.dart'),
+              ).map((c) => c.text),
+            );
+        for (final comment in missing) {
+          out.add(
+            Violation(
+              'includes',
+              at,
+              'a comment of ${include.source} is not in '
+                  '${commentsPath(language, include.example)}: "$comment"',
+              line: include.line,
+            ),
+          );
+        }
+        if (code != include.code) {
           out.add(
             Violation(
               'includes',
@@ -1334,6 +1430,23 @@ List<Violation> checkIncludes(DocsRepo repo) {
             ),
           );
         }
+      }
+    }
+  }
+  // A translation no page shows is of a comment that changed or is gone.
+  for (final e in repo.examples) {
+    if (unreadable.contains('${e.name}@${e.tag}')) continue;
+    for (final language in repo.docsLanguages) {
+      final comments = source.commentsIn(e, language)?.keys ?? const [];
+      for (final comment in comments) {
+        if (shown['$language/${e.name}']?.contains(comment) ?? false) continue;
+        out.add(
+          Violation(
+            'includes',
+            commentsPath(language, e.name),
+            'no page shows this comment of ${e.name}: "$comment"',
+          ),
+        );
       }
     }
   }

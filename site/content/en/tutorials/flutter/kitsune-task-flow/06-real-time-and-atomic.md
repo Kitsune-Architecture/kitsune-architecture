@@ -16,14 +16,15 @@ Until now, asking for the tasks was a single question: *give me the tasks of thi
 
 <!-- include kitsune_task_flow:lib/core/uses/services/tasks/tasks_service_use.dart#watch -->
 ```dart
-/// Operación continua (§5.6): cada emisión es un `ResponseRule<T>`, y un
-/// error también llega como una emisión, nunca como una excepción: se
-/// registra, se emite el fallo y el stream termina.
+/// Continuous operation (§5.6): each emission is a `ResponseRule<T>`, and an
+/// error also arrives as an emission, never as an exception: it is logged,
+/// the failure is emitted and the stream ends.
 ///
-/// **Transforma el stream de `infra/`, y no es un `async*`**: cancelar un
-/// `async*` que espera dentro de un `await for` no termina hasta su siguiente
-/// `yield`, y la consulta de la base seguiría abierta hasta el próximo
-/// cambio (R36). Así, cancelar llega a `infra/` en el acto.
+/// **It transforms the stream of `infra/`, and it is not an `async*`**:
+/// cancelling an `async*` that is waiting inside an `await for` does not
+/// finish until its next `yield`, and the query of the database would stay
+/// open until the next change (R36). This way, cancelling reaches `infra/` at
+/// once.
 @override
 Stream<ResponseRule<List<TasksDataRule>>> watchByProject(int projectId) =>
     _database
@@ -53,12 +54,12 @@ Listening costs: if a screen closes, its listening has to be turned off, or it w
 
 <!-- include kitsune_task_flow:lib/interface/pages/project_detail/logic/tasks/tasks_logic_project_detail.dart#logic -->
 ```dart
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 @riverpod
 class TasksLogicProjectDetail extends _$TasksLogicProjectDetail {
   TasksConsumerRule get _consumer => ref.read(tasksInjectionProvider);
@@ -77,20 +78,20 @@ class TasksLogicProjectDetail extends _$TasksLogicProjectDetail {
     return const LoadingTasksProjectDetail();
   }
 
-  /// Crea una tarea. Devuelve el fallo, o `null` si salió bien.
+  /// Creates a task. Returns the failure, or `null` if it went well.
   Future<FailuresResponseRule?> create(String title) async =>
       _failureOf(await _consumer.create(projectId, title));
 
-  /// Marca o desmarca una tarea. Devuelve el fallo, o `null`.
+  /// Marks or unmarks a task. Returns the failure, or `null`.
   Future<FailuresResponseRule?> toggle(TasksDataRule task) async =>
       _failureOf(await _consumer.setDone(task.id, done: !task.done));
 
-  /// Termina todas las pendientes. Devuelve la respuesta entera: se pueden
-  /// haber terminado sin que quede la copia, y el dato lo dice.
+  /// Finishes all the pending ones. Returns the whole response: they may have
+  /// been finished without the backup being made, and the data says so.
   Future<ResponseRule<FinishedTasksDataRule>> finish() =>
       ref.read(finishingTasksInjectionProvider).finish(projectId);
 
-  /// Elimina una tarea. Devuelve el fallo, o `null`.
+  /// Deletes a task. Returns the failure, or `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
       _failureOf(await _consumer.delete(id));
 
@@ -110,8 +111,8 @@ Deleting a project has to delete its tasks, and **both things have to happen tog
 
 <!-- include kitsune_task_flow:lib/core/infra/database/app/app_database_infra.dart#cascade -->
 ```dart
-/// Elimina un proyecto y sus tareas de forma atómica (transacción).
-/// Devuelve el número de proyectos eliminados (0 o 1).
+/// Deletes a project and its tasks atomically (a transaction). Returns the
+/// number of projects deleted (0 or 1).
 Future<int> deleteProjectCascade(int id) => _drift.transaction(() async {
   await (_drift.delete(
     _drift.tasks,
@@ -126,12 +127,12 @@ The service uses it like any other operation, inside its error boundary. Before 
 
 <!-- include kitsune_task_flow:lib/core/uses/services/projects/projects_service_use.dart#delete -->
 ```dart
-/// Elimina el proyecto **y sus tareas** en una sola transacción.
+/// Deletes the project **and its tasks** in a single transaction.
 ///
-/// Es el caso atómico entre dominios (§5.9): si se borrara el proyecto y no
-/// sus tareas, quedarían tareas de nadie. Lo resuelve este service, que posee
-/// la operación, con la transacción de `infra/`, y está declarado en la lista
-/// `atomic` de `kitsune.json`.
+/// It is the atomic case between domains (§5.9): if the project were deleted
+/// and not its tasks, there would be tasks of nobody. This service, which
+/// owns the operation, solves it with the transaction of `infra/`, and it is
+/// declared in the `atomic` list of `kitsune.json`.
 @override
 Future<ResponseRule<Unit>> delete(int id, GuardedBackupsDataRule backup) =>
     _boundary(() async {
@@ -183,8 +184,9 @@ When the answer is no, another question remains: **can the main operation be don
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// **El fallo detiene.** Borrar un proyecto exige su copia: sin ella no se
-/// borra. Si lo que falla es el borrado, la copia **se queda hecha**.
+/// **The failure stops it.** Deleting a project requires its backup: without
+/// it, it is not deleted. If what fails is the deletion, the backup **stays
+/// made**.
 class RemovalProjectsConsumerRule {
   /// Constructor.
   const RemovalProjectsConsumerRule({
@@ -196,8 +198,9 @@ class RemovalProjectsConsumerRule {
   final ProjectsServiceRule _projects;
   final BackupsServiceRule _backups;
 
-  /// Copia el proyecto y lo borra. **Antes comprueba que está**: lo que un paso
-  /// ya hizo se queda, así que lo que puede fallar sin dejar nada va primero.
+  /// Backs up the project and deletes it. **It first checks that it is there**:
+  /// what a step has already done stays done, so what can fail without leaving
+  /// anything behind goes first.
   Future<ResponseRule<Unit>> delete(int id) async =>
       (await _projects.fetchById(id)).andThen(
         (_) async => (await _backups.guard(
@@ -221,8 +224,9 @@ import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// **El fallo no detiene, y no se dice.** Quitar las copias que sobran va antes
-/// de abrir, y que falle no impide abrir: su service ya lo registró.
+/// **The failure does not stop it, and is not told.** Removing the backups that
+/// are left over goes before opening, and its failing does not prevent opening:
+/// its service already logged it.
 class OpeningProjectsConsumerRule {
   /// Constructor.
   const OpeningProjectsConsumerRule({
@@ -234,7 +238,7 @@ class OpeningProjectsConsumerRule {
   final ProjectsServiceRule _projects;
   final BackupsServiceRule _backups;
 
-  /// Abre el proyecto.
+  /// Opens the project.
   Future<ResponseRule<ProjectsDataRule>> open(int id) async {
     await _backups.prune();
     return _projects.fetchById(id);
@@ -252,12 +256,13 @@ import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// Termina todas las tareas de un proyecto, y guarda después una copia.
+/// Finishes every task of a project, and keeps a backup afterwards.
 ///
-/// **Si la copia falla, no detiene, y se dice** (§5.8.2): las tareas ya están
-/// terminadas y no se deshacen por ella, pero la persona cuenta con la copia.
+/// **If the backup fails, it does not stop, and it is told** (§5.8.2): the
+/// tasks are already finished and are not undone because of it, but the person
+/// counts on the backup.
 class FinishingTasksConsumerRule {
-  /// Constructor: los services de los dos dominios, vía injection.
+  /// Constructor: the services of the two domains, through an injection.
   const FinishingTasksConsumerRule({
     required TasksServiceRule tasks,
     required BackupsServiceRule backups,
@@ -267,7 +272,7 @@ class FinishingTasksConsumerRule {
   final TasksServiceRule _tasks;
   final BackupsServiceRule _backups;
 
-  /// Termina las tareas pendientes, y dice si quedó la copia.
+  /// Finishes the pending tasks, and says whether the backup was made.
   Future<ResponseRule<FinishedTasksDataRule>> finish(int projectId) async {
     final finished = await _tasks.finishAll(projectId);
     return finished.andThen((_) async {

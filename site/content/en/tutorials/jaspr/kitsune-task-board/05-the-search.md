@@ -1,5 +1,5 @@
 ---
-source_hash: e4000ac6430dd309bf18b5f11869f6e8ad216a06289a7481b5105bcacec0ac81
+source_hash: 241e5eedd412a940464c85d278261cc1f53c88a1f840ecc1f15d0a3bcd0a005f
 title: "Stage 4 · The search"
 version: "1.0"
 spec: "3.0"
@@ -18,15 +18,15 @@ The search crosses both environments: **the index is written while generating an
 
 <!-- include kitsune_task_board:tool/after_build.dart -->
 ```dart
-/// Se corre después de `jaspr build`, desde la raíz del paquete:
+/// It runs after `jaspr build`, from the root of the package:
 ///
 ///     dart run tool/after_build.dart
-///     dart run -DBOARD_BASE=/ruta/ tool/after_build.dart
+///     dart run -DBOARD_BASE=/path/ tool/after_build.dart
 ///
-/// Escribe en `build/jaspr` el índice de búsqueda. Solo arranca: los
-/// proyectos se leen y el índice se escribe por `core/`, con las lógicas de
-/// la interfaz. `BOARD_BASE` es la ruta bajo la que se sirve el sitio: la
-/// misma definición de compilación que se le da a `jaspr build`.
+/// It writes the search index in `build/jaspr`. It only starts things: the
+/// projects are read and the index is written through `core/`, with the logics
+/// of the interface. `BOARD_BASE` is the path the site is served under: the
+/// same compilation definition that `jaspr build` is given.
 library;
 
 import 'package:kitsune_task_board/interface/interface.dart';
@@ -34,7 +34,7 @@ import 'package:kitsune_task_board/interface/interface.dart';
 Future<void> main() async {
   final board = await BoardLogicShared.load();
   await BuildLogicShared().writeIndex(board);
-  print('Escrito el índice de búsqueda en build/jaspr.');
+  print('Search index written in build/jaspr.');
 }
 ```
 
@@ -50,11 +50,11 @@ import 'package:kitsune_task_board/core/core.dart';
 import 'package:kitsune_task_board/interface/shared/helpers/helpers_shared.dart';
 import 'package:kitsune_task_board/interface/shared/logic/logic_shared.dart';
 
-/// **La forma del índice de búsqueda** (`board.json`): una entrada por
-/// tarea, con claves cortas. Vive en la interfaz porque es una forma de
-/// entregar los datos (R37); el data rule no sabe de ella.
+/// **The shape of the search index** (`board.json`): one entry per task, with
+/// short keys. It lives in the interface because it is a way of delivering the
+/// data (R37); the data rule knows nothing of it.
 abstract final class IndexOutputShared {
-  /// El índice de [board], con las [tasks] de cada proyecto por su id.
+  /// The index of [board], with the [tasks] of each project by its id.
   static String of(
     BoardLogicShared board,
     Map<String, List<TasksDataRule>> tasks,
@@ -77,10 +77,10 @@ import 'package:kitsune_task_board/interface/shared/injections/injections_shared
 import 'package:kitsune_task_board/interface/shared/logic/board/board_logic_shared.dart';
 import 'package:kitsune_task_board/interface/shared/outputs/outputs_shared.dart';
 
-/// Lo que la generación escribe en el sitio además de sus páginas: el índice
-/// de búsqueda. Lo arma la interfaz, porque **la forma de la salida es
-/// suya** (R37), y lo escribe un consumer (Jaspr y Dart, *El
-/// contenido*). Cualquier fallo para la compilación (R30).
+/// What the generation writes in the site besides its pages: the search index.
+/// The interface builds it, because **the shape of the output is its own**
+/// (R37), and a consumer writes it (Jaspr and Dart, *The content*). Any failure
+/// stops the build (R30).
 final class BuildLogicShared {
   BuildLogicShared({TasksConsumerRule? tasks, BuildConsumerRule? build})
     : _tasks = tasks ?? tasksInjectionShared(),
@@ -89,13 +89,13 @@ final class BuildLogicShared {
   final TasksConsumerRule _tasks;
   final BuildConsumerRule _build;
 
-  /// Escribe el índice de búsqueda de [board].
+  /// Writes the search index of [board].
   Future<void> writeIndex(BoardLogicShared board) async {
     final tasks = <String, List<TasksDataRule>>{};
     for (final p in board.projects) {
       tasks[p.id] = (await _tasks.byProject(p.id)).resolve(
         onSuccess: (t, _) => t,
-        // Un proyecto con un aviso no tiene tareas que buscar.
+        // A project with a notice has no tasks to search.
         onFailure: (failure) => switch (failure) {
           ValidationFailuresResponseRule() => const [],
           _ => _stop(failure),
@@ -107,7 +107,7 @@ final class BuildLogicShared {
       onSuccess: (_, _) {},
       onFailure: (failure) => switch (failure) {
         NotFoundFailuresResponseRule() => throw StateError(
-          'No hay sitio compilado: corre `jaspr build` antes.',
+          'There is no built site: run `jaspr build` first.',
         ),
         _ => _stop(failure),
       },
@@ -115,7 +115,7 @@ final class BuildLogicShared {
   }
 
   static Never _stop(FailuresResponseRule failure) => throw StateError(
-    'No se pudo escribir el índice: ${failureText(failure)}',
+    'Cannot write the index: ${failureText(failure)}',
   );
 }
 ```
@@ -137,22 +137,22 @@ search (@client) → logic → injection → consumer → service → infra (fet
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
-/// Los archivos que sirve el sitio, pedidos por la red.
+/// The files the site serves, asked for over the network.
 ///
-/// Es del navegador: usa `fetch`. Al generar no hay navegador con el que
-/// pedir, y nadie la llama.
+/// It belongs to the browser: it uses `fetch`. While generating there is no
+/// browser to ask with, and nobody calls it.
 final class SiteHttpInfra {
   SiteHttpInfra._();
 
-  /// La única instancia.
+  /// The only instance.
   static final SiteHttpInfra instance = SiteHttpInfra._();
 
-  /// El texto del archivo en [url]. Lanza si la respuesta no es un 2xx: el
-  /// service use lo convierte en un fallo (R29).
+  /// The text of the file at [url]. It throws if the response is not a 2xx: the
+  /// service use turns it into a failure (R29).
   Future<String> text(String url) async {
     final response = await web.window.fetch(url.toJS).toDart;
     if (!response.ok) {
-      throw StateError('$url respondió ${response.status}');
+      throw StateError('$url answered ${response.status}');
     }
     return (await response.text().toDart).toDart;
   }
@@ -169,8 +169,8 @@ import 'package:kitsune_task_board/core/rules/rules_core.dart';
 import 'package:kitsune_task_board/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_task_board/core/uses/origins/origins_uses.dart';
 
-/// Pide el índice de búsqueda que sirve el sitio, desde el navegador, y lo
-/// busca con su policy (R42). Es la frontera de error (§5.3).
+/// Asks for the search index the site serves, from the browser, and searches it
+/// with its policy (R42). It is the error boundary (§5.3).
 class SearchServiceUse implements SearchServiceRule {
   final SiteHttpInfra _http = SiteHttpInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
@@ -213,9 +213,9 @@ class SearchServiceUse implements SearchServiceRule {
 ```dart
 import 'package:kitsune_task_board/core/core.dart';
 
-/// El índice de búsqueda que sirve el sitio. Instancia y compone, nada más
-/// (R27). Es del navegador, así que solo instancia piezas que sirven en el
-/// navegador (Jaspr y Dart, *Los dos entornos*).
+/// The search index the site serves. It instantiates and composes, nothing else
+/// (R27). It belongs to the browser, so it only instantiates pieces that work
+/// in the browser (Jaspr and Dart, *The two environments*).
 SearchConsumerRule searchInjectionShared() =>
     SearchConsumerRule(service: SearchServiceUse());
 ```
@@ -233,10 +233,10 @@ The search keeps two things: **the loaded index**, so as not to ask for it at ev
 
 <!-- include kitsune_task_board:lib/interface/layouts/board/logic/search/search_logic_board.dart#logic -->
 ```dart
-/// La búsqueda del tablero, en el navegador. La primera vez que se usa le
-/// pide el índice a su consumer, y después le pregunta qué encuentra cada
-/// búsqueda: **guarda el estado y no decide nada** (§4.4). Es el punto de
-/// entrada de la búsqueda (§5.11).
+/// The search of the board, in the browser. The first time it is used it asks
+/// its consumer for the index, and afterwards it asks it what each search
+/// finds: **it keeps the state and decides nothing** (§4.4). It is the entry
+/// point of the search (§5.11).
 class SearchLogicBoard extends Notifier<StateSearchBoard> {
   @override
   StateSearchBoard build() => (failed: false, found: const []);
@@ -245,13 +245,13 @@ class SearchLogicBoard extends Notifier<StateSearchBoard> {
   List<SearchDataRule> _index = const [];
   Future<void>? _loading;
 
-  /// Carga el índice una vez, del sitio servido bajo [base].
+  /// Loads the index once, from the site served under [base].
   Future<void> load(String base) => _loading ??= () async {
     (await _search.index(base))
         .resolve(onSuccess: (index, _) => _index = index, onFailure: _failed);
   }();
 
-  /// Pregunta qué encuentra [query] en el índice cargado, en el acto (§5.6).
+  /// Asks what [query] finds in the loaded index, at once (§5.6).
   void search(String query) {
     if (state.failed) return;
     _search
@@ -262,8 +262,8 @@ class SearchLogicBoard extends Notifier<StateSearchBoard> {
         );
   }
 
-  /// Por su tipo (R30): falle lo que falle, la búsqueda dice que no puede
-  /// buscar, en vez de decir que no hay nada.
+  /// By its type (R30): whatever fails, the search says it cannot search,
+  /// instead of saying there is nothing.
   void _failed(FailuresResponseRule failure) => switch (failure) {
     InfrastructureFailuresResponseRule() ||
     NotFoundFailuresResponseRule() ||
@@ -276,8 +276,8 @@ class SearchLogicBoard extends Notifier<StateSearchBoard> {
   };
 }
 
-/// Escrito a mano: el generador de Riverpod no puede correr con Jaspr 0.23
-/// (Jaspr y Dart, *Dónde vive el estado*).
+/// Written by hand: Riverpod's generator cannot run with Jaspr 0.23 (Jaspr and
+/// Dart, *Where the state lives*).
 final searchLogicBoardProvider =
     NotifierProvider<SearchLogicBoard, StateSearchBoard>(SearchLogicBoard.new);
 ```
@@ -311,11 +311,11 @@ class _SearchTopBarBoardState extends State<SearchTopBarBoard> {
     });
   }
 
-  /// Le pide el índice a la lógica (R13: nunca a la red).
+  /// Asks the logic for the index (R13: never the network).
   Future<void> _load() =>
       context.read(searchLogicBoardProvider.notifier).load(component.base);
 
-  /// Le pregunta a la lógica qué encuentra [query]: aquí no se decide nada.
+  /// Asks the logic what [query] finds: nothing is decided here.
   Future<void> _search(String query) async {
     await _load();
     context.read(searchLogicBoardProvider.notifier).search(query);

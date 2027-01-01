@@ -1,5 +1,5 @@
 ---
-source_hash: 91f471d4be7bfb8741cb1e24714121c7c07cff977d259a037ef60c87faf6cc0f
+source_hash: d6654e010decce150d2fc8d23a11ae5a9dd6cf745cbea89c16b48384639a299c
 title: "Stage 0 · Preparing the ground"
 version: "1.0"
 spec: "3.0"
@@ -26,11 +26,11 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kitsune_task_flow/interface/interface.dart';
 
-/// El archivo de arranque del proceso.
+/// The startup file of the process.
 ///
-/// Fuera de las tres capas. Su única responsabilidad es arrancar la app:
-/// envolver el árbol en un `ProviderScope` (necesario para Riverpod) y montar
-/// el widget raíz `AppInterface` expuesto por `interface/`.
+/// Outside the three layers. Its only responsibility is to start the app: wrap
+/// the tree in a `ProviderScope` (required by Riverpod) and mount the root
+/// widget `AppInterface` exposed by `interface/`.
 void main() => runApp(const ProviderScope(child: AppInterface()));
 ```
 
@@ -50,19 +50,19 @@ In `configs/constants/app/` there is a single real file, so **that file is its o
 
 <!-- include kitsune_task_flow:lib/configs/constants/app/app_constant_config.dart -->
 ```dart
-/// Constantes globales de la aplicación.
+/// Global constants of the application.
 ///
-/// Dominio `app` dentro de la Estructura `constants/` de la capa `configs/`.
-/// Es el único archivo real del Dominio, así que actúa como su **barrel
-/// compuesto**: contiene el elemento principal y es el punto de acceso público
-/// del Dominio. No se crea un barrel de Dominio aparte ni un `container/`.
+/// Domain `app` of the structure `constants/`, in the `configs/` layer. It is
+/// the only real file of the domain, so it acts as its **composite barrel**: it
+/// holds the main element and is the public access point of the domain. Neither
+/// a separate domain barrel nor a `container/` is created.
 class AppConstantConfig {
   const AppConstantConfig._();
 
-  /// Nombre visible de la aplicación.
+  /// Visible name of the application.
   static const String applicationName = 'Kitsune Task Flow';
 
-  /// Versión de la aplicación.
+  /// Version of the application.
   static const String applicationVersion = '3.0.0';
 }
 ```
@@ -76,6 +76,7 @@ Images, like the logo, live outside `lib/`, in `assets/`, as is customary in Flu
 ```json
 {
   "base": "3.0",
+  "language": "en",
   "interface": {
     "note": "Entry and exit: what talks to whoever uses the system, here through screens. The project decides its form (R3), based on the recommended form Kitsune for screens 1.0. On top of it, this project adds what is its own.",
     "global": "shared",

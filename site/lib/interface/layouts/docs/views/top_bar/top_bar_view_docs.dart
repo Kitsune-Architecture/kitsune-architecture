@@ -4,12 +4,13 @@ import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/core/core.dart';
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/language_menu_top_bar_view_docs.dart';
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/menu_top_bar_view_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/theme_menu_top_bar_view_docs.dart';
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/search/search_top_bar_docs.dart';
 import 'package:kitsune_site/interface/layouts/docs/views/top_bar/container/version_menu_top_bar_view_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// The bar at the top of every page: the menu on narrow screens, the name,
-/// the search box, the version, the language and GitHub.
+/// the search box, the version, the language, the theme and GitHub.
 class TopBarViewDocs extends StatelessComponent {
   const TopBarViewDocs({
     required this.site,
@@ -51,6 +52,7 @@ class TopBarViewDocs extends StatelessComponent {
         if (version != null)
           VersionMenuTopBarViewDocs(
             label: '${t['version']} ${version.version}',
+            shortLabel: version.version,
             links: [
               for (final v in site.specs)
                 if (site.routeInVersion(lang, path, v) case final route?)
@@ -64,6 +66,7 @@ class TopBarViewDocs extends StatelessComponent {
           ),
         LanguageMenuTopBarViewDocs(
           label: t['languageName']!,
+          shortLabel: lang.toUpperCase(),
           title: t['language']!,
           links: [
             for (final l in site.languages)
@@ -78,6 +81,12 @@ class TopBarViewDocs extends StatelessComponent {
                 active: l == lang,
               ),
           ],
+        ),
+        ThemeMenuTopBarViewDocs(
+          title: t['theme']!,
+          system: t['themeSystem']!,
+          light: t['themeLight']!,
+          dark: t['themeDark']!,
         ),
         a(
           href: SiteConstantConfig.repoUrl,
@@ -138,6 +147,10 @@ class TopBarViewDocs extends StatelessComponent {
       css('.top-bar-view-docs__brand span').styles(raw: {'display': 'none'}),
       css('.top-bar-view-docs__tools .top-bar-view-docs__github')
           .styles(raw: {'display': 'none'}),
+    ]),
+    css.media(MediaQuery.raw(StylesConstantConfig.phone), [
+      css('.top-bar-view-docs').styles(raw: {'gap': '0.6rem'}),
+      css('.top-bar-view-docs__tools').styles(raw: {'gap': '0.4rem'}),
     ]),
     css.media(MediaQuery.raw('print'), [
       css('.top-bar-view-docs').styles(raw: {'display': 'none'}),

@@ -114,6 +114,58 @@ final class MarkdownDoc {
     return out;
   }();
 
+  /// The lines someone has to translate, with their number in the file: the
+  /// prose, and the blocks that hold text and not code (a tree with its
+  /// explanations, a template in Markdown).
+  late final List<(int, String)> textLines = () {
+    final out = <(int, String)>[];
+    String? fence;
+    var text = true;
+    for (var i = 0; i < bodyLines.length; i++) {
+      final trimmed = bodyLines[i].trimLeft();
+      if (fence == null) {
+        final open = RegExp(r'^(`{3,}|~{3,})\s*(\w*)').firstMatch(trimmed);
+        if (open != null) {
+          fence = open[1]!;
+          text = const {'', 'text', 'markdown', 'md'}.contains(open[2]);
+          continue;
+        }
+      } else if (trimmed.startsWith(fence)) {
+        fence = null;
+        continue;
+      }
+      if (fence == null || text) out.add((bodyStartLine + i, bodyLines[i]));
+    }
+    return out;
+  }();
+
+  /// What the blocks explain in words, with its number in the file: the blocks
+  /// that hold text and not code, and the comments of the ones that hold code.
+  late final List<(int, String)> explanations = () {
+    final out = <(int, String)>[];
+    String? fence;
+    var text = true;
+    for (var i = 0; i < bodyLines.length; i++) {
+      final trimmed = bodyLines[i].trimLeft();
+      if (fence == null) {
+        final open = RegExp(r'^(`{3,}|~{3,})\s*(\w*)').firstMatch(trimmed);
+        if (open != null) {
+          fence = open[1]!;
+          text = const {'', 'text', 'markdown', 'md'}.contains(open[2]);
+        }
+      } else if (trimmed.startsWith(fence)) {
+        fence = null;
+      } else if (text) {
+        out.add((bodyStartLine + i, bodyLines[i]));
+      } else {
+        final comment = RegExp(r'(?:^|\s)(?://+|/\*+|#|--|<!--)\s(.*)')
+            .firstMatch(bodyLines[i]);
+        if (comment != null) out.add((bodyStartLine + i, comment[1]!));
+      }
+    }
+    return out;
+  }();
+
   /// Number of fenced code blocks in the body.
   late final int codeBlockCount = () {
     var count = 0;

@@ -29,26 +29,26 @@ Both are declared in `kitsune.json`: the Base in `base`, and the form in the not
 ## Before writing code
 
 - **The specification**, in Markdown: <link to the version>. The rules, in a single file:
-  <enlace a su `kitsune-rules.md`>. Se citan por su identificador (R41, §5.9).
+  <link to its `kitsune-rules.md`>. They are cited by their identifier (R41, §5.9).
 - **Before touching `interface/`**, its map, in `kitsune.json`: what each container is, what it holds and
   what it is for. The form it follows, <the recommended form>: <link>.
-- **How this project applies it**: <link to the project's document>, with its domains and what
-  declara.
+- **How this project applies it**: <link to the project's document>, with its domains and what it
+  declares.
 
-## Las normas
+## The norms
 
 - **What the specification does not cover is an open case** (§1.4.1). The agent proposes a solution that
   contradicts no rule and asks <whoever maintains the project> before going on; the approved one is
-  declara en `openCases` de `kitsune.json`, y se recomienda enviarla a Kitsune en un *issue*.
+  declared in `openCases` of `kitsune.json`, and sending it to Kitsune in an *issue* is recommended.
 - **Before saying that Kitsune does not allow something, cite the rule.** If there is no rule, it is not a
   prohibition: it is an open case.
 - **A table of what there is, is an inventory, not a rule.**
 - **Business logic goes in a policy** (`core/rules/policies/`, R41), never in a data rule or in
-  la interfaz.
+  the interface.
 - **No deviation**: no layer is invented, no barrel is skipped, no file is put where
   it is convenient and there is no "just this once".
 - **If the code and the specification do not match, the specification rules.** The code that already exists
-  no es el modelo que hay que copiar.
+  is not the model to copy.
 - **In the structure Kitsune rules**, also over the guides or the *skills* of a framework.
 
 ## The architecture tests
@@ -57,30 +57,31 @@ Both are declared in `kitsune.json`: the Base in `base`, and the form in the not
   is not done.
 - **The exceptions** are in `kitsune.json` (`exceptions`), each one with the work that
   will solve it. **They only shrink**: none is added to make the tests pass. If a fault does not fit in the
-  trabajo en curso, se dice y se pregunta.
+  work in progress, it is said and asked.
 - **The shared kernel, the coordinating consumers and the atomic cases** are in `kitsune.json`,
   each entry with its reason. Adding one is a design decision: it is proposed and asked.
 - **The map of `interface/`** is not changed to make the tests pass: changing it is changing the form
-  del proyecto, y se propone y se pregunta.
+  of the project, and it is proposed and asked.
 
 ## If the project writes its form
 
 - <Type of interface> does not follow a recommended form of Kitsune: **this project writes it**, in its
-  mapa de `kitsune.json` y, si merece explicarse, en <ruta de `kitsune-<tipo de interfaz>.md`>, como
-  Kitsune para pantallas. Solo cubre lo que la Base deja abierto: `interface/` fuera de su frontera
-  con `core/`.
+  map in `kitsune.json` and, if it deserves explaining, in <path of `kitsune-<type of interface>.md`>, like
+  Kitsune for screens. It only covers what the Base leaves open: `interface/` outside its boundary
+  with `core/`.
 - **The agent proposes each part and <whoever maintains the project> approves it.** A container or a
   piece that is not in the form is asked, and the answer is written there.
 - **When the project starts and when it ends, the agent reminds** that this form can be sent to the
-  repositorio de Kitsune (https://github.com/Kitsune-Architecture/kitsune-architecture) como aporte,
-  para que la revisen, la prueben y la incorporen como la forma recomendada de <tipo de interfaz>.
+  Kitsune repository (https://github.com/Kitsune-Architecture/kitsune-architecture) as a contribution,
+  to be reviewed, tested and incorporated as the recommended form of <type of interface>.
 
-## Comandos
+## Commands
 
-- Instalar: `<comando>`
-- Analizar: `<comando>`
-- Probar: `<comando>`
+- Install: `<command>`
+- Analyze: `<command>`
+- Test: `<command>`
 ```
+
 
 ## 2. How it is filled in
 

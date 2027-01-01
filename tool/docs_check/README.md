@@ -6,13 +6,13 @@ fixed by hand again and again. CI runs them on every pull request.
 | Check | What it guarantees |
 |---|---|
 | `structure` | `site/content/` holds `es` and `en` with **the same files**; every page has a `title`; every translation has a `source_hash` |
-| `translations` | A translation is **up to date** with its Spanish source (`source_hash`), and has the same headings, code blocks and explicit ids |
+| `translations` | A translation is **up to date** with its Spanish source (`source_hash`), has the same headings, code blocks and explicit ids, and no line left in Spanish, nor a word in a tree, a template or a comment of the code |
 | `links` | Every relative link, image and anchor **exists** (anchors use GitHub's slugs, which the site uses too) |
 | `rules` | Each rule is defined **once** per version and language, with the id `r<n>` before its heading; no gaps in the numbering; every `R<n>` cited exists in the version the page follows |
 | `frozen` | A version marked `frozen` in `versions.yaml` **does not change**: its `MANIFEST.sha256` says so |
 | `versions` | `versions.yaml` is valid, its folders exist, and the READMEs name the current version |
 | `private` | Nothing private reaches the public docs, the READMEs or the site (`private.yaml`) |
-| `includes` | The code of the guides **is the example's, at its tag**, and their screenshots are the example's, byte for byte; the example implements the version `versions.yaml` says |
+| `includes` | The code of the guides **is the example's, at its tag**, with its comments in the language of the page, and their screenshots are the example's, byte for byte; the example implements the version `versions.yaml` says |
 
 ```sh
 cd tool/docs_check
@@ -43,3 +43,10 @@ environment variable `KITSUNE_EXAMPLES` names. CI clones it.
   file, or the lines between `// #region <name>` and `// #endregion <name>`,
   at the tag of the example. To follow a new version of the example, move its
   `tag` in `versions.yaml` and run it again.
+- **The comments of that code go in the language of the page.** The example
+  keeps its own (`language` in its `kitsune.json`); for a page in another one,
+  `site/comments/<language>/<example>.yaml` holds each comment with its
+  translation, and `docs_check:includes` writes the block with them. Only the
+  comments change, never the code. A comment that is new or changes in the
+  example makes the check fail until it is translated, and a translation no
+  page shows, until it is deleted.

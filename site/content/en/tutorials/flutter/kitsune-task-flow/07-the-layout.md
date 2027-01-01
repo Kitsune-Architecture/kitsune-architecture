@@ -26,16 +26,17 @@ The layout receives the active page and puts it next to its navigation: **a rail
 
 <!-- include kitsune_task_flow:lib/interface/layouts/home/home_layout.dart#layout -->
 ```dart
-/// Layout `home`: el marco que comparten sus páginas, la navegación.
+/// `home` layout: the frame its pages share, the navigation.
 ///
-/// Es un `ShellRoute` (`app/router/home/`): recibe la página activa ([child])
-/// y la pone junto a su navegación, un raíl en ancho y una barra en angosto.
-/// **La pestaña activa se deriva de la ruta**: no hay estado manual.
+/// It is a `ShellRoute` (`app/router/home/`): it receives the active page
+/// ([child]) and places it next to its navigation, a rail when wide and a bar
+/// when narrow. **The active tab is derived from the route**: there is no
+/// manual state.
 class HomeLayout extends StatelessWidget {
   /// Constructor.
   const HomeLayout({required this.child, super.key});
 
-  /// Página activa (la da el `ShellRoute`).
+  /// Active page (given by the `ShellRoute`).
   final Widget child;
 
   @override
@@ -44,7 +45,7 @@ class HomeLayout extends StatelessWidget {
     final selected = location.startsWith(AboutPageHome.path) ? 1 : 0;
     final wide = MediaQuery.sizeOf(context).width >= 720;
 
-    // Entre pantallas, por nombre: nunca `Navigator` para cambiar de ruta.
+    // Between screens, by name: never `Navigator` to change route.
     void select(int index) => context.goNamed(
       index == 1 ? AboutPageHome.name : ProjectsPageHome.name,
     );
@@ -89,10 +90,11 @@ import 'package:kitsune_task_flow/interface/layouts/layouts_interface.dart';
 
 part 'home_router_app.g.dart';
 
-/// Rutas del layout `home`: el shell y sus páginas hijas.
+/// Routes of the `home` layout: the shell and its child pages.
 List<RouteBase> get homeRouter => $appRoutes;
 
-/// Shell del layout `home`: envuelve sus páginas con la navegación del layout.
+/// Shell of the `home` layout: wraps its pages with the navigation of the
+/// layout.
 @TypedShellRoute<HomeShellRouteData>(
   routes: <TypedGoRoute<GoRouteData>>[
     TypedGoRoute<ProjectsRoute>(
@@ -114,7 +116,7 @@ class HomeShellRouteData extends ShellRouteData {
       HomeLayout(child: navigator);
 }
 
-/// Pestaña de proyectos.
+/// Projects tab.
 class ProjectsRoute extends GoRouteData with $ProjectsRoute {
   /// Constructor.
   const ProjectsRoute();
@@ -124,7 +126,7 @@ class ProjectsRoute extends GoRouteData with $ProjectsRoute {
       const ProjectsPageHome();
 }
 
-/// Pestaña "Acerca de".
+/// "About" tab.
 class AboutRoute extends GoRouteData with $AboutRoute {
   /// Constructor.
   const AboutRoute();
@@ -183,11 +185,12 @@ part 'container/settings_button_shared.dart';
 part 'container/theme_button_shared.dart';
 
 // #region component
-/// Un botón con su texto, que se anima al pulsarlo.
+/// A button with its text, which animates when pressed.
 ///
-/// **Es la cabeza de su carpeta**: lo que agrupa opciones (el tema, los ajustes
-/// y la animación) está en `container/`, como parte de este archivo. Quien lo
-/// usa importa solo este, y pasa solo lo que quiere cambiar.
+/// **It is the head of its folder**: what groups options (the theme, the
+/// settings and the animation) is in `container/`, as part of this file.
+/// Whoever uses it imports only this one, and passes only what they want to
+/// change.
 class ButtonComponentShared extends StatefulWidget {
   /// Constructor.
   const ButtonComponentShared({
@@ -199,19 +202,20 @@ class ButtonComponentShared extends StatefulWidget {
     super.key,
   });
 
-  /// Lo que dice, ya escrito.
+  /// What it says, already written.
   final String label;
 
-  /// Lo que pasa al pulsarlo. Si tarda, devuelve su `Future`.
+  /// What happens when it is pressed. If it takes time, it returns its
+  /// `Future`.
   final FutureOr<void> Function() onPressed;
 
-  /// Sus colores.
+  /// Its colours.
   final ThemeButtonShared theme;
 
-  /// Cómo se comporta.
+  /// How it behaves.
   final SettingsButtonShared settings;
 
-  /// Cómo se mueve al pulsarlo.
+  /// How it moves when pressed.
   final AnimationButtonShared animation;
 
   @override
@@ -222,7 +226,7 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     with SingleTickerProviderStateMixin {
   final WidgetStatesController _states = WidgetStatesController();
 
-  /// Cuánto está pulsado: 0, suelto; 1, hasta el fondo.
+  /// How pressed it is: 0, released; 1, all the way down.
   late final AnimationController _press = AnimationController(
     vsync: this,
     duration: widget.settings.duration,
@@ -250,8 +254,8 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     super.dispose();
   }
 
-  /// Sigue al dedo. Un toque rápido también se ve: la ida se termina antes de
-  /// empezar la vuelta.
+  /// It follows the finger. A quick tap is seen too: the way in finishes before
+  /// the way back starts.
   void _follow() {
     final pressed = _states.value.contains(WidgetState.pressed);
     if (pressed == _pressed) {
@@ -288,8 +292,8 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
 
   @override
   Widget build(BuildContext context) {
-    // Quien pide menos movimiento en su dispositivo no lo ve, elija lo que
-    // elija quien usa el botón.
+    // Whoever asks for less motion on their device does not see it, whatever
+    // the user of the button chooses.
     final animation = MediaQuery.disableAnimationsOf(context)
         ? const AnimationButtonShared.none()
         : widget.animation;
@@ -305,7 +309,7 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     );
   }
 
-  /// Lo que enseña mientras espera, con su texto para quien no lo ve.
+  /// What it shows while it waits, with its text for whoever does not see it.
   Widget _progress() => SizedBox.square(
     dimension: 18,
     child: CircularProgressIndicator(
@@ -322,34 +326,35 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
 
 <!-- include kitsune_task_flow:lib/interface/shared/components/button/container/animation_button_shared.dart#animation -->
 ```dart
-/// Cómo se mueve un [ButtonComponentShared] al pulsarlo.
+/// How a [ButtonComponentShared] moves when pressed.
 ///
-/// Es una clase cerrada: sus variantes son privadas, y fuera del componente
-/// solo se eligen, con sus constructores. **Una animación nueva es una variante
-/// más en este archivo**, y el botón no cambia.
+/// It is a closed class: its variants are private, and outside the component
+/// they are only chosen, with its constructors. **A new animation is one more
+/// variant in this file**, and the button does not change.
 sealed class AnimationButtonShared {
   const AnimationButtonShared._();
 
-  /// La de todos los botones que no eligen otra. **Cambiarla aquí la cambia en
-  /// toda la aplicación.**
+  /// The one of every button that does not choose another. **Changing it here
+  /// changes it in the whole application.**
   const factory AnimationButtonShared.standard() = _ScaleAnimationButtonShared;
 
-  /// Se encoge hasta [scale] veces su tamaño.
+  /// It shrinks to [scale] times its size.
   const factory AnimationButtonShared.scale({double scale}) =
       _ScaleAnimationButtonShared;
 
-  /// Se hunde [depth] píxeles, como una tecla.
+  /// It sinks [depth] pixels, like a key.
   const factory AnimationButtonShared.sink({double depth}) =
       _SinkAnimationButtonShared;
 
-  /// Se atenúa hasta [opacity].
+  /// It fades to [opacity].
   const factory AnimationButtonShared.fade({double opacity}) =
       _FadeAnimationButtonShared;
 
-  /// No se mueve.
+  /// It does not move.
   const factory AnimationButtonShared.none() = _NoneAnimationButtonShared;
 
-  /// [child] con esta animación, según lo pulsado que esté: [press] va de 0 a 1.
+  /// [child] with this animation, according to how pressed it is: [press] goes
+  /// from 0 to 1.
   Widget _around(Animation<double> press, Widget child);
 }
 
@@ -405,13 +410,13 @@ final class _NoneAnimationButtonShared extends AnimationButtonShared {
 
 <!-- include kitsune_task_flow:lib/interface/shared/components/button/container/theme_button_shared.dart#theme -->
 ```dart
-/// Los colores de un [ButtonComponentShared], por lo que pesa en su pantalla.
-/// Salen del tema de la aplicación: aquí solo se dice cuáles.
+/// The colours of a [ButtonComponentShared], by its weight on its screen. They
+/// come from the theme of the application: here it is only said which ones.
 final class ThemeButtonShared {
-  /// La acción principal: el fondo, con el color de la aplicación.
+  /// The main action: the background, with the colour of the application.
   const ThemeButtonShared.filled() : _quiet = false;
 
-  /// La acción que acompaña a otra: sin fondo.
+  /// The action that goes with another: no background.
   const ThemeButtonShared.quiet() : _quiet = true;
 
   final bool _quiet;
@@ -425,7 +430,7 @@ final class ThemeButtonShared {
 
 <!-- include kitsune_task_flow:lib/interface/shared/components/button/container/settings_button_shared.dart#settings -->
 ```dart
-/// Cómo se comporta un [ButtonComponentShared].
+/// How a [ButtonComponentShared] behaves.
 final class SettingsButtonShared {
   /// Constructor.
   const SettingsButtonShared({
@@ -433,11 +438,12 @@ final class SettingsButtonShared {
     this.duration = const Duration(milliseconds: 120),
   });
 
-  /// Si espera a que termine lo que hace: mientras tanto enseña el progreso y no
-  /// se puede volver a pulsar.
+  /// Whether it waits for what it does to finish: meanwhile it shows the
+  /// progress and cannot be pressed again.
   final bool waits;
 
-  /// Cuánto tarda la animación en la ida, y otro tanto en la vuelta.
+  /// How long the animation takes on the way in, and as long again on the way
+  /// back.
   final Duration duration;
 }
 ```

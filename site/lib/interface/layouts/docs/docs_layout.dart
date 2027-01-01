@@ -1,12 +1,14 @@
 /// The one frame of the site: the document with its head, the top bar with
-/// the search box, the version and the language, and the body where its
+/// the search box, the version, the language and the theme, and the body where its
 /// pages go. Composite barrel of the layout (R10).
 library;
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 import 'package:kitsune_site/configs/configs.dart';
 import 'package:kitsune_site/core/core.dart';
+import 'package:kitsune_site/interface/layouts/docs/logic/logic_docs.dart';
 import 'package:kitsune_site/interface/layouts/docs/views/views_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
@@ -98,6 +100,9 @@ class DocsLayout extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final t = texts[lang]!;
+    final chosen = context
+        .read(themeLogicDocsProvider.notifier)
+        .beforeLoading();
     return Document(
       title: title == 'Kitsune Architecture'
           ? title
@@ -121,6 +126,14 @@ class DocsLayout extends StatelessComponent {
               href: site.url(site.otherLanguageRoute(lang, path, other)),
               attributes: {'hreflang': other},
             ),
+        // The theme the reader chose, before anything is drawn: without it,
+        // each page would show the one of the system for an instant.
+        if (chosen != null)
+          script(
+            content:
+                'try{document.documentElement.dataset.theme='
+                '$chosen||"${ThemeDataRule.system.name}"}catch(e){}',
+          ),
         // The pieces that respond to the reader, with the base in front:
         // Jaspr would write it from the root.
         script(src: site.url('main.client.dart.js'), defer: true),

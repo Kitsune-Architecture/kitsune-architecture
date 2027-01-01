@@ -4,31 +4,31 @@
   "images": [
     {
       "file": "projects_wide.png",
-      "caption": "La lista de proyectos, en ancho"
+      "caption": "The list of projects, when wide"
     },
     {
       "file": "projects_narrow.png",
-      "caption": "La lista de proyectos, en angosto"
+      "caption": "The list of projects, when narrow"
     },
     {
       "file": "projects_empty.png",
-      "caption": "Sin proyectos: un componente"
+      "caption": "No projects: a component"
     },
     {
       "file": "new_project.png",
-      "caption": "El diálogo de shared/ que pide el nombre"
+      "caption": "The dialog of shared/ that asks for the name"
     },
     {
       "file": "name_taken.png",
-      "caption": "El fallo con clave, dicho por la interfaz"
+      "caption": "The failure with a key, told by the interface"
     },
     {
       "file": "project_detail.png",
-      "caption": "El detalle: dos vistas, dos lógicas"
+      "caption": "The detail: two views, two logics"
     },
     {
       "file": "about.png",
-      "caption": "La página «Acerca de»"
+      "caption": "The \"About\" page"
     }
   ]
 }

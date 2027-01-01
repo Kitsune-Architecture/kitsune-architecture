@@ -225,7 +225,7 @@ void main() {
       final found = [
         for (final f in files.where(isClient))
           for (final m in RegExp(
-            r'final\s+([\w<>?, ]*DataRule\w*)',
+            r'final\s+(?!\w+\s+in\s)([\w<>?, ]*DataRule\w*)',
           ).allMatches(f.code))
             '${f.path} · ${m[1]}',
       ];

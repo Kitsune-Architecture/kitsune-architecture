@@ -7,6 +7,7 @@ library;
 export 'src/agent.dart';
 export 'src/archive.dart';
 export 'src/checks.dart';
+export 'src/comments.dart';
 export 'src/includes.dart';
 export 'src/markdown.dart';
 export 'src/repo.dart';

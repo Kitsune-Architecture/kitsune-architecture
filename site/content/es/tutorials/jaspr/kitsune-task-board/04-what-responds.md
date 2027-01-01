@@ -24,8 +24,8 @@ Los parámetros de una pieza `@client` **se escriben en el HTML al generar y se 
 <!-- include kitsune_task_board:lib/interface/layouts/board/pages/project/views/tasks/tasks_view_project_board.dart#item -->
 ```dart
 /// Una tarea como la recibe lo que se hidrata: **un tipo de `interface/`**,
-/// con su `@encoder` y su `@decoder`, y nunca el data rule (Kitsune para
-/// Jaspr, *Qué se hidrata*).
+/// con su `@encoder` y su `@decoder`, y nunca el data rule (Jaspr y
+/// Dart, *Qué se hidrata*).
 class ItemTasksProjectBoard {
   const ItemTasksProjectBoard({
     required this.title,

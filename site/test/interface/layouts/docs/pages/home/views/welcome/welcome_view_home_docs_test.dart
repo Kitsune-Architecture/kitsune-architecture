@@ -32,7 +32,8 @@ Future<void> main() async {
       expect(shape('en'), shape('es'));
       for (final lang in site.languages) {
         final h = html(lang);
-        expect(RegExp('role="tab"').allMatches(h), hasLength(5));
+        // The forms of a project: an app, a server and a terminal.
+        expect(RegExp('role="tab"').allMatches(h), hasLength(3));
         // The journey: thirteen steps, and a button for each part and the
         // overview.
         String inside(String part, String end) {

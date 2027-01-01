@@ -141,6 +141,12 @@ final class ExtensionRouterApp implements PageExtension {
     if (n.tag == 'img' && attrs['src'] != null) {
       attrs['src'] = site.resolveLink(lang, path, attrs['src']!);
       attrs['loading'] ??= 'lazy';
+      // The parser gives the description escaped, and Jaspr escapes it again.
+      attrs['alt'] = (attrs['alt'] ?? '')
+          .replaceAll('&quot;', '"')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&amp;', '&');
     }
     // `> [!NOTE]` and the others: the title in the page's language.
     if (n.tag == 'div' &&

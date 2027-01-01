@@ -37,7 +37,7 @@ import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('el proyecto sigue Kitsune Architecture', () {
+  test('the project follows Kitsune Architecture', () {
     expect(runCommand(['.'], rules: baseRules, tool: 'kitsune_check_dart'), 0);
   });
 }
@@ -49,8 +49,8 @@ Entre lo que comprueba hay una regla que en Jaspr importa más que en otras tecn
 
 <!-- include kitsune_task_board:test/architecture/architecture_test.dart#names -->
 ```dart
-test('una pieza @client, por los nombres que usa, nunca llega a una '
-    'pieza de la generación (R14)', () {
+test('a @client piece, by the names it uses, never reaches a '
+    'piece of the generation (R14)', () {
   // Todo compila en los dos entornos; lo que separa los entornos es
   // quién instancia. Se siguen los nombres, no los imports.
   final declared = _declarations(files);
@@ -100,7 +100,7 @@ Las demás del proyecto:
 <!-- include kitsune_task_board:test/core/uses/services/board_services_use_test.dart#tasks -->
 ```dart
   group('TasksServiceUse', () {
-    test('lee las tareas, numeradas desde 1', () async {
+    test('reads the tasks, numbered from 1', () async {
       write('web', '''
 name: Web
 tasks:
@@ -116,7 +116,7 @@ tasks:
       expect(tasks.first.projectId, 'web');
     });
 
-    test('un estado desconocido es una validación', () async {
+    test('an unknown status is a validation', () async {
       write(
         'web',
         'name: Web\ntasks:\n  - title: Portada\n    status: hecho\n',
@@ -126,7 +126,7 @@ tasks:
       expect(failure.key, KeyTasksDataRule.statusUnknown);
     });
 
-    test('un proyecto que no existe no se encuentra', () async {
+    test('a project that does not exist is not found', () async {
       final response = await TasksServiceUse().byProject('nada');
       expect(
         (response as FailureResponseRule).failure,
@@ -134,7 +134,7 @@ tasks:
       );
     });
 
-    test('un archivo que no es YAML es un fallo de infraestructura', () async {
+    test('a file that is not YAML is an infrastructure failure', () async {
       write('web', 'name: [sin cerrar\n');
       final response = await TasksServiceUse().byProject('web');
       expect(

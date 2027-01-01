@@ -1,5 +1,5 @@
 ---
-source_hash: 5157973569b16ac7c86259ac266e6e2ba45572873627df97d1d60458f89f9a16
+source_hash: 4b9611e60b8f77b5c7ad6e7caf2b2378c2ccd73dcea21163f7e69128cbcfbbea
 title: "Stage 1 · The brain: core/"
 version: "1.0"
 spec: "3.0"
@@ -26,7 +26,7 @@ core/
 │   └── adapters/      From the origin to the data rule
 └── infra/
     ├── database/      Drift
-    ├── files/         Los archivos de las copias (etapa 5)
+    ├── files/         The files of the backups (stage 5)
     └── console/       The log of failures
 ```
 
@@ -36,19 +36,19 @@ The first thing is to decide **what a project is**. In Kitsune, the clean model 
 
 <!-- include kitsune_task_flow:lib/core/rules/data/projects/container/projects_data_rule.dart -->
 ```dart
-/// Modelo de dominio limpio de un proyecto (Data Rule).
+/// Clean domain model of a project (Data Rule).
 ///
-/// Dominio `projects` de la Estructura `data/`. Vive en `container/` junto a los
-/// códigos de sus fallos. Constructor privado, factory semántica y
-/// `copyWith`. Sin lógica de negocio, sin acceso a `infra/`, sin frameworks.
+/// Domain `projects` of the structure `data/`. It lives in `container/` next to
+/// the codes of its failures. Private constructor, semantic factory and
+/// `copyWith`. No business logic, no access to `infra/`, no frameworks.
 class ProjectsDataRule {
-  /// Identificador.
+  /// Identifier.
   final int id;
 
-  /// Nombre del proyecto.
+  /// Name of the project.
   final String name;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
 
   const ProjectsDataRule._({
@@ -57,14 +57,14 @@ class ProjectsDataRule {
     required this.createdAt,
   });
 
-  /// Construye un `ProjectsDataRule` a partir de sus partes ya transformadas.
+  /// Builds a `ProjectsDataRule` from its parts, already transformed.
   factory ProjectsDataRule.fromParts({
     required int id,
     required String name,
     required DateTime createdAt,
   }) => ProjectsDataRule._(id: id, name: name, createdAt: createdAt);
 
-  /// Copia con cambios.
+  /// Copy with changes.
   ProjectsDataRule copyWith({int? id, String? name, DateTime? createdAt}) =>
       ProjectsDataRule._(
         id: id ?? this.id,
@@ -82,32 +82,32 @@ Each operation (creating, deleting) has to be able to say two things: **it went 
 
 <!-- include kitsune_task_flow:lib/core/rules/responses/responses_rules.dart#response -->
 ```dart
-/// Tipo algebraico de respuesta del sistema. Es el único tipo de retorno de
-/// todo `Service Use`: se resuelve siempre con `.resolve()`.
+/// Algebraic type of the system's response. It is the only return type of every
+/// `Service Use`: it is always resolved with `.resolve()`.
 sealed class ResponseRule<T> {
-  /// Constructor base.
+  /// Base constructor.
   const ResponseRule();
 
-  /// `true` si la operación fue exitosa.
+  /// `true` if the operation succeeded.
   bool get isSuccess;
 
-  /// `true` si la operación falló.
+  /// `true` if the operation failed.
   bool get isFailure => !isSuccess;
 
-  /// Resuelve la respuesta por sus dos ramas. Única forma autorizada de
-  /// consumir un `ResponseRule<T>` (no se usa pattern matching nativo).
+  /// Resolves the response through its two branches. The only authorized way to
+  /// consume a `ResponseRule<T>` (native pattern matching is not used).
   R resolve<R>({
     required R Function(T data, String? message) onSuccess,
     required R Function(FailuresResponseRule failure) onFailure,
   });
 
-  /// Pide la operación siguiente **solo si esta salió bien**; si no, su fallo
-  /// pasa tal cual y la siguiente no se llama.
+  /// Asks for the next operation **only if this one went well**; otherwise its
+  /// failure passes through as it is and the next one is not called.
   Future<ResponseRule<R>> andThen<R>(
     Future<ResponseRule<R>> Function(T data) next,
   );
 
-  /// La misma respuesta con otro dato; un fallo queda igual.
+  /// The same response with other data; a failure stays the same.
   ResponseRule<R> map<R>(R Function(T data) convert);
 }
 ```
@@ -118,13 +118,14 @@ When an operation returns nothing, like deleting, the response carries **`Unit`*
 
 <!-- include kitsune_task_flow:lib/core/rules/responses/responses_rules.dart#unit -->
 ```dart
-/// Tipo centinela sin payload. Se usa como `ResponseRule<Unit>` en operaciones
-/// que no retornan datos (eliminar, actualizar sin retorno). Reemplaza a `void`.
+/// Sentinel type with no payload. It is used as `ResponseRule<Unit>` in
+/// operations that return no data (deleting, updating with no return). It
+/// replaces `void`.
 final class Unit {
   const Unit._();
 }
 
-/// Instancia única de [Unit].
+/// Single instance of [Unit].
 const unit = Unit._();
 ```
 
@@ -138,35 +139,37 @@ A failure is not a text: **it has a type** that says what kind of problem it is.
 
 <!-- include kitsune_task_flow:lib/core/rules/responses/failures/failures_responses_rules.dart#taxonomy -->
 ```dart
-/// Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
+/// Base of the taxonomy of failures. Sealed to allow exhaustive resolution.
 ///
-/// **Un fallo no lleva frases para personas** (§5.3): `core/` decide **por qué**
-/// falló, y la interfaz decide **cómo decirlo**. La clave entra por un
-/// constructor con nombre (`.keyed`) porque Dart no deja mezclar parámetros
-/// opcionales posicionales con nombrados, y el mensaje de la 2.0 era posicional.
+/// **A failure carries no sentences for people** (§5.3): `core/` decides
+/// **why** it failed, and the interface decides **how to say it**. The key
+/// comes in through a named constructor (`.keyed`) because Dart does not allow
+/// mixing optional positional parameters with named ones, and the message of
+/// 2.0 was positional.
 sealed class FailuresResponseRule {
-  /// Un fallo que solo dice su tipo, o la forma de la 2.0 con su [message].
+  /// A failure that only says its type, or the 2.0 form with its [message].
   const FailuresResponseRule([this.message = '']) : key = null;
 
-  /// Un fallo con **el código de su dominio**, que dice por qué ocurrió.
+  /// A failure with **the code of its domain**, which says why it happened.
   const FailuresResponseRule.keyed(
     KeyFailuresResponseRule this.key, [
     this.message = '',
   ]);
 
-  /// Para un tipo refinado (§4.3), cuyos campos ya dicen por qué: la [key]
-  /// dice en qué operación de su dominio ocurrió.
+  /// For a refined type (§4.3), whose fields already say why: the [key] says in
+  /// which operation of its domain it happened.
   const FailuresResponseRule._refined(this.key) : message = '';
 
-  /// **Técnico, para el registro; nunca se muestra.** Vacío, salvo que le añada
-  /// algo al registro, que ya guarda la excepción.
+  /// **Technical, for the log; never shown.** Empty, unless it adds something
+  /// to the log, which already keeps the exception.
   final String message;
 
-  /// El código del dominio que dice por qué falló, o `null` si basta el tipo.
+  /// The code of the domain that says why it failed, or `null` if the type is
+  /// enough.
   final KeyFailuresResponseRule? key;
 
-  /// Técnico, para el registro: el tipo, la clave y el mensaje. Nunca una frase
-  /// para una persona.
+  /// Technical, for the log: the type, the key and the message. Never a
+  /// sentence for a person.
   @override
   String toString() => [
     '$runtimeType',
@@ -184,26 +187,26 @@ The five types live in `container/`, bound with `part` and `part of`: Dart requi
 ```dart
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 
-/// **Por qué falló una operación del dominio de proyectos** (§5.3).
+/// **Why an operation of the domain of projects failed** (§5.3).
 ///
-/// Es la clave de un fallo cuando lo único que cambia es la frase: la interfaz
-/// la resuelve con un `switch` exhaustivo, así que un código nuevo sin su frase
-/// no compila. **No es una frase**: lo que se le dice a la persona lo decide la
-/// interfaz.
+/// It is the key of a failure when the only thing that changes is the sentence:
+/// the interface resolves it with an exhaustive `switch`, so a new code without
+/// its sentence does not compile. **It is not a sentence**: what the person is
+/// told is decided by the interface.
 enum KeyProjectsDataRule implements KeyFailuresResponseRule {
-  /// No existe un proyecto con ese id.
+  /// There is no project with that id.
   notFound,
 
-  /// El nombre está vacío después de quitarle los espacios.
+  /// The name is empty once its spaces are removed.
   nameEmpty,
 
-  /// El nombre supera el largo máximo.
+  /// The name exceeds the maximum length.
   nameTooLong,
 
-  /// Ya existe un proyecto con ese nombre.
+  /// There is already a project with that name.
   nameTaken,
 
-  /// La copia de seguridad es de otro proyecto.
+  /// The backup belongs to another project.
   wrongBackup,
 }
 ```
@@ -214,13 +217,13 @@ enum KeyProjectsDataRule implements KeyFailuresResponseRule {
 ```dart
 part of '../failures_responses_rules.dart';
 
-/// Fallo: un texto supera su largo máximo.
+/// Failure: a text exceeds its maximum length.
 ///
-/// **Es una validación, no un sexto tipo** (§4.3): refina
-/// [ValidationFailuresResponseRule], así que quien resuelve por los cinco tipos
-/// lo sigue viendo como una validación, y quien necesita más lo distingue por
-/// su tipo. **Lleva el dato, no la frase**: el [limit] con que la interfaz
-/// escribe la suya, y una [key] que dice qué texto era.
+/// **It is a validation, not a sixth type** (§4.3): it refines
+/// [ValidationFailuresResponseRule], so whoever resolves by the five types
+/// still sees it as a validation, and whoever needs more tells it apart by its
+/// type. **It carries the data, not the sentence**: the [limit] the interface
+/// writes its own with, and a [key] that says which text it was.
 final class TooLongValidationFailuresResponseRule
     extends ValidationFailuresResponseRule {
   /// Constructor.
@@ -229,7 +232,7 @@ final class TooLongValidationFailuresResponseRule
     required this.limit,
   }) : super._refined();
 
-  /// El largo máximo, en caracteres.
+  /// The maximum length, in characters.
   final int limit;
 }
 ```
@@ -244,27 +247,26 @@ final class TooLongValidationFailuresResponseRule
 ```dart
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 
-/// Las reglas de negocio puras del dominio de proyectos (R41).
+/// The pure business rules of the domain of projects (R41).
 ///
-/// Sin estado, sin `infra/` y sin la respuesta universal: recibe valores
-/// simples y devuelve valores simples y data rules de su dominio. Solo la
-/// consulta el service use (R42), que decide qué respuesta sale de lo que la
-/// policy calculó.
+/// No state, no `infra/` and no universal response: it receives simple values
+/// and returns simple values and data rules of its domain. Only the service use
+/// consults it (R42), and decides which response comes out of what the policy
+/// worked out.
 abstract final class ProjectsPolicyRule {
-  /// Largo máximo del nombre de un proyecto.
+  /// Maximum length of the name of a project.
   ///
-  /// La tabla también lo limita, pero allí un nombre largo sería un fallo de
-  /// infraestructura. Decidirlo aquí lo convierte en una validación con su
-  /// propia clave.
+  /// The table limits it too, but there a long name would be an infrastructure
+  /// failure. Deciding it here makes it a validation with its own key.
   static const int nameMaxLength = 120;
 
-  /// El nombre tal como se guarda: sin espacios alrededor.
+  /// The name as it is kept: no spaces around it.
   static String normalizedName(String name) => name.trim();
 
-  /// Por qué un nombre ya normalizado no se puede usar, o `null` si se puede.
+  /// Why an already normalized name cannot be used, or `null` if it can.
   ///
-  /// Devuelve **la clave**, nunca una frase: lo que se le dice a la persona lo
-  /// decide la interfaz (§5.3).
+  /// It returns **the key**, never a sentence: what the person is told is
+  /// decided by the interface (§5.3).
   static KeyProjectsDataRule? nameProblem(String name) {
     if (name.isEmpty) {
       return KeyProjectsDataRule.nameEmpty;
@@ -275,7 +277,7 @@ abstract final class ProjectsPolicyRule {
     return null;
   }
 
-  /// Si la copia es la de este proyecto.
+  /// Whether the backup is the one of this project.
   static bool isBackupOf(int id, {required int copied}) => copied == id;
 }
 ```
@@ -293,7 +295,8 @@ Creating a project is **asking the policy for its verdict and deciding which res
 @override
 Future<ResponseRule<ProjectsDataRule>> create(String name) =>
     _boundary(() async {
-      // La regla la decide la policy; el service decide qué respuesta sale.
+      // The policy decides the rule; the service decides which response comes
+      // out.
       final normalized = ProjectsPolicyRule.normalizedName(name);
       final invalid = switch (ProjectsPolicyRule.nameProblem(normalized)) {
         null => null,
@@ -323,8 +326,8 @@ Future<ResponseRule<ProjectsDataRule>> create(String name) =>
 
 <!-- include kitsune_task_flow:lib/core/uses/services/projects/projects_service_use.dart#boundary -->
 ```dart
-/// La frontera de error, en un solo sitio (§5.3): lo capturado se registra y
-/// **no viaja** en el fallo.
+/// The error boundary, in a single place (§5.3): what is caught is logged and
+/// **does not travel** in the failure.
 Future<ResponseRule<T>> _boundary<T>(
   Future<ResponseRule<T>> Function() operation,
 ) async {

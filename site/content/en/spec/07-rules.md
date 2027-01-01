@@ -58,11 +58,11 @@ Quick reference:
 
 | What | Examples | Rules |
 |---|---|---|
-| **`Forma fija`** | `configs/ core/ interface/ · rules/ uses/ infra/ · services/ data/ … · injections/` | `Se nombra igual en todo proyecto. No se cambia (R1).` |
-| **`Contenedor con nombre`** | `tasks/ · reader/ · layouts/ · home/ · views/` | `Siempre con barril. Un archivo propio, o su container/ (R4).` |
-| **`Dominio`** | `tasks/ · auth/ · payments/` | `Lo que agrupa: en rules/ y uses/, un concepto del negocio; en infra/ y configs/, lo que agrupa (R2).` |
-| **`Genérico`** | `container/` | `Solo con dos o más archivos reales. Nunca tiene barril propio.` |
-| **`Archivos`** | `tasks_service_rule.dart` | `Uno solo, en su contenedor con nombre; dos o más, en su container/.` |
+| **`Fixed form`** | `configs/ core/ interface/ · rules/ uses/ infra/ · services/ data/ … · injections/` | `Named the same in every project. It does not change (R1).` |
+| **`Named container`** | `tasks/ · reader/ · layouts/ · home/ · views/` | `Always with a barrel. A file of its own, or its container/ (R4).` |
+| **`Domain`** | `tasks/ · auth/ · payments/` | `What it groups: in rules/ and uses/, a concept of the business; in infra/ and configs/, what it groups (R2).` |
+| **`Generic`** | `container/` | `Only with two or more real files. It never has a barrel of its own.` |
+| **`Files`** | `tasks_service_rule.dart` | `Only one, in its named container; two or more, in its container/.` |
 
 ## 7.2 Barrel files
 

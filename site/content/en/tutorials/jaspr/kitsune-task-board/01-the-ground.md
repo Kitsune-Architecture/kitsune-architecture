@@ -1,5 +1,5 @@
 ---
-source_hash: bbeb7f64fee3d23a4bc9e4bfe07c9e8e9a6534158ae3812dfd33f34611d8d0b7
+source_hash: f86d8d84a2e66ca0b1d49d4ebc99cfa4f5083872a164f0becb8cded75e51e497
 title: "Stage 0 · The ground"
 version: "1.0"
 spec: "3.0"
@@ -17,11 +17,11 @@ A static Jaspr site is declared with `mode: static`: while building, **each rout
 <!-- include kitsune_task_board:pubspec.yaml -->
 ```yaml
 name: kitsune_task_board
-description: "Ejemplo de Kitsune Architecture 3.0 y Kitsune para pantallas 1.0 en Jaspr: un tablero público de proyectos y tareas, generado como sitio estático."
+description: "Example of Kitsune Architecture 3.0 and Kitsune for screens 1.0 in Jaspr: a public board of projects and tasks, generated as a static site."
 publish_to: none
 version: 1.0.0
 
-# Las versiones están fijadas: las mismas que el sitio de Kitsune.
+# The versions are pinned: the same as Kitsune's site.
 environment:
   sdk: ">=3.13.0 <3.14.0"
 
@@ -37,9 +37,9 @@ dev_dependencies:
   build_runner: 2.15.1
   build_web_compilers: 4.8.5
   jaspr_builder: 0.23.4
-  # Comprueba la Base de Kitsune (§8.4): la corre una prueba de
-  # test/architecture/. En local, por su carpeta; después, desde el
-  # repositorio de la organización y, al final, desde pub.dev.
+  # Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
+  # Locally, by its folder; later, from the repository of the organization and,
+  # in the end, from pub.dev.
   kitsune_check_dart:
     path: ../../kitsune_check_dart/packages/kitsune_check_dart
   lints: 6.1.0
@@ -76,9 +76,9 @@ The Base admits, next to the startup file, the files the framework requires at t
 
 <!-- include kitsune_task_board:lib/main.server.dart -->
 ```dart
-/// El archivo de arranque de la generación: lee el tablero por `core/` y genera
-/// una página por ruta. `tool/after_build.dart` añade lo que no es una
-/// página: el índice de búsqueda.
+/// The startup file of the generation: it reads the board through `core/` and
+/// generates one page per route. `tool/after_build.dart` adds what is not a
+/// page: the search index.
 library;
 
 import 'package:jaspr/server.dart';
@@ -90,9 +90,9 @@ import 'main.server.options.dart';
 Future<void> main() async {
   final options = defaultServerOptions;
   Jaspr.initializeApp(
-    // Sin `clientId`: Jaspr añadiría el script del navegador desde la raíz
-    // del dominio, y el sitio puede servirse bajo una base (GitHub Pages).
-    // La aplicación lo declara con la base delante.
+    // No `clientId`: Jaspr would add the browser script from the root of the
+    // domain, and the site may be served under a base (GitHub Pages). The
+    // application declares it with the base in front.
     options: ServerOptions(
       clients: options.clients,
       stylesId: options.stylesId,
@@ -107,9 +107,9 @@ Future<void> main() async {
 
 <!-- include kitsune_task_board:lib/main.client.dart -->
 ```dart
-/// El archivo de arranque del navegador: las piezas que responden (`@client`),
-/// todas bajo un mismo `ProviderScope`, para que el estado que cruza piezas
-/// se comparta aunque cada una se hidrate por separado.
+/// The startup file of the browser: the pieces that respond (`@client`), all
+/// under the same `ProviderScope`, so that the state that crosses pieces is
+/// shared even though each one is hydrated separately.
 library;
 
 import 'package:jaspr/client.dart';
@@ -163,23 +163,24 @@ tasks:
 
 <!-- include kitsune_task_board:lib/configs/environments/board/board_environment_config.dart -->
 ```dart
-/// Desde dónde se compila el tablero y bajo qué ruta se publica.
+/// Where the board is built from and under which path it is published.
 ///
-/// Lee el entorno de la generación (§4.2) con lo que da el lenguaje, sin
-/// importar nada: la carpeta de trabajo, de `Uri.base`, y la ruta, de una
-/// definición de compilación (`jaspr build --dart-define=BOARD_BASE=…`). El
-/// navegador recibe la ruta como un parámetro de lo que se hidrata.
+/// It reads the environment of the generation (§4.2) with what the language
+/// gives, without importing anything: the working folder, from `Uri.base`, and
+/// the path, from a compilation definition (`jaspr build
+/// --dart-define=BOARD_BASE=…`). The browser receives the path as a parameter
+/// of what is hydrated.
 abstract final class BoardEnvironmentConfig {
-  /// La raíz del paquete: `jaspr build` corre desde ella.
+  /// The root of the package: `jaspr build` runs from it.
   static String get root => Uri.base.toFilePath();
 
-  /// La ruta bajo la que se sirve el sitio, que empieza y termina en `/`:
-  /// `/` en local, `/kitsune_task_board/` en GitHub Pages. La da la
-  /// definición `BOARD_BASE`.
+  /// The path the site is served under, which starts and ends in `/`: `/`
+  /// locally, `/kitsune_task_board/` on GitHub Pages. The definition
+  /// `BOARD_BASE` gives it.
   static String get base =>
       normalizedBase(const String.fromEnvironment('BOARD_BASE'));
 
-  /// [base] con una `/` al principio y otra al final.
+  /// [base] with a `/` at the start and another at the end.
   static String normalizedBase(String base) {
     var b = base;
     if (!b.startsWith('/')) b = '/$b';

@@ -1,9 +1,10 @@
 /// The welcome page of each language (`/es/`, `/en/`): what Kitsune is,
-/// told without the technical words of the specification, with three
-/// pieces that move by themselves in the browser: the board, the levels and
-/// the journey. Without the browser's code everything is still there and
-/// readable: the board is tidy, the levels are a list and the journey is
-/// the whole map and a numbered list.
+/// told without the technical words of the specification. The drawing of the
+/// hero moves with its styles alone, and three pieces move by themselves in
+/// the browser: the board, the forms of a project and the journey. Without
+/// the browser's code everything is still there and readable: the board is
+/// tidy, the forms are told in order and the journey is the whole map and a
+/// numbered list.
 ///
 /// The links are built from the routes of the site, so `check_links` sees
 /// them like any other.
@@ -12,9 +13,9 @@ library;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_site/configs/configs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/components/components_home_docs.dart';
 import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/board_welcome_view_home_docs.dart';
-import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/levels_welcome_view_home_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/boxes_welcome_view_home_docs.dart';
+import 'package:kitsune_site/interface/layouts/docs/pages/home/views/welcome/container/forms_welcome_view_home_docs.dart';
 import 'package:kitsune_site/interface/shared/shared_interface.dart';
 
 /// What Kitsune is, told without the technical words of the spec.
@@ -37,7 +38,14 @@ class WelcomeViewHomeDocs extends StatelessComponent {
     final t = _texts[lang]!;
     final journey = journeyMapTexts[lang]!;
     return div(classes: 'welcome-view-home-docs', [
-      _heroSubView(t),
+      section(classes: 'welcome-view-home-docs__hero', [
+        _heroSubView(t),
+        div(
+          classes: 'welcome-view-home-docs__art',
+          attributes: {'aria-hidden': 'true'},
+          [BoxesWelcomeViewHomeDocs(logo: site.url('logo-192.png'))],
+        ),
+      ]),
       section(id: 'w-problem', classes: 'welcome-view-home-docs__section', [
         _copySubView(t.messTitle, t.messText),
         BoardWelcomeViewHomeDocs(
@@ -51,24 +59,31 @@ class WelcomeViewHomeDocs extends StatelessComponent {
               ColumnBoardWelcomeHomeDocs(
                 id: c.id,
                 name: c.name,
-                chips: c.chips,
+                boxes: [
+                  for (final b in c.boxes)
+                    BoxBoardWelcomeHomeDocs(folder: b.folder, chips: b.chips),
+                ],
               ),
           ],
         ),
       ]),
       section(id: 'w-how', classes: 'welcome-view-home-docs__section', [
-        _copySubView(t.levelsTitle, t.levelsText),
-        LevelsWelcomeViewHomeDocs(
-          title: t.levelsTitle,
-          levels: [
-            for (final l in t.levels)
-              LevelWelcomeHomeDocs(
-                name: l.name,
-                text: l.text,
-                example: l.example,
+        _copySubView(t.formsTitle, t.formsText),
+        FormsWelcomeViewHomeDocs(
+          title: t.formsToggle,
+          forms: [
+            for (final f in t.forms)
+              FormWelcomeHomeDocs(
+                name: f.name,
+                folders: f.folders,
+                text: f.text,
               ),
           ],
-          door: t.door,
+          fixedTitle: t.fixedTitle,
+          fixedText: t.fixedText,
+          teamTitle: t.teamTitle,
+          teamText: t.teamText,
+          rules: t.rules,
         ),
       ]),
       // One map with a camera. From afar it shows the three parts of a
@@ -88,37 +103,23 @@ class WelcomeViewHomeDocs extends StatelessComponent {
         p([RichComponentShared(text)]),
       ]);
 
-  Component _heroSubView(
-    _Texts t,
-  ) => section(classes: 'welcome-view-home-docs__hero', [
-    div([
-      p(classes: 'welcome-view-home-docs__eyebrow', [
-        .text('Kitsune Architecture · ${t.version} ${site.current.version}'),
-      ]),
-      h1([
-        .text(t.title1),
-        span([.text(t.title2)]),
-      ]),
-      p(classes: 'welcome-view-home-docs__lead', [RichComponentShared(t.lead)]),
-      div(classes: 'welcome-view-home-docs__actions', [
-        ButtonComponentShared(
-          href: '#w-how',
-          main: true,
-          children: [.text(t.ctaHow)],
-        ),
-        ButtonComponentShared(href: _spec, children: [.text(t.ctaSpec)]),
-      ]),
+  Component _heroSubView(_Texts t) => div([
+    p(classes: 'welcome-view-home-docs__eyebrow', [
+      .text('Kitsune Architecture · ${t.version} ${site.current.version}'),
     ]),
-    div(
-      classes: 'welcome-view-home-docs__art',
-      attributes: {'aria-hidden': 'true'},
-      [
-        NestComponentHomeDocs(
-          labels: [for (final l in t.levels) l.folder],
-          logo: site.url('logo-192.png'),
-        ),
-      ],
-    ),
+    h1([
+      .text(t.title1),
+      span([.text(t.title2)]),
+    ]),
+    p(classes: 'welcome-view-home-docs__lead', [RichComponentShared(t.lead)]),
+    div(classes: 'welcome-view-home-docs__actions', [
+      ButtonComponentShared(
+        href: '#w-how',
+        main: true,
+        children: [.text(t.ctaHow)],
+      ),
+      ButtonComponentShared(href: _spec, children: [.text(t.ctaSpec)]),
+    ]),
   ]);
 
   Component _whySubView(_Texts t) =>
@@ -251,30 +252,6 @@ class WelcomeViewHomeDocs extends StatelessComponent {
     css(
       '.welcome-view-home-docs__actions',
     ).styles(raw: {'display': 'flex', 'flex-wrap': 'wrap', 'gap': '0.75rem'}),
-    // The hero builds its boxes one inside another, keeps them a while, and
-    // starts again; a pointer over it holds it still.
-    css('.welcome-view-home-docs__art .nest-component-home-docs__box').styles(
-      raw: {
-        'animation': 'welcome-view-home-docs__build 10s cubic-bezier(0.2, 0.8, 0.2, 1.2) infinite both',
-      },
-    ),
-    css(
-      '.welcome-view-home-docs__art:hover .nest-component-home-docs__box, .welcome-view-home-docs__art:hover .nest-component-home-docs__logo',
-    ).styles(raw: {'animation-play-state': 'paused'}),
-    css.keyframes('welcome-view-home-docs__build', {
-      '0%': Styles(raw: {'opacity': '0', 'transform': 'scale(0.85)'}),
-      '7%, 80%': Styles(raw: {'opacity': '1', 'transform': 'none'}),
-      '88%, 100%': Styles(raw: {'opacity': '0', 'transform': 'scale(0.94)'}),
-    }),
-    css.keyframes('welcome-view-home-docs__fox', {
-      '0%': Styles(raw: {'opacity': '0', 'transform': 'scale(0.85)'}),
-      '7%, 41%, 75%': Styles(raw: {'opacity': '1', 'transform': 'none'}),
-      '24%, 58%': Styles(
-        raw: {'opacity': '1', 'transform': 'translateY(-6px)'},
-      ),
-      '80%': Styles(raw: {'opacity': '1', 'transform': 'none'}),
-      '86%, 100%': Styles(raw: {'opacity': '0', 'transform': 'none'}),
-    }),
     css('.welcome-view-home-docs__cards, .welcome-view-home-docs__paths')
         .styles(
           raw: {
@@ -338,14 +315,6 @@ class WelcomeViewHomeDocs extends StatelessComponent {
         .styles(raw: {'content': '" →"', 'color': StylesConstantConfig.accent}),
     css('.welcome-view-home-docs__what')
         .styles(raw: {'color': StylesConstantConfig.fgSoft}),
-    css('.welcome-view-home-docs__art .nest-component-home-docs__box')
-        .styles(raw: {'animation-delay': 'calc(0.05s + var(--i) * 0.15s)'}),
-    css('.welcome-view-home-docs__art .nest-component-home-docs__logo').styles(
-      raw: {
-        'animation':
-            'welcome-view-home-docs__fox 10s 1s ease-in-out infinite both',
-      },
-    ),
     css('.welcome-view-home-docs__path:focus-visible').styles(
       raw: {
         'outline':
@@ -356,7 +325,7 @@ class WelcomeViewHomeDocs extends StatelessComponent {
     css.media(MediaQuery.raw(StylesConstantConfig.narrow), [
       css('.welcome-view-home-docs__hero')
           .styles(raw: {'grid-template-columns': 'minmax(0, 1fr)'}),
-      css('.welcome-view-home-docs__art').styles(raw: {'max-width': '22rem'}),
+      css('.welcome-view-home-docs__art').styles(raw: {'max-width': '26rem'}),
       css('.welcome-view-home-docs__section')
           .styles(raw: {'padding-top': '3rem'}),
     ]),
@@ -394,8 +363,9 @@ const List<List<Component>> _icons = [
 
 // ---------------------------------------------------------------- the texts
 
-typedef _Column = ({String id, String name, List<String> chips});
-typedef _Level = ({String name, String folder, String text, String example});
+typedef _Box = ({String folder, List<String> chips});
+typedef _Column = ({String id, String name, List<_Box> boxes});
+typedef _Form = ({String name, List<String> folders, String text});
 
 final class _Texts {
   const _Texts({
@@ -413,10 +383,15 @@ final class _Texts {
     required this.messyCaption,
     required this.tidyCaption,
     required this.columns,
-    required this.levelsTitle,
-    required this.levelsText,
-    required this.levels,
-    required this.door,
+    required this.formsTitle,
+    required this.formsText,
+    required this.formsToggle,
+    required this.forms,
+    required this.fixedTitle,
+    required this.fixedText,
+    required this.teamTitle,
+    required this.teamText,
+    required this.rules,
     required this.flowText,
     required this.whyTitle,
     required this.why,
@@ -428,8 +403,9 @@ final class _Texts {
   final String messTitle, messText, messToggle, messy, tidy;
   final String messyCaption, tidyCaption;
   final List<_Column> columns;
-  final String levelsTitle, levelsText, door;
-  final List<_Level> levels;
+  final String formsTitle, formsText, formsToggle;
+  final List<_Form> forms;
+  final String fixedTitle, fixedText, teamTitle, teamText, rules;
   final String flowText;
   final String whyTitle;
   final List<(String, String)> why;
@@ -461,93 +437,79 @@ const _texts = <String, _Texts>{
     tidy: 'Con Kitsune',
     messyCaption:
         'Cada cosa donde cayó: para cambiar una, hay que tocar muchas.',
-    tidyCaption: 'Cada cosa en su zona: sabes dónde buscar y qué vas a tocar.',
+    tidyCaption: 'Cada cosa en su caja: sabes dónde buscar y qué vas a tocar.',
     columns: [
       (
         id: 'configs',
         name: 'Los ajustes',
-        chips: ['nombre de la app', 'colores', 'dirección del servidor'],
+        boxes: [
+          (folder: 'constants/', chips: ['nombre de la app', 'colores']),
+          (folder: 'environments/', chips: ['dirección del servidor']),
+        ],
       ),
       (
         id: 'core',
         name: 'El corazón',
-        chips: [
-          'reglas del negocio',
-          'tareas',
-          'pagos',
-          'validar un correo',
-          'guardar en la base de datos',
-          'pedir datos a internet',
+        boxes: [
+          (folder: 'rules/', chips: ['qué es una tarea', 'cuándo vence']),
+          (folder: 'uses/', chips: ['guardar una tarea', 'cobrar un pago']),
+          (folder: 'infra/', chips: ['base de datos', 'internet']),
         ],
       ),
       (
         id: 'interface',
         name: 'Entrada y salida',
-        chips: [
-          'pantalla de inicio',
-          'botón de pagar',
-          'ruta de la API',
-          'comando de terminal',
-          'formulario',
+        boxes: [
+          (folder: 'injections/', chips: ['conexión con el corazón']),
+          (folder: 'pages/', chips: ['pantalla de inicio', 'formulario']),
+          (folder: 'components/', chips: ['botón de pagar']),
         ],
       ),
     ],
-    levelsTitle: 'Todo es una caja dentro de otra',
-    levelsText:
-        'En Kitsune hay una sola idea que aprender: cada carpeta es una caja, '
-        'y solo hay *dos tipos de caja*. La que tiene nombre, que organiza, y '
-        '`container/`, que guarda los archivos y siempre es la última. Las '
-        'cajas principales *son las mismas en todos los proyectos*; las demás '
-        'las pone el equipo.',
-    levels: [
+    formsTitle: 'Lo principal es igual en todos. Lo demás lo pones tú',
+    formsText:
+        'En Kitsune cada carpeta es una caja. Unas pocas son *fijas: las '
+        'mismas en todos los proyectos*. Las demás *las pone el equipo*, según '
+        'lo que necesite. Mira el mismo proyecto de tareas hecho de tres '
+        'formas: solo cambia por dónde se entra.',
+    formsToggle: 'El mismo proyecto, de tres formas',
+    forms: [
       (
-        name: 'Capa',
-        folder: 'core/',
+        name: 'Una app',
+        folders: ['layouts/', 'pages/', 'components/'],
         text:
-            'Las tres grandes zonas del proyecto: *los ajustes, el corazón y '
-            'la entrada y salida*. Son tres en todos los proyectos, ni una '
-            'más.',
-        example: 'configs/  ·  core/  ·  interface/',
+            'En *una app* se entra por sus pantallas: `layouts/`, `pages/` y '
+            '`components/`.',
       ),
       (
-        name: 'Parte',
-        folder: 'uses/',
+        name: 'Un servidor',
+        folders: ['routes/', 'middlewares/'],
         text:
-            'El corazón se divide siempre en las mismas tres partes: *lo que '
-            'se promete, cómo se cumple y lo que habla con el exterior*.',
-        example: 'core/rules/  ·  core/uses/  ·  core/infra/',
+            'En *un servidor* se entra por sus rutas: `routes/` y '
+            '`middlewares/`. El corazón no cambia.',
       ),
       (
-        name: 'Estructura',
-        folder: 'services/',
+        name: 'Una terminal',
+        folders: ['commands/'],
         text:
-            'Agrupa las piezas *por lo que son*: servicios, datos, '
-            'adaptadores… Cada tipo de pieza tiene su sitio.',
-        example: 'core/uses/services/',
-      ),
-      (
-        name: 'Dominio',
-        folder: 'tasks/',
-        text:
-            'El tema del negocio: tareas, pagos, usuarios. *Lo pone el '
-            'equipo*, según lo que haga su proyecto, y puede tener otros '
-            'dentro.',
-        example: 'core/uses/services/tasks/',
-      ),
-      (
-        name: 'container/',
-        folder: 'container/',
-        text:
-            'La última caja, siempre con el mismo nombre: guarda dos archivos '
-            'o más, y *ahí se acaba el orden*. No se subdivide.',
-        example: 'core/uses/services/tasks/container/',
+            'En *una terminal* se entra por sus comandos: `commands/`. El '
+            'corazón no cambia.',
       ),
     ],
-    door:
-        'Y cada caja con nombre tiene *una sola puerta*, su archivo barril: lo '
-        'de dentro solo se alcanza por ella. En la entrada y salida, el equipo '
-        'pone las cajas que necesite y *las escribe en un mapa*, '
+    fixedTitle: 'Cajas fijas',
+    fixedText:
+        'Las tres zonas, las tres partes del corazón, los grupos de `rules/` y '
+        '`uses/`, y la conexión entre la entrada y el corazón, `injections/`. '
+        'No se renombran ni se quitan.',
+    teamTitle: 'Cajas del equipo',
+    teamText:
+        'Los temas del negocio, como `tasks/`, y las cajas de los ajustes, de '
+        '`infra/` y de la entrada y salida. Estas se escriben en un mapa, '
         '`kitsune.json`, para que cualquiera sepa qué va en cada una.',
+    rules:
+        'Fijas o del equipo, todas siguen las mismas reglas: cada una tiene '
+        '*una sola puerta*, su archivo barril. Y cuando una guarda dos '
+        'archivos o más, van juntos en `container/`, donde se acaba el orden.',
     flowText:
         'Así viaja una petición, de lejos a cerca: primero las tres partes de '
         'un proyecto y cómo se hablan; luego, qué pasa dentro de cada una. El '
@@ -623,92 +585,80 @@ const _texts = <String, _Texts>{
     messyCaption:
         'Everything where it fell: to change one thing, you touch many.',
     tidyCaption:
-        'Everything in its area: you know where to look and what you will '
+        'Everything in its box: you know where to look and what you will '
         'touch.',
     columns: [
       (
         id: 'configs',
         name: 'The settings',
-        chips: ['app name', 'colours', 'server address'],
+        boxes: [
+          (folder: 'constants/', chips: ['app name', 'colours']),
+          (folder: 'environments/', chips: ['server address']),
+        ],
       ),
       (
         id: 'core',
         name: 'The heart',
-        chips: [
-          'business rules',
-          'tasks',
-          'payments',
-          'check an email',
-          'save to the database',
-          'fetch from the internet',
+        boxes: [
+          (folder: 'rules/', chips: ['what a task is', 'when it is overdue']),
+          (folder: 'uses/', chips: ['save a task', 'take a payment']),
+          (folder: 'infra/', chips: ['database', 'internet']),
         ],
       ),
       (
         id: 'interface',
         name: 'In and out',
-        chips: [
-          'home screen',
-          'pay button',
-          'API route',
-          'terminal command',
-          'form',
+        boxes: [
+          (folder: 'injections/', chips: ['wiring to the heart']),
+          (folder: 'pages/', chips: ['home screen', 'form']),
+          (folder: 'components/', chips: ['pay button']),
         ],
       ),
     ],
-    levelsTitle: 'Everything is a box inside another',
-    levelsText:
-        'Kitsune has a single idea to learn: every folder is a box, and there '
-        'are only *two kinds of box*. The one with a name, which organizes, '
-        'and `container/`, which holds the files and is always the last. The '
-        'main boxes *are the same in every project*; the team adds the rest.',
-    levels: [
+    formsTitle: 'The main part is the same in all. The rest is up to you',
+    formsText:
+        'In Kitsune every folder is a box. A few are *fixed: the same in every '
+        'project*. *The team adds the rest*, according to what it needs. Look '
+        'at the same tasks project made in three forms: only the way in '
+        'changes.',
+    formsToggle: 'The same project, in three forms',
+    forms: [
       (
-        name: 'Layer',
-        folder: 'core/',
+        name: 'An app',
+        folders: ['layouts/', 'pages/', 'components/'],
         text:
-            'The three big areas of the project: *the settings, the heart and '
-            'the way in and out*. There are three in every project, not one more.',
-        example: 'configs/  ·  core/  ·  interface/',
+            'In *an app* the way in is its screens: `layouts/`, `pages/` and '
+            '`components/`.',
       ),
       (
-        name: 'Part',
-        folder: 'uses/',
+        name: 'A server',
+        folders: ['routes/', 'middlewares/'],
         text:
-            'The heart is always split into the same three parts: *what is '
-            'promised, how it is done, and what talks to the outside*.',
-        example: 'core/rules/  ·  core/uses/  ·  core/infra/',
+            'In *a server* the way in is its routes: `routes/` and '
+            '`middlewares/`. The heart does not change.',
       ),
       (
-        name: 'Structure',
-        folder: 'services/',
+        name: 'A terminal',
+        folders: ['commands/'],
         text:
-            'Groups the pieces *by what they are*: services, data, '
-            'adapters… Each kind of piece has its place.',
-        example: 'core/uses/services/',
-      ),
-      (
-        name: 'Domain',
-        folder: 'tasks/',
-        text:
-            'The business topic: tasks, payments, users. *The team adds it*, '
-            'according to what its project does, and it can hold others inside.',
-        example: 'core/uses/services/tasks/',
-      ),
-      (
-        name: 'container/',
-        folder: 'container/',
-        text:
-            'The last box, always with the same name: it holds two or more '
-            'files, and *that is where the order ends*. It is not split any '
-            'further.',
-        example: 'core/uses/services/tasks/container/',
+            'In *a terminal* the way in is its commands: `commands/`. The '
+            'heart does not change.',
       ),
     ],
-    door:
-        'And every box with a name has *a single door*, its barrel file: what '
-        'is inside is reached only through it. In the way in and out, the team '
-        'adds the boxes it needs and *writes them in a map*, `kitsune.json`, '
-        'so anyone knows what goes in each one.',
+    fixedTitle: 'Fixed boxes',
+    fixedText:
+        'The three areas, the three parts of the heart, the groups of `rules/` '
+        'and `uses/`, and the wiring between the way in and the heart, '
+        '`injections/`. They are not renamed or removed.',
+    teamTitle: 'Boxes the team adds',
+    teamText:
+        'The topics of the business, such as `tasks/`, and the boxes of the '
+        'settings, of `infra/` and of the way in and out. These are written in '
+        'a map, `kitsune.json`, so anyone knows what goes in each one.',
+    rules:
+        'Fixed or added by the team, they all follow the same rules: each one '
+        'has *a single door*, its barrel file. And when one keeps two or more '
+        'files, they go together in `container/`, where the order ends.',
     flowText:
         'This is how a request travels, from far to near: first the three '
         'parts of a project and how they talk; then what happens inside each '

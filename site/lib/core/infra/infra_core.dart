@@ -6,3 +6,4 @@ library;
 export 'console/console_infra.dart';
 export 'files/files_infra.dart';
 export 'http/http_infra.dart';
+export 'storage/storage_infra.dart';

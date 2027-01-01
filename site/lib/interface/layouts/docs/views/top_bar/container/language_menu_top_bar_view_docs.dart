@@ -45,6 +45,7 @@ class LinkLanguageTopBarDocs {
 class LanguageMenuTopBarViewDocs extends StatefulComponent {
   const LanguageMenuTopBarViewDocs({
     required this.label,
+    required this.shortLabel,
     required this.title,
     required this.links,
     super.key,
@@ -52,6 +53,9 @@ class LanguageMenuTopBarViewDocs extends StatefulComponent {
 
   /// The name of the page's language.
   final String label;
+
+  /// The same on a phone, where there is no room for it: `ES`.
+  final String shortLabel;
 
   /// What the menu chooses, for who does not see it.
   final String title;
@@ -79,6 +83,14 @@ class LanguageMenuTopBarViewDocs extends StatefulComponent {
         .styles(raw: {'display': 'none'}),
     css('.language-menu-top-bar-view-docs summary::after')
         .styles(raw: {'content': '" ▾"'}),
+    css('.language-menu-top-bar-view-docs__short')
+        .styles(raw: {'display': 'none'}),
+    css.media(MediaQuery.raw(StylesConstantConfig.phone), [
+      css('.language-menu-top-bar-view-docs__label')
+          .styles(raw: {'display': 'none'}),
+      css('.language-menu-top-bar-view-docs__short')
+          .styles(raw: {'display': 'inline'}),
+    ]),
     css('.language-menu-top-bar-view-docs ul').styles(
       raw: {
         'position': 'absolute',
@@ -136,7 +148,14 @@ class _LanguageMenuTopBarViewDocsState
               setState(() => _open = !_open);
             },
           },
-          [.text(component.label)],
+          [
+            span(classes: 'language-menu-top-bar-view-docs__label', [
+              .text(component.label),
+            ]),
+            span(classes: 'language-menu-top-bar-view-docs__short', [
+              .text(component.shortLabel),
+            ]),
+          ],
         ),
         ul([
           for (final l in component.links)

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'comments.dart';
 import 'markdown.dart';
 import 'repo.dart';
 
@@ -146,6 +147,7 @@ final class ExampleSource {
 
   final DocsRepo repo;
   final _files = <String, (String?, String?)>{};
+  final _comments = <String, Map<String, String>>{};
 
   /// The example [name], as the page [at] reads it (see
   /// [ExampleRepo.servingPage]).
@@ -175,6 +177,43 @@ final class ExampleSource {
               multiLine: true,
             ).firstMatch(pubspec)?[1],
       'pubspec.yaml (kitsune: spec:)',
+    );
+  }
+
+  /// The language of the comments of [e]: `language` in its `kitsune.json`, or
+  /// `null` if it does not say it.
+  String? languageOf(ExampleRepo e) {
+    final (json, _) = file(e, 'kitsune.json');
+    final decoded = json == null ? null : _tryJson(json);
+    return decoded is Map ? decoded['language']?.toString() : null;
+  }
+
+  /// The comments of [e] in [language], by the comment each one translates,
+  /// or `null` if [e] is already in that language.
+  Map<String, String>? commentsIn(ExampleRepo e, String language) {
+    final from = languageOf(e);
+    if (from == null || from == language) return null;
+    return _comments.putIfAbsent(
+      '$language/${e.name}@${e.tag}',
+      () => readComments(repo, e.name, from: from, language: language),
+    );
+  }
+
+  /// [code] of [include] as a page in [language] shows it, and the comments
+  /// that are not translated (see `comments.dart`).
+  (String, List<String>) inLanguage(
+    Include include,
+    String code,
+    String language, {
+    String? at,
+  }) {
+    final e = example(include.example, at: at);
+    final comments = e == null ? null : commentsIn(e, language);
+    if (comments == null) return (code, const []);
+    return translateComments(
+      code,
+      comments,
+      yaml: !include.path.endsWith('.dart'),
     );
   }
 
@@ -399,14 +438,21 @@ bool sameBytes(List<int> a, List<int> b) {
 /// Rewrites every include of [file] with the example's code. Returns how
 /// many blocks changed; an include that cannot be read is left as it is.
 /// [at] is its path inside its language: a page of a draft reads the
-/// example's draft.
-int writeIncludes(ExampleSource source, String file, {String? at}) {
+/// example's draft. [language] is the page's: its comments go in it.
+int writeIncludes(
+  ExampleSource source,
+  String file, {
+  required String language,
+  String? at,
+}) {
   final doc = MarkdownDoc.parse(File(file).readAsStringSync());
   final lines = [...doc.bodyLines];
   var changed = 0;
   for (final include in includesOf(doc).reversed) {
-    final (code, _) = source.code(include, at: at);
-    if (code == null || code == include.code) continue;
+    final (original, _) = source.code(include, at: at);
+    if (original == null) continue;
+    final (code, _) = source.inLanguage(include, original, language, at: at);
+    if (code == include.code) continue;
     if (include.fence == null) {
       lines.insertAll(include.codeStart, ['```dart', code, '```']);
     } else {

@@ -22,10 +22,10 @@ import 'package:kitsune_task_flow/interface/pages/pages_interface.dart';
 
 part 'pages_router_app.g.dart';
 
-/// Rutas de las páginas independientes (fuera de cualquier layout).
+/// Routes of the standalone pages (outside any layout).
 List<RouteBase> get pagesRouter => $appRoutes;
 
-/// Detalle de un proyecto: página independiente, pantalla completa.
+/// Detail of a project: standalone page, full screen.
 @TypedGoRoute<ProjectDetailRoute>(
   path: ProjectDetailPage.path,
   name: ProjectDetailPage.name,
@@ -34,7 +34,7 @@ class ProjectDetailRoute extends GoRouteData with $ProjectDetailRoute {
   /// Constructor.
   const ProjectDetailRoute({required this.projectId});
 
-  /// Id del proyecto a mostrar.
+  /// Id of the project to show.
   final int projectId;
 
   @override
@@ -54,9 +54,9 @@ import 'package:kitsune_task_flow/interface/app/router/pages/pages_router_app.da
     show pagesRouter;
 import 'package:kitsune_task_flow/interface/layouts/layouts_interface.dart';
 
-/// Router de la aplicación: combina las rutas del layout `home` con las de las
-/// páginas independientes. Las rutas se declaran tipadas, pero las pantallas
-/// las navegan **por nombre**, para no importar `app/router/`.
+/// Router of the application: combines the routes of the `home` layout with the
+/// ones of the standalone pages. The routes are declared typed, but the screens
+/// navigate them **by name**, so as not to import `app/router/`.
 final GoRouter appRouter = GoRouter(
   initialLocation: ProjectsPageHome.path,
   routes: [...homeRouter, ...pagesRouter],
@@ -75,22 +75,22 @@ The detail joins **two domains, each with its logic**: the project (`ProjectDeta
 
 <!-- include kitsune_task_flow:lib/interface/pages/project_detail/project_detail_page.dart#page -->
 ```dart
-/// Detalle de un proyecto: página independiente, a pantalla completa.
+/// Detail of a project: standalone page, full screen.
 ///
-/// Junta dos dominios, cada uno con su lógica: el proyecto
-/// (`ProjectDetailLogic`) y sus tareas (`TasksLogicProjectDetail`). La página
-/// es la única entrada a sus vistas.
+/// It brings together two domains, each with its logic: the project
+/// (`ProjectDetailLogic`) and its tasks (`TasksLogicProjectDetail`). The page
+/// is the only entry to its views.
 class ProjectDetailPage extends ConsumerWidget {
   /// Constructor.
   const ProjectDetailPage({required this.projectId, super.key});
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
-  /// Plantilla de ruta (con el parámetro del id).
+  /// Route template (with the parameter of the id).
   static const String path = '/project/:projectId';
 
-  /// Nombre de la ruta.
+  /// Name of the route.
   static const String name = 'project_detail';
 
   @override
@@ -134,8 +134,8 @@ class ProjectDetailPage extends ConsumerWidget {
     );
   }
 
-  /// Termina todas las tareas. Si solo falló la copia, dice las dos cosas: lo
-  /// que se hizo y lo que no.
+  /// Finishes every task. If only the backup failed, it says both things: what
+  /// was done and what was not.
   Future<void> _finish(BuildContext context, WidgetRef ref) async {
     final result = await ref
         .read(tasksLogicProjectDetailProvider(projectId).notifier)
@@ -159,7 +159,7 @@ class ProjectDetailPage extends ConsumerWidget {
     );
   }
 
-  /// Pide el título y crea la tarea.
+  /// Asks for the title and creates the task.
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final title = await TextDialogShared.open(
       context,

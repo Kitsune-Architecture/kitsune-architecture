@@ -6,3 +6,4 @@ library;
 export 'build/build_injection_shared.dart';
 export 'docs/docs_injection_shared.dart';
 export 'search/search_injection_shared.dart';
+export 'theme/theme_injection_shared.dart';

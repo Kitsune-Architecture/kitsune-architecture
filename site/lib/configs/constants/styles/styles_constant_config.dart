@@ -1,7 +1,7 @@
 /// The values the styles of the site share, named by their role and not by
-/// their value. The colours follow the reader's system: each one is a CSS
-/// variable, whose light and dark values are here too and which `app/`
-/// declares once.
+/// their value. The colours follow the reader's system, or the theme the
+/// reader chose: each one is a CSS variable, whose light and dark values are
+/// here too and which `app/` declares once.
 abstract final class StylesConstantConfig {
   /// The page.
   static const bg = 'var(--bg)';
@@ -30,6 +30,9 @@ abstract final class StylesConstantConfig {
   /// Behind what is active.
   static const accentSoft = 'var(--accent-soft)';
 
+  /// The text over the accent.
+  static const onAccent = 'var(--on-accent)';
+
   /// The alerts of the Markdown, by kind.
   static const note = 'var(--note)';
   static const tip = 'var(--tip)';
@@ -44,7 +47,7 @@ abstract final class StylesConstantConfig {
   static const sans = 'var(--sans)';
   static const mono = 'var(--mono)';
 
-  /// What each variable is worth in a light system.
+  /// What each variable is worth in the light theme.
   static const light = {
     '--bg': '#ffffff',
     '--bg-soft': '#f6f7f9',
@@ -55,6 +58,7 @@ abstract final class StylesConstantConfig {
     '--line': '#e2e5ea',
     '--accent': '#c2410c',
     '--accent-soft': '#fff1e8',
+    '--on-accent': '#fff',
     '--note': '#2563eb',
     '--tip': '#15803d',
     '--important': '#7c3aed',
@@ -65,7 +69,7 @@ abstract final class StylesConstantConfig {
     '--mono': 'ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace',
   };
 
-  /// What changes in a dark system.
+  /// What changes in the dark theme.
   static const dark = {
     '--bg': '#111317',
     '--bg-soft': '#1a1d23',
@@ -76,6 +80,7 @@ abstract final class StylesConstantConfig {
     '--line': '#2c313a',
     '--accent': '#fb923c',
     '--accent-soft': '#2a1d14',
+    '--on-accent': '#1a1206',
     '--note': '#60a5fa',
     '--tip': '#4ade80',
     '--important': '#a78bfa',
@@ -92,7 +97,4 @@ abstract final class StylesConstantConfig {
   /// The reader's settings: a dark theme, and less motion.
   static const darkScheme = '(prefers-color-scheme: dark)';
   static const stillMotion = '(prefers-reduced-motion: reduce)';
-
-  /// The text over the accent in the dark theme, where the accent is light.
-  static const onAccentDark = '#1a1206';
 }

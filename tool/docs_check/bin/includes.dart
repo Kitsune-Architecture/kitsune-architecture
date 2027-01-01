@@ -22,7 +22,7 @@ void main() {
         in repo.markdownOf(language).entries) {
       // A frozen version keeps the code it had.
       if (repo.isFrozen(path)) continue;
-      final changed = writeIncludes(source, file, at: path);
+      final changed = writeIncludes(source, file, language: language, at: path);
       if (changed > 0) {
         stdout.writeln('${DocsRepo.docsFolder}/$language/$path: $changed');
       }

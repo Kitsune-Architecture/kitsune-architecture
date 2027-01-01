@@ -1,5 +1,5 @@
 ---
-source_hash: 50ffcc652c481cb9199ab671b8a3c526c9bee3a839697246d78f5258db115243
+source_hash: d580391272c6139362e8ec3f2da09a63aefb81d334635f3a2a8c89b387dfb910
 title: "Stage 3 · What responds"
 version: "1.0"
 spec: "3.0"
@@ -24,9 +24,9 @@ The parameters of a `@client` piece **are written into the HTML while generating
 
 <!-- include kitsune_task_board:lib/interface/layouts/board/pages/project/views/tasks/tasks_view_project_board.dart#item -->
 ```dart
-/// Una tarea como la recibe lo que se hidrata: **un tipo de `interface/`**,
-/// con su `@encoder` y su `@decoder`, y nunca el data rule (Kitsune para
-/// Jaspr, *Qué se hidrata*).
+/// A task as what is hydrated receives it: **a type of `interface/`**, with its
+/// `@encoder` and its `@decoder`, and never the data rule (Jaspr and Dart,
+/// *What is hydrated*).
 class ItemTasksProjectBoard {
   const ItemTasksProjectBoard({
     required this.title,
@@ -44,10 +44,10 @@ class ItemTasksProjectBoard {
 
   final String title;
 
-  /// El código de su estado: `todo`, `doing` o `done`.
+  /// The code of its status: `todo`, `doing` or `done`.
   final String status;
 
-  /// Cómo se nombra su estado.
+  /// How its status is named.
   final String label;
 
   @encoder
@@ -67,12 +67,12 @@ It carries the code of the status, for the colour, and its name already decided.
 
 <!-- include kitsune_task_board:lib/interface/layouts/board/pages/project/views/tasks/tasks_view_project_board.dart#view -->
 ```dart
-/// Las tareas de un proyecto, con un filtro por estado.
+/// The tasks of a project, with a filter by status.
 ///
-/// **Qué estado se está mirando es estado de esta sola pieza**: no coordina
-/// nada ni lo lee nadie más, así que vive en su `State` y no en una lógica
-/// (Jaspr y Dart, *Dónde vive el estado*). Sin el navegador, se ven
-/// todas.
+/// **Which status is being looked at is state of this piece alone**: it
+/// coordinates nothing and nobody else reads it, so it lives in its `State` and
+/// not in a logic (Jaspr and Dart, *Where the state lives*). Without the
+/// browser, all of them are seen.
 @client
 class TasksViewProjectBoard extends StatefulComponent {
   const TasksViewProjectBoard({
@@ -87,13 +87,13 @@ class TasksViewProjectBoard extends StatefulComponent {
 
   final List<ItemTasksProjectBoard> tasks;
 
-  /// Cada estado por su código, con su nombre, en orden.
+  /// Each status by its code, with its name, in order.
   final Map<String, String> statuses;
   final String all;
   final String filter;
   final String empty;
 
-  /// Lo que dice el botón que quita el filtro cuando no queda ninguna.
+  /// What the button that removes the filter says when none is left.
   final String showAll;
 
   @override
@@ -127,7 +127,7 @@ class TasksViewProjectBoard extends StatefulComponent {
 }
 
 class _TasksViewProjectBoardState extends State<TasksViewProjectBoard> {
-  /// El estado que se mira, o `null` para todas.
+  /// The status being looked at, or `null` for all.
   String? _status;
 
   void _show(String? code) => setState(() => _status = code);
@@ -199,9 +199,9 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:kitsune_task_board/configs/configs.dart';
 
-/// La etiqueta del estado de una tarea, con su color. Recibe el estado como
-/// texto (`todo`, `doing`, `done`), porque también la pinta lo que se
-/// hidrata, que no recibe data rules.
+/// The label of the status of a task, with its colour. It receives the status
+/// as text (`todo`, `doing`, `done`), because what is hydrated paints it too,
+/// and that receives no data rules.
 class StatusComponentShared extends StatelessComponent {
   const StatusComponentShared({
     required this.status,
@@ -209,10 +209,10 @@ class StatusComponentShared extends StatelessComponent {
     super.key,
   });
 
-  /// El código del estado: decide el color.
+  /// The code of the status: it decides the colour.
   final String status;
 
-  /// Cómo se nombra.
+  /// How it is named.
   final String label;
 
   @override
@@ -272,14 +272,15 @@ part 'container/settings_button_shared.dart';
 part 'container/theme_button_shared.dart';
 
 // #region component
-/// Un botón con su texto, que se anima al pulsarlo.
+/// A button with its text, which animates when pressed.
 ///
-/// **Es la cabeza de su carpeta**: lo que agrupa opciones (el tema, los ajustes
-/// y la animación) está en `container/`, como parte de este archivo. Quien lo
-/// usa importa solo este, y pasa solo lo que quiere cambiar.
+/// **It is the head of its folder**: what groups options (the theme, the
+/// settings and the animation) is in `container/`, as part of this file.
+/// Whoever uses it imports only this one, and passes only what they want to
+/// change.
 ///
-/// No lleva `@client`: responde dentro de la pieza que lo usa, que es la que se
-/// hidrata.
+/// It carries no `@client`: it responds inside the piece that uses it, which is
+/// the one that is hydrated.
 class ButtonComponentShared extends StatefulComponent {
   const ButtonComponentShared({
     required this.label,
@@ -291,29 +292,31 @@ class ButtonComponentShared extends StatefulComponent {
     super.key,
   });
 
-  /// Lo que dice, ya escrito.
+  /// What it says, already written.
   final String label;
 
-  /// Lo que pasa al pulsarlo.
+  /// What happens when it is pressed.
   final void Function() onPressed;
 
-  /// Si está elegido, cuando es uno de varios que se eligen; si no, `null`.
+  /// Whether it is chosen, when it is one of several to choose from; if not,
+  /// `null`.
   final bool? pressed;
 
-  /// Sus colores.
+  /// Its colours.
   final ThemeButtonShared theme;
 
-  /// Su tamaño y su ritmo.
+  /// Its size and its rhythm.
   final SettingsButtonShared settings;
 
-  /// Cómo se mueve al pulsarlo.
+  /// How it moves when pressed.
   final AnimationButtonShared animation;
 
   @override
   State<ButtonComponentShared> createState() => _ButtonComponentSharedState();
 
-  /// Las reglas de la cabeza y las de sus partes, juntas: `@css` solo se pone
-  /// en una clase pública, y aquí se ve todo lo que acaba en la hoja global.
+  /// The rules of the head and those of its parts, together: `@css` is only put
+  /// on a public class, and here everything that ends up in the global sheet is
+  /// seen.
   @css
   static List<StyleRule> get styles => [
     css('.button-component-shared').styles(
@@ -350,7 +353,7 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared> {
       component.animation._state,
       if (_playing) 'is-playing',
     ].join(' '),
-    // Los valores que elige quien lo usa: los leen las reglas de sus partes.
+    // The values chosen by whoever uses it: the rules of its parts read them.
     styles: Styles(
       raw: {...component.settings._values, ...component.animation._values},
     ),
@@ -370,40 +373,40 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared> {
 
 <!-- include kitsune_task_board:lib/interface/shared/components/button/container/animation_button_shared.dart#animation -->
 ```dart
-/// Cómo se mueve un [ButtonComponentShared] al pulsarlo.
+/// How a [ButtonComponentShared] moves when pressed.
 ///
-/// Es una clase cerrada: sus variantes son privadas, y fuera del componente
-/// solo se eligen, con sus constructores. **Una animación nueva es una variante
-/// más en este archivo**, con sus reglas, y el botón no cambia.
+/// It is a closed class: its variants are private, and outside the component
+/// they are only chosen, with its constructors. **A new animation is one more
+/// variant in this file**, with its rules, and the button does not change.
 sealed class AnimationButtonShared {
   const AnimationButtonShared._();
 
-  /// La de todos los botones que no eligen otra. **Cambiarla aquí la cambia en
-  /// todo el sitio.**
+  /// The one of every button that does not choose another. **Changing it here
+  /// changes it in the whole site.**
   const factory AnimationButtonShared.standard() = _ScaleAnimationButtonShared;
 
-  /// Se encoge hasta [scale] veces su tamaño, y vuelve.
+  /// It shrinks to [scale] times its size, and comes back.
   const factory AnimationButtonShared.scale({double scale}) =
       _ScaleAnimationButtonShared;
 
-  /// Se hunde [depth] píxeles, como una tecla, y vuelve.
+  /// It sinks [depth] pixels, like a key, and comes back.
   const factory AnimationButtonShared.sink({double depth}) =
       _SinkAnimationButtonShared;
 
-  /// Se atenúa hasta [opacity], y vuelve.
+  /// It fades to [opacity], and comes back.
   const factory AnimationButtonShared.fade({double opacity}) =
       _FadeAnimationButtonShared;
 
-  /// No se mueve.
+  /// It does not move.
   const factory AnimationButtonShared.none() = _NoneAnimationButtonShared;
 
-  /// La clase que lleva el botón: decide sus reglas.
+  /// The class the button carries: it decides its rules.
   String get _state;
 
-  /// Lo que eligió quien lo usa, para esas reglas.
+  /// What whoever uses it chose, for those rules.
   Map<String, String> get _values;
 
-  /// Si hay algo que esperar a que termine.
+  /// Whether there is something to wait for until it ends.
   bool get _moves => true;
 
   static const _amount = '--button-component-shared-amount';
@@ -418,8 +421,8 @@ sealed class AnimationButtonShared {
     ..._ScaleAnimationButtonShared._styles,
     ..._SinkAnimationButtonShared._styles,
     ..._FadeAnimationButtonShared._styles,
-    // Quien pide menos movimiento en su dispositivo no lo ve. Dura algo, y no
-    // cero, para que el botón se entere de que terminó.
+    // Whoever asks for less motion on their device does not see it. It lasts
+    // something, and not zero, so that the button finds out it has ended.
     css.media(MediaQuery.raw('(prefers-reduced-motion: reduce)'), [
       css('.button-component-shared.is-playing')
           .styles(raw: {'animation-duration': '1ms'}),
@@ -513,13 +516,14 @@ final class _NoneAnimationButtonShared extends AnimationButtonShared {
 
 <!-- include kitsune_task_board:lib/interface/shared/components/button/container/theme_button_shared.dart#theme -->
 ```dart
-/// Los colores de un [ButtonComponentShared], por lo que pesa en su pantalla.
-/// Salen de los valores del diseño: aquí solo se dice cuáles.
+/// The colours of a [ButtonComponentShared], by its weight on its screen. They
+/// come from the values of the design: here it is only said which ones.
 final class ThemeButtonShared {
-  /// La acción principal: el fondo, con el color de la marca.
+  /// The main action: the background, with the colour of the brand.
   const ThemeButtonShared.filled() : _state = 'is-filled';
 
-  /// Uno de varios que se eligen: solo el elegido lleva el color de la marca.
+  /// One of several to choose from: only the chosen one carries the colour of
+  /// the brand.
   const ThemeButtonShared.outlined() : _state = 'is-outlined';
 
   final String _state;
@@ -548,17 +552,17 @@ final class ThemeButtonShared {
 
 <!-- include kitsune_task_board:lib/interface/shared/components/button/container/settings_button_shared.dart#settings -->
 ```dart
-/// El tamaño y el ritmo de un [ButtonComponentShared].
+/// The size and the rhythm of a [ButtonComponentShared].
 final class SettingsButtonShared {
   const SettingsButtonShared({
     this.compact = false,
     this.duration = const Duration(milliseconds: 240),
   });
 
-  /// Si es pequeño, para ponerlo junto a otros.
+  /// Whether it is small, to put it next to others.
   final bool compact;
 
-  /// Cuánto tarda la animación, con su ida y su vuelta.
+  /// How long the animation takes, with its way in and its way back.
   final Duration duration;
 
   String get _state => compact ? 'is-compact' : 'is-regular';

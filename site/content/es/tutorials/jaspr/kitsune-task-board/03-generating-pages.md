@@ -104,7 +104,7 @@ final class TasksLogicShared {
 
   static Never _stop(String projectId, FailuresResponseRule failure) =>
       throw StateError(
-        'No se puede generar el proyecto $projectId: ${failureText(failure)}',
+        'Cannot generate the project $projectId: ${failureText(failure)}',
       );
 }
 // #endregion logic

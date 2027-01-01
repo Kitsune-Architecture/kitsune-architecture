@@ -15,7 +15,8 @@
       "map": {
         "console": { "does": "The console, where the failures caught are logged: the terminal while generating and the browser console in the browser." },
         "files": { "does": "The disk while generating: the documentation of the repository, and the folder where the built site is written." },
-        "http": { "does": "The network, from the browser: the files the published site serves." }
+        "http": { "does": "The network, from the browser: the files the published site serves." },
+        "storage": { "does": "What the browser keeps between visits: the theme the reader chose." }
       }
     }
   },
@@ -126,7 +127,7 @@
     "universal_web": {
       "layer": "both",
       "resource": true,
-      "why": "The platform of the browser: in core/infra/, asks for a file over the network (fetch); in interface/, the events of the page. The interface asks for nothing over the network (R13)"
+      "why": "The platform of the browser: in core/infra/, asks for a file over the network (fetch) and keeps what the reader chose (localStorage); in interface/, the events of the page and the theme it is drawn with. The interface asks for nothing over the network, and keeps nothing (R13)"
     }
   },
   "inventory": {

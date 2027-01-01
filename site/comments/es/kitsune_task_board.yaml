@@ -1,0 +1,777 @@
+# The comments of the example that its tutorial in Spanish shows, in Spanish.
+# The code is the example's: `dart run docs_check:includes` writes it with
+# these comments (tool/docs_check/README.md).
+
+- en: |-
+    The versions are pinned: the same as Kitsune's site.
+  es: |-
+    Las versiones están fijadas: las mismas que el sitio de Kitsune.
+
+- en: |-
+    Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
+    Locally, by its folder; later, from the repository of the organization and,
+    in the end, from pub.dev.
+  es: |-
+    Comprueba la Base de Kitsune (§8.4): la corre una prueba de
+    test/architecture/. En local, por su carpeta; después, desde el
+    repositorio de la organización y, al final, desde pub.dev.
+
+- en: |-
+    The startup file of the generation: it reads the board through `core/` and
+    generates one page per route. `tool/after_build.dart` adds what is not a
+    page: the search index.
+  es: |-
+    El archivo de arranque de la generación: lee el tablero por `core/` y genera
+    una página por ruta. `tool/after_build.dart` añade lo que no es una
+    página: el índice de búsqueda.
+
+- en: |-
+    No `clientId`: Jaspr would add the browser script from the root of the
+    domain, and the site may be served under a base (GitHub Pages). The
+    application declares it with the base in front.
+  es: |-
+    Sin `clientId`: Jaspr añadiría el script del navegador desde la raíz
+    del dominio, y el sitio puede servirse bajo una base (GitHub Pages).
+    La aplicación lo declara con la base delante.
+
+- en: |-
+    The startup file of the browser: the pieces that respond (`@client`), all
+    under the same `ProviderScope`, so that the state that crosses pieces is
+    shared even though each one is hydrated separately.
+  es: |-
+    El archivo de arranque del navegador: las piezas que responden (`@client`),
+    todas bajo un mismo `ProviderScope`, para que el estado que cruza piezas
+    se comparta aunque cada una se hidrate por separado.
+
+- en: |-
+    Where the board is built from and under which path it is published.
+
+    It reads the environment of the generation (§4.2) with what the language
+    gives, without importing anything: the working folder, from `Uri.base`, and
+    the path, from a compilation definition (`jaspr build
+    --dart-define=BOARD_BASE=…`). The browser receives the path as a parameter
+    of what is hydrated.
+  es: |-
+    Desde dónde se compila el tablero y bajo qué ruta se publica.
+
+    Lee el entorno de la generación (§4.2) con lo que da el lenguaje, sin
+    importar nada: la carpeta de trabajo, de `Uri.base`, y la ruta, de una
+    definición de compilación (`jaspr build --dart-define=BOARD_BASE=…`). El
+    navegador recibe la ruta como un parámetro de lo que se hidrata.
+
+- en: |-
+    The root of the package: `jaspr build` runs from it.
+  es: |-
+    La raíz del paquete: `jaspr build` corre desde ella.
+
+- en: |-
+    The path the site is served under, which starts and ends in `/`: `/`
+    locally, `/kitsune_task_board/` on GitHub Pages. The definition
+    `BOARD_BASE` gives it.
+  es: |-
+    La ruta bajo la que se sirve el sitio, que empieza y termina en `/`:
+    `/` en local, `/kitsune_task_board/` en GitHub Pages. La da la
+    definición `BOARD_BASE`.
+
+- en: |-
+    [base] with a `/` at the start and another at the end.
+  es: |-
+    [base] con una `/` al principio y otra al final.
+
+- en: |-
+    A task, clean (Data Rule).
+
+    **It names its project by its id** ([projectId]), it never carries it
+    inside: it is the rule of isolation between domains (§5.10).
+  es: |-
+    Una tarea, limpia (Data Rule).
+
+    **Nombra a su proyecto por su id** ([projectId]), nunca lo lleva dentro:
+    es la regla de aislamiento entre dominios (§5.10).
+
+- en: |-
+    Builds a task from its parts, already converted.
+  es: |-
+    Construye una tarea a partir de sus partes ya convertidas.
+
+- en: |-
+    Its number inside its project, from 1.
+  es: |-
+    Su número dentro de su proyecto, desde 1.
+
+- en: |-
+    The id of the project it belongs to.
+  es: |-
+    El id del proyecto al que pertenece.
+
+- en: |-
+    What has to be done.
+  es: |-
+    Qué hay que hacer.
+
+- en: |-
+    At what point it is.
+  es: |-
+    En qué punto está.
+
+- en: |-
+    **Why an operation of the domain of tasks failed** (§5.3). It is not a
+    sentence: the sentence is decided by the interface.
+  es: |-
+    **Por qué falló una operación del dominio de tareas** (§5.3). No es una
+    frase: la frase la decide la interfaz.
+
+- en: |-
+    A task has no title.
+  es: |-
+    Una tarea no tiene título.
+
+- en: |-
+    The title of a task exceeds the maximum length.
+  es: |-
+    El título de una tarea supera el largo máximo.
+
+- en: |-
+    A task has a status that is not `todo`, `doing` or `done`.
+  es: |-
+    Una tarea tiene un estado que no es `todo`, `doing` ni `done`.
+
+- en: |-
+    The pure business rules of the domain of tasks (R41). Only the service use
+    calls them (R42).
+  es: |-
+    Las reglas de negocio puras del dominio de tareas (R41). Solo las llama
+    el service use (R42).
+
+- en: |-
+    The maximum length of the title of a task.
+  es: |-
+    El largo máximo del título de una tarea.
+
+- en: |-
+    **Why a task with this [title] and this [status] cannot be published**, or
+    `null` if it can. The status arrives as text: deciding which texts are a
+    status is a rule of the domain, not of the source.
+  es: |-
+    **Por qué una tarea con este [title] y este [status] no se puede
+    publicar**, o `null` si se puede. El estado llega como texto: decidir
+    qué textos son un estado es una regla del dominio, no de la fuente.
+
+- en: |-
+    **How much is done** of a project with these [tasks].
+  es: |-
+    **Cuánto lleva hecho** un proyecto con estas [tasks].
+
+- en: |-
+    Of the generation: what only exists while generating is imported with
+    @Import, and so the barrel that gathers it also compiles in the browser
+    (Jaspr and Dart, *The two environments*).
+  es: |-
+    De la generación: lo que solo existe al generar se importa con @Import, y
+    así el barril que la reúne compila también en el navegador (Jaspr y
+    Dart, *Los dos entornos*).
+
+- en: |-
+    The files of the board: one YAML per project, in `data/projects/`.
+
+    It belongs to the generation: it reads the disk with `dart:io`. It knows no
+    other element of `core/` (R16) and only hands over simple values: texts.
+  es: |-
+    Los archivos del tablero: un YAML por proyecto, en `data/projects/`.
+
+    Es de la generación: lee el disco con `dart:io`. No conoce a ningún otro
+    elemento de `core/` (R16) y solo entrega valores simples: textos.
+
+- en: |-
+    Single instance.
+  es: |-
+    Instancia única.
+
+- en: |-
+    The root of the package: the one configs/ gives. A test changes it for a
+    folder of its own (§8.3).
+  es: |-
+    La raíz del paquete: la que da configs/. Una prueba la cambia por una
+    carpeta suya (§8.3).
+
+- en: |-
+    The text of each project, by its id (the name of its file without
+    `.yaml`), in the order of its id. It throws if the folder cannot be read.
+  es: |-
+    El texto de cada proyecto, por su id (el nombre de su archivo sin
+    `.yaml`), en el orden de su id. Lanza si la carpeta no se puede leer.
+
+- en: |-
+    The text of the project [id], or `null` if it has no file.
+  es: |-
+    El texto del proyecto [id], o `null` si no tiene archivo.
+
+- en: |-
+    The tasks of a project **just as they are in its YAML file** (R23): each one
+    with its title and its status as text, empty if they are missing.
+  es: |-
+    Las tareas de un proyecto **tal como están en su archivo YAML** (R23):
+    cada una con su título y su estado como texto, vacíos si faltan.
+
+- en: |-
+    The tasks of the project [projectId], read from [text]. It throws if
+    [text] is not YAML.
+  es: |-
+    Las tareas del proyecto [projectId], leídas de [text]. Lanza si [text]
+    no es YAML.
+
+- en: |-
+    Each task as it came, in the order of the file.
+  es: |-
+    Cada tarea como vino, en el orden del archivo.
+
+- en: |-
+    From the tasks as they were read to their data rules (R24).
+
+    It receives an origin the policy has already accepted: each status is the
+    name of one of [StatusTasksDataRule].
+  es: |-
+    De las tareas tal como se leyeron a sus data rules (R24).
+
+    Recibe un origin que la policy ya dio por bueno: cada estado es el
+    nombre de uno de [StatusTasksDataRule].
+
+- en: |-
+    A validation that says **in which project** it failed.
+
+    **It is a validation, not a sixth type** (§4.3): whoever resolves by the
+    five types sees it as a validation, and whoever needs more tells it apart by
+    its type. **It carries the data, not the sentence**: the [projectId], so
+    that the interface says which file to check, and a key that says what is
+    wrong.
+  es: |-
+    Una validación que dice **en qué proyecto** falló.
+
+    **Es una validación, no un sexto tipo** (§4.3): quien resuelve por los
+    cinco tipos la ve como una validación, y quien necesita más la distingue
+    por su tipo. **Lleva el dato, no la frase**: el [projectId], para que la
+    interfaz diga qué archivo revisar, y una clave que dice qué está mal.
+
+- en: |-
+    The id of the project: the name of its file.
+  es: |-
+    El id del proyecto: el nombre de su archivo.
+
+- en: |-
+    Reads the tasks of a project from its file, and works out its progress with
+    the policy (R42). It belongs to the generation, and it is the error boundary
+    (§5.3).
+  es: |-
+    Lee las tareas de un proyecto de su archivo, y calcula su avance con la
+    policy (R42). Es de la generación, y es la frontera de error (§5.3).
+
+- en: |-
+    How `interface/` reaches the tasks (R13). It only passes each request to its
+    service rule: it decides nothing.
+  es: |-
+    Cómo llega `interface/` a las tareas (R13). Solo pasa cada pedido a su
+    service rule: no decide nada.
+
+- en: |-
+    The tasks, read from the files of their projects. It instantiates and
+    composes, nothing else (R27): not a single condition. Of the generation.
+  es: |-
+    Las tareas, leídas de los archivos de sus proyectos. Instancia y compone,
+    nada más (R27): ni una condición. De la generación.
+
+- en: |-
+    What a page shows of the tasks of a project: the tasks and their progress,
+    or why they cannot be shown.
+  es: |-
+    Lo que una página muestra de las tareas de un proyecto: las tareas y su
+    avance, o por qué no se pueden mostrar.
+
+- en: |-
+    The tasks of a project, while generating. The home page and the page of the
+    project use it: that is why it is global (§4.4, the scope decides).
+
+    The page, when it is generated, is the entry point (§5.11) and asks this
+    logic for it, which invokes the consumer and processes the response like any
+    other (R28).
+  es: |-
+    Las tareas de un proyecto, al generar. La usan la portada y la página del
+    proyecto: por eso es global (§4.4, el alcance decide).
+
+    La página, al generarse, es el punto de entrada (§5.11) y se lo pide a
+    esta lógica, que invoca el consumer y procesa la respuesta como cualquier
+    otra (R28).
+
+- en: |-
+    The tasks of [projectId] and their progress.
+
+    **By the type of the failure, exhaustively** (R30): a file with a badly
+    written task generates the page with a notice ([problem]), so that the
+    rest of the board is published; any other failure stops the build. It is
+    never swallowed in silence.
+  es: |-
+    Las tareas de [projectId] y su avance.
+
+    **Por el tipo del fallo, de forma exhaustiva** (R30): un archivo con
+    una tarea mal escrita genera la página con un aviso ([problem]), para
+    que el resto del tablero se publique; cualquier otro fallo para la
+    compilación. Nunca se traga en silencio.
+
+- en: |-
+    **The sentence of each failure, in a single place** (§5.3): `core/` says
+    why, and the interface decides how to say it. By the type and the key,
+    exhaustively (R30): a new type or key without its sentence does not compile.
+  es: |-
+    **La frase de cada fallo, en un solo sitio** (§5.3): `core/` dice por
+    qué, y la interfaz decide cómo decirlo. Por el tipo y la clave, de forma
+    exhaustiva (R30): un tipo o una clave nueva sin su frase no compila.
+
+- en: |-
+    The sentence of the key of a domain, or a general one if the failure brings
+    none.
+  es: |-
+    La frase de la clave de un dominio, o una general si el fallo no trae.
+
+- en: |-
+    The page of a project: its header and its tasks.
+
+    It waits for its logic before being generated. If the logic brings a notice,
+    the page is generated with it, **declared**: never an empty page that does
+    not say why.
+  es: |-
+    La página de un proyecto: su cabecera y sus tareas.
+
+    Espera a su lógica antes de generarse. Si la lógica trae un aviso, la
+    página se genera con él, **declarado**: nunca una página vacía sin decir
+    por qué.
+
+- en: |-
+    What is hydrated receives simple types, not data rules: the page
+    reads the fields and passes it only what it needs (R31, R37).
+  es: |-
+    Lo que se hidrata recibe tipos simples, no data rules: la página
+    lee los campos y le pasa solo lo que necesita (R31, R37).
+
+- en: |-
+    The board, with the projects its logic [board] has already read through
+    `core/`.
+
+    **The routes come out of the data**: one per project. In static mode, each
+    one is generated as its own HTML. **The frame is declared only once**, in
+    the `ShellRoute`: a page cannot forget it.
+  es: |-
+    El tablero, con los proyectos que su lógica [board] ya leyó por `core/`.
+
+    **Las rutas salen de los datos**: una por proyecto. En modo estático,
+    cada una se genera como su propio HTML. **El marco se declara una sola
+    vez**, en la `ShellRoute`: una página no puede olvidarse de él.
+
+- en: |-
+    No <base>: it would send the links to #anchors to the root.
+  es: |-
+    Sin <base>: mandaría los enlaces a #anclas a la raíz.
+
+- en: |-
+    The browser script, with the base in front: Jaspr would write it from the
+    root of the domain.
+  es: |-
+    El script del navegador, con la base delante: Jaspr lo escribiría
+    desde la raíz del dominio.
+
+- en: |-
+    A task as what is hydrated receives it: **a type of `interface/`**, with its
+    `@encoder` and its `@decoder`, and never the data rule (Jaspr and Dart,
+    *What is hydrated*).
+  es: |-
+    Una tarea como la recibe lo que se hidrata: **un tipo de `interface/`**,
+    con su `@encoder` y su `@decoder`, y nunca el data rule (Jaspr y
+    Dart, *Qué se hidrata*).
+
+- en: |-
+    The code of its status: `todo`, `doing` or `done`.
+  es: |-
+    El código de su estado: `todo`, `doing` o `done`.
+
+- en: |-
+    How its status is named.
+  es: |-
+    Cómo se nombra su estado.
+
+- en: |-
+    The tasks of a project, with a filter by status.
+
+    **Which status is being looked at is state of this piece alone**: it
+    coordinates nothing and nobody else reads it, so it lives in its `State` and
+    not in a logic (Jaspr and Dart, *Where the state lives*). Without the
+    browser, all of them are seen.
+  es: |-
+    Las tareas de un proyecto, con un filtro por estado.
+
+    **Qué estado se está mirando es estado de esta sola pieza**: no coordina
+    nada ni lo lee nadie más, así que vive en su `State` y no en una lógica
+    (Jaspr y Dart, *Dónde vive el estado*). Sin el navegador, se ven
+    todas.
+
+- en: |-
+    Each status by its code, with its name, in order.
+  es: |-
+    Cada estado por su código, con su nombre, en orden.
+
+- en: |-
+    What the button that removes the filter says when none is left.
+  es: |-
+    Lo que dice el botón que quita el filtro cuando no queda ninguna.
+
+- en: |-
+    The status being looked at, or `null` for all.
+  es: |-
+    El estado que se mira, o `null` para todas.
+
+- en: |-
+    The label of the status of a task, with its colour. It receives the status
+    as text (`todo`, `doing`, `done`), because what is hydrated paints it too,
+    and that receives no data rules.
+  es: |-
+    La etiqueta del estado de una tarea, con su color. Recibe el estado como
+    texto (`todo`, `doing`, `done`), porque también la pinta lo que se
+    hidrata, que no recibe data rules.
+
+- en: |-
+    The code of the status: it decides the colour.
+  es: |-
+    El código del estado: decide el color.
+
+- en: |-
+    How it is named.
+  es: |-
+    Cómo se nombra.
+
+- en: |-
+    A button with its text, which animates when pressed.
+
+    **It is the head of its folder**: what groups options (the theme, the
+    settings and the animation) is in `container/`, as part of this file.
+    Whoever uses it imports only this one, and passes only what they want to
+    change.
+
+    It carries no `@client`: it responds inside the piece that uses it, which is
+    the one that is hydrated.
+  es: |-
+    Un botón con su texto, que se anima al pulsarlo.
+
+    **Es la cabeza de su carpeta**: lo que agrupa opciones (el tema, los ajustes
+    y la animación) está en `container/`, como parte de este archivo. Quien lo
+    usa importa solo este, y pasa solo lo que quiere cambiar.
+
+    No lleva `@client`: responde dentro de la pieza que lo usa, que es la que se
+    hidrata.
+
+- en: |-
+    What it says, already written.
+  es: |-
+    Lo que dice, ya escrito.
+
+- en: |-
+    What happens when it is pressed.
+  es: |-
+    Lo que pasa al pulsarlo.
+
+- en: |-
+    Whether it is chosen, when it is one of several to choose from; if not,
+    `null`.
+  es: |-
+    Si está elegido, cuando es uno de varios que se eligen; si no, `null`.
+
+- en: |-
+    Its colours.
+  es: |-
+    Sus colores.
+
+- en: |-
+    Its size and its rhythm.
+  es: |-
+    Su tamaño y su ritmo.
+
+- en: |-
+    How it moves when pressed.
+  es: |-
+    Cómo se mueve al pulsarlo.
+
+- en: |-
+    The rules of the head and those of its parts, together: `@css` is only put
+    on a public class, and here everything that ends up in the global sheet is
+    seen.
+  es: |-
+    Las reglas de la cabeza y las de sus partes, juntas: `@css` solo se pone
+    en una clase pública, y aquí se ve todo lo que acaba en la hoja global.
+
+- en: |-
+    The values chosen by whoever uses it: the rules of its parts read them.
+  es: |-
+    Los valores que elige quien lo usa: los leen las reglas de sus partes.
+
+- en: |-
+    How a [ButtonComponentShared] moves when pressed.
+
+    It is a closed class: its variants are private, and outside the component
+    they are only chosen, with its constructors. **A new animation is one more
+    variant in this file**, with its rules, and the button does not change.
+  es: |-
+    Cómo se mueve un [ButtonComponentShared] al pulsarlo.
+
+    Es una clase cerrada: sus variantes son privadas, y fuera del componente
+    solo se eligen, con sus constructores. **Una animación nueva es una variante
+    más en este archivo**, con sus reglas, y el botón no cambia.
+
+- en: |-
+    The one of every button that does not choose another. **Changing it here
+    changes it in the whole site.**
+  es: |-
+    La de todos los botones que no eligen otra. **Cambiarla aquí la cambia en
+    todo el sitio.**
+
+- en: |-
+    It shrinks to [scale] times its size, and comes back.
+  es: |-
+    Se encoge hasta [scale] veces su tamaño, y vuelve.
+
+- en: |-
+    It sinks [depth] pixels, like a key, and comes back.
+  es: |-
+    Se hunde [depth] píxeles, como una tecla, y vuelve.
+
+- en: |-
+    It fades to [opacity], and comes back.
+  es: |-
+    Se atenúa hasta [opacity], y vuelve.
+
+- en: |-
+    It does not move.
+  es: |-
+    No se mueve.
+
+- en: |-
+    The class the button carries: it decides its rules.
+  es: |-
+    La clase que lleva el botón: decide sus reglas.
+
+- en: |-
+    What whoever uses it chose, for those rules.
+  es: |-
+    Lo que eligió quien lo usa, para esas reglas.
+
+- en: |-
+    Whether there is something to wait for until it ends.
+  es: |-
+    Si hay algo que esperar a que termine.
+
+- en: |-
+    Whoever asks for less motion on their device does not see it. It lasts
+    something, and not zero, so that the button finds out it has ended.
+  es: |-
+    Quien pide menos movimiento en su dispositivo no lo ve. Dura algo, y no
+    cero, para que el botón se entere de que terminó.
+
+- en: |-
+    The colours of a [ButtonComponentShared], by its weight on its screen. They
+    come from the values of the design: here it is only said which ones.
+  es: |-
+    Los colores de un [ButtonComponentShared], por lo que pesa en su pantalla.
+    Salen de los valores del diseño: aquí solo se dice cuáles.
+
+- en: |-
+    The main action: the background, with the colour of the brand.
+  es: |-
+    La acción principal: el fondo, con el color de la marca.
+
+- en: |-
+    One of several to choose from: only the chosen one carries the colour of
+    the brand.
+  es: |-
+    Uno de varios que se eligen: solo el elegido lleva el color de la marca.
+
+- en: |-
+    The size and the rhythm of a [ButtonComponentShared].
+  es: |-
+    El tamaño y el ritmo de un [ButtonComponentShared].
+
+- en: |-
+    Whether it is small, to put it next to others.
+  es: |-
+    Si es pequeño, para ponerlo junto a otros.
+
+- en: |-
+    How long the animation takes, with its way in and its way back.
+  es: |-
+    Cuánto tarda la animación, con su ida y su vuelta.
+
+- en: |-
+    It runs after `jaspr build`, from the root of the package:
+
+        dart run tool/after_build.dart
+        dart run -DBOARD_BASE=/path/ tool/after_build.dart
+
+    It writes the search index in `build/jaspr`. It only starts things: the
+    projects are read and the index is written through `core/`, with the logics
+    of the interface. `BOARD_BASE` is the path the site is served under: the
+    same compilation definition that `jaspr build` is given.
+  es: |-
+    Se corre después de `jaspr build`, desde la raíz del paquete:
+
+        dart run tool/after_build.dart
+        dart run -DBOARD_BASE=/ruta/ tool/after_build.dart
+
+    Escribe en `build/jaspr` el índice de búsqueda. Solo arranca: los
+    proyectos se leen y el índice se escribe por `core/`, con las lógicas de
+    la interfaz. `BOARD_BASE` es la ruta bajo la que se sirve el sitio: la
+    misma definición de compilación que se le da a `jaspr build`.
+
+- en: |-
+    **The shape of the search index** (`board.json`): one entry per task, with
+    short keys. It lives in the interface because it is a way of delivering the
+    data (R37); the data rule knows nothing of it.
+  es: |-
+    **La forma del índice de búsqueda** (`board.json`): una entrada por
+    tarea, con claves cortas. Vive en la interfaz porque es una forma de
+    entregar los datos (R37); el data rule no sabe de ella.
+
+- en: |-
+    The index of [board], with the [tasks] of each project by its id.
+  es: |-
+    El índice de [board], con las [tasks] de cada proyecto por su id.
+
+- en: |-
+    What the generation writes in the site besides its pages: the search index.
+    The interface builds it, because **the shape of the output is its own**
+    (R37), and a consumer writes it (Jaspr and Dart, *The content*). Any failure
+    stops the build (R30).
+  es: |-
+    Lo que la generación escribe en el sitio además de sus páginas: el índice
+    de búsqueda. Lo arma la interfaz, porque **la forma de la salida es
+    suya** (R37), y lo escribe un consumer (Jaspr y Dart, *El
+    contenido*). Cualquier fallo para la compilación (R30).
+
+- en: |-
+    Writes the search index of [board].
+  es: |-
+    Escribe el índice de búsqueda de [board].
+
+- en: |-
+    A project with a notice has no tasks to search.
+  es: |-
+    Un proyecto con un aviso no tiene tareas que buscar.
+
+- en: |-
+    The files the site serves, asked for over the network.
+
+    It belongs to the browser: it uses `fetch`. While generating there is no
+    browser to ask with, and nobody calls it.
+  es: |-
+    Los archivos que sirve el sitio, pedidos por la red.
+
+    Es del navegador: usa `fetch`. Al generar no hay navegador con el que
+    pedir, y nadie la llama.
+
+- en: |-
+    The only instance.
+  es: |-
+    La única instancia.
+
+- en: |-
+    The text of the file at [url]. It throws if the response is not a 2xx: the
+    service use turns it into a failure (R29).
+  es: |-
+    El texto del archivo en [url]. Lanza si la respuesta no es un 2xx: el
+    service use lo convierte en un fallo (R29).
+
+- en: |-
+    Asks for the search index the site serves, from the browser, and searches it
+    with its policy (R42). It is the error boundary (§5.3).
+  es: |-
+    Pide el índice de búsqueda que sirve el sitio, desde el navegador, y lo
+    busca con su policy (R42). Es la frontera de error (§5.3).
+
+- en: |-
+    The search index the site serves. It instantiates and composes, nothing else
+    (R27). It belongs to the browser, so it only instantiates pieces that work
+    in the browser (Jaspr and Dart, *The two environments*).
+  es: |-
+    El índice de búsqueda que sirve el sitio. Instancia y compone, nada más
+    (R27). Es del navegador, así que solo instancia piezas que sirven en el
+    navegador (Jaspr y Dart, *Los dos entornos*).
+
+- en: |-
+    The search of the board, in the browser. The first time it is used it asks
+    its consumer for the index, and afterwards it asks it what each search
+    finds: **it keeps the state and decides nothing** (§4.4). It is the entry
+    point of the search (§5.11).
+  es: |-
+    La búsqueda del tablero, en el navegador. La primera vez que se usa le
+    pide el índice a su consumer, y después le pregunta qué encuentra cada
+    búsqueda: **guarda el estado y no decide nada** (§4.4). Es el punto de
+    entrada de la búsqueda (§5.11).
+
+- en: |-
+    Loads the index once, from the site served under [base].
+  es: |-
+    Carga el índice una vez, del sitio servido bajo [base].
+
+- en: |-
+    Asks what [query] finds in the loaded index, at once (§5.6).
+  es: |-
+    Pregunta qué encuentra [query] en el índice cargado, en el acto (§5.6).
+
+- en: |-
+    By its type (R30): whatever fails, the search says it cannot search,
+    instead of saying there is nothing.
+  es: |-
+    Por su tipo (R30): falle lo que falle, la búsqueda dice que no puede
+    buscar, en vez de decir que no hay nada.
+
+- en: |-
+    Written by hand: Riverpod's generator cannot run with Jaspr 0.23 (Jaspr and
+    Dart, *Where the state lives*).
+  es: |-
+    Escrito a mano: el generador de Riverpod no puede correr con Jaspr 0.23
+    (Jaspr y Dart, *Dónde vive el estado*).
+
+- en: |-
+    Asks the logic for the index (R13: never the network).
+  es: |-
+    Le pide el índice a la lógica (R13: nunca a la red).
+
+- en: |-
+    Asks the logic what [query] finds: nothing is decided here.
+  es: |-
+    Le pregunta a la lógica qué encuentra [query]: aquí no se decide nada.
+
+- en: |-
+    **The Base of Kitsune, checked by its tool** (§8.4): all its rules, against
+    the code of lib/, the map of interface/ and the lists of kitsune.json. What
+    does not pass comes out written, rule by rule, with each fault.
+
+    The other tests of this folder are the project's: the ones Kitsune for
+    screens recommends and the ones of its technology.
+  es: |-
+    **La Base de Kitsune, comprobada por su herramienta** (§8.4): todas sus
+    reglas, contra el código de lib/, el mapa de interface/ y las listas de
+    kitsune.json. Lo que no pasa sale escrito, regla por regla, con cada falta.
+
+    Las demás pruebas de esta carpeta son las del proyecto: las que recomienda
+    Kitsune para pantallas y las de su tecnología.
+
+- en: |-
+    Everything compiles in the two environments; what separates the
+    environments is who instantiates. The names are followed, not the
+    imports.
+  es: |-
+    Todo compila en los dos entornos; lo que separa los entornos es
+    quién instancia. Se siguen los nombres, no los imports.
+
+- en: |-
+    A double of the service rule of tasks: it answers what it is told, without
+    files. The logic does not notice the difference, because it only knows the
+    consumer (R13).
+  es: |-
+    Un doble del service rule de tareas: responde lo que se le diga, sin
+    archivos. La lógica no nota la diferencia, porque solo conoce el consumer
+    (R13).

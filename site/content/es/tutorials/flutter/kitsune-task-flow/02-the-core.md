@@ -37,7 +37,7 @@ Lo primero es decidir **qué es un proyecto**. En Kitsune, el modelo limpio se l
 ```dart
 /// Modelo de dominio limpio de un proyecto (Data Rule).
 ///
-/// Dominio `projects` de la Estructura `data/`. Vive en `container/` junto a los
+/// Dominio `projects` de la estructura `data/`. Vive en `container/` junto a los
 /// códigos de sus fallos. Constructor privado, factory semántica y
 /// `copyWith`. Sin lógica de negocio, sin acceso a `infra/`, sin frameworks.
 class ProjectsDataRule {

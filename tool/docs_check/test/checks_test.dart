@@ -256,6 +256,72 @@ void main() {
         contains(contains('code blocks')),
       );
     });
+    test('a line left in Spanish, in the prose or in a block of text', () {
+      const row = '| `La lógica combina tarea y usuario` | `core/rules/` |';
+      const tree = '├── files/   Los archivos de las copias';
+      const code = "final a = 'No hay proyectos aún';";
+      String page(String title, String heading, String prose) =>
+          '---\ntitle: $title\n---\n# $title\n\n## $heading\n\n$prose\n\n'
+          '$row\n\n```text\n$tree\n```\n\n```dart\n$code\n```\n\n'
+          '### Consumer Rule: core/rules/consumers/\n';
+      writePair(
+        'intro.md',
+        page('Inicio', 'El problema', 'Lo que se hace.'),
+        page('Start', 'The problem', 'What is done.'),
+      );
+      // The code is the example's, and a name is the same in both.
+      expect(run('translations').map((v) => v.message), [
+        contains('La lógica'),
+        contains('Los archivos'),
+      ]);
+    });
+  });
+
+  group('a word left in Spanish in a block', () {
+    String page(String prose, String block) =>
+        '---\ntitle: T\n---\n# T\n\n## El problema\n\n$prose\n\n$block\n\n'
+        '### Consumer Rule: core/rules/consumers/\n';
+    List<String> left(String es, String en) {
+      writePair(
+        'intro.md',
+        page('Hay que formatear sin barril: una consulta concreta entra.', es),
+        page('Format it without a barrel: a concrete query goes in.', en),
+      );
+      return [for (final v in run('translations')) v.message];
+    }
+
+    test('it is seen alone, in half a line and in a comment', () {
+      expect(left('```\n<formatear>\n```', '```\n<formatear>\n```'), [
+        contains('(formatear)'),
+      ]);
+      expect(
+        left(
+          '```text\na/   ← barril de a/: b no entra\n```',
+          '```text\na/   ← barrel of a/: b no entra\n```',
+        ),
+        [contains('(entra)')],
+      );
+      expect(
+        left(
+          '```dart\nf() { /* consulta concreta */ }\n```',
+          '```dart\nf() { /* consulta concreta */ }\n```',
+        ),
+        [contains('(consulta, concreta)')],
+      );
+    });
+    test('code is not prose, and a frozen page does not change', () {
+      const code =
+          "```dart\nfinal barril = entra('consulta concreta'); // a barrel\n```";
+      expect(left(code, code), isEmpty);
+      const tree = '```text\nformatear/barril.dart   ← `consulta`\n```';
+      expect(left(tree, tree), isEmpty);
+      const old = '---\ntitle: T\n---\n# T\n\n```\n<formatear>\n```\n';
+      writePair('archive/1.0/a.md', old, old);
+      expect(
+        run('translations').where((v) => '$v'.contains('archive')),
+        isEmpty,
+      );
+    });
   });
 
   group('links', () {
@@ -839,10 +905,99 @@ void main() {
       write('site/content/es/guide.md', includePage('Guía', 'viejo'));
       final source = ExampleSource(repo());
       expect(
-        writeIncludes(source, p.join(tmp.path, 'site/content/es/guide.md')),
+        writeIncludes(
+          source,
+          p.join(tmp.path, 'site/content/es/guide.md'),
+          language: 'es',
+        ),
         1,
       );
       expect(run('includes'), isEmpty);
+    });
+    group('the comments of an example in English, on a page in Spanish', () {
+      const code = """
+// #region greet
+/// Greets.
+/// It is **short**.
+String greet() {
+  // ignore: a_rule
+  final url = 'https://a.b // c';
+  return 'hola'; // Said once.
+}
+// #endregion greet""";
+      const comments = '''
+- en: |-
+    Greets.
+    It is **short**.
+  es: Saluda.
+- en: Said once.
+  es: Se dice una vez.
+''';
+      const file = 'site/comments/es/demo.yaml';
+      void tagged(String code) {
+        write('examples/demo/lib/demo.dart', code);
+        write('examples/demo/kitsune.json', '{"base":"2.0","language":"en"}');
+        git(['add', '.']);
+        git(['commit', '-q', '-m', 'comments']);
+        git(['tag', '-f', 'v1.0.0']);
+      }
+
+      void writeAll() {
+        for (final l in ['es', 'en']) {
+          writeIncludes(
+            ExampleSource(repo()),
+            p.join(tmp.path, 'site/content/$l/guide.md'),
+            language: l,
+          );
+        }
+      }
+
+      test('they are written in its language, and the code is the same', () {
+        tagged(code);
+        write(file, comments);
+        writeAll();
+        expect(run('includes'), isEmpty);
+        expect(read('site/content/en/guide.md'), contains('/// Greets.\n'));
+        expect(
+          read('site/content/es/guide.md'),
+          contains(
+            '/// Saluda.\n'
+            'String greet() {\n'
+            '  // ignore: a_rule\n'
+            "  final url = 'https://a.b // c';\n"
+            "  return 'hola'; // Se dice una vez.\n"
+            '}\n',
+          ),
+        );
+      });
+      test('one that changes in the example is seen on both sides', () {
+        tagged(code);
+        write(file, comments);
+        writeAll();
+        tagged(code.replaceFirst('Said once.', 'Said twice.'));
+        writeAll();
+        expect(run('includes').map((v) => v.message), [
+          contains('is not in $file: "Said twice."'),
+          contains('no page shows this comment of demo: "Said once."'),
+        ]);
+      });
+      test('the code of the page cannot change', () {
+        tagged(code);
+        write(file, comments);
+        writeAll();
+        const page = 'site/content/es/guide.md';
+        write(page, read(page).replaceFirst("'hola'", "'adiós'"));
+        expect(run('includes').single.file, page);
+      });
+      test('the comments of a YAML file start with another mark', () {
+        final (text, missing) = translateComments(
+          "# Fixed.\na: 1 # One.\nb: '# no'\n",
+          {'Fixed.': 'Fijo.', 'One.': 'Uno.'},
+          yaml: true,
+        );
+        expect(text, "# Fijo.\na: 1 # Uno.\nb: '# no'\n");
+        expect(missing, isEmpty);
+      });
     });
     group('in a draft', () {
       // A draft of the spec, 3.0, in Spanish only. The example has moved on
@@ -915,6 +1070,7 @@ void main() {
           writeIncludes(
             ExampleSource(repo()),
             p.join(tmp.path, page),
+            language: 'es',
             at: 'draft/3.0/guide.md',
           ),
           1,

@@ -66,15 +66,9 @@ class TabComponentShared extends StatelessComponent {
       raw: {
         'background': StylesConstantConfig.accent,
         'border-color': StylesConstantConfig.accent,
-        'color': '#fff',
+        'color': StylesConstantConfig.onAccent,
       },
     ),
-    css.media(MediaQuery.raw(StylesConstantConfig.darkScheme), [
-      css(
-        '.tab-component-shared[aria-selected="true"], '
-        '.tab-component-shared[aria-pressed="true"]',
-      ).styles(raw: {'color': StylesConstantConfig.onAccentDark}),
-    ]),
     css('.tab-component-shared:focus-visible').styles(
       raw: {
         'outline':

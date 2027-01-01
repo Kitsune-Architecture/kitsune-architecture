@@ -117,7 +117,7 @@ interface/
     │       └── projects/
     │           ├── projects_page_home.dart                   ← projects → page → home: composite barrel of projects/
     │           └── views/
-    │               ├── views_projects_home.dart              ← barrel of views/: pages no entra
+    │               ├── views_projects_home.dart              ← barrel of views/: pages is left out
     │               └── project_list/
     │                   └── project_list_view_projects_home.dart   ← project_list → view → projects → home
     └── layouts_interface.dart                                ← barrel of layouts/

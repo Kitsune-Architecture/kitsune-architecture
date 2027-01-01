@@ -67,13 +67,9 @@ class ButtonComponentShared extends StatelessComponent {
       raw: {
         'background': StylesConstantConfig.accent,
         'border-color': StylesConstantConfig.accent,
-        'color': '#fff',
+        'color': StylesConstantConfig.onAccent,
       },
     ),
-    css.media(MediaQuery.raw(StylesConstantConfig.darkScheme), [
-      css('.button-component-shared.is-main')
-          .styles(raw: {'color': StylesConstantConfig.onAccentDark}),
-    ]),
     css('.button-component-shared:focus-visible').styles(
       raw: {
         'outline':

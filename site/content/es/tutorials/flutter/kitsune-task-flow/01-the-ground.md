@@ -51,10 +51,10 @@ En `configs/constants/app/` hay un solo archivo real, así que **ese archivo es 
 ```dart
 /// Constantes globales de la aplicación.
 ///
-/// Dominio `app` dentro de la Estructura `constants/` de la capa `configs/`.
-/// Es el único archivo real del Dominio, así que actúa como su **barrel
-/// compuesto**: contiene el elemento principal y es el punto de acceso público
-/// del Dominio. No se crea un barrel de Dominio aparte ni un `container/`.
+/// Dominio `app` de la estructura `constants/`, en la capa `configs/`. Es el
+/// único archivo real del dominio, así que actúa como su **barril compuesto**:
+/// contiene el elemento principal y es el punto de acceso público del dominio.
+/// No se crea un barril de dominio aparte ni un `container/`.
 class AppConstantConfig {
   const AppConstantConfig._();
 
@@ -75,6 +75,7 @@ Las imágenes, como el logo, viven fuera de `lib/`, en `assets/`, como es costum
 ```json
 {
   "base": "3.0",
+  "language": "en",
   "interface": {
     "note": "Entry and exit: what talks to whoever uses the system, here through screens. The project decides its form (R3), based on the recommended form Kitsune for screens 1.0. On top of it, this project adds what is its own.",
     "global": "shared",

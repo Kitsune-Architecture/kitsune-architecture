@@ -67,7 +67,8 @@ names.
   `versions.yaml` names, through `<!-- include <example>:path#region -->`
   markers. Never edit an
   included block by hand: change the example, move its tag, and run
-  `dart run docs_check:includes`.
+  `dart run docs_check:includes`. Its comments go in the language of the page:
+  their translations are in `site/comments/<language>/<example>.yaml`.
 - **Generated files are not edited**: `kitsune-rules.md`, `llms.txt`, the search
   index and the downloads come out of the site build (`site/tool/after_build.dart`).
 - **Nothing private.** No names of private projects or people and no dated

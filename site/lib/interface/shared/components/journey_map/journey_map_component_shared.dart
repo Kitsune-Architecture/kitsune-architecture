@@ -1059,13 +1059,9 @@ List<StyleRule> get _styles => [
   css('.journey-map-component-shared__press-title').styles(
     raw: {
       'font': '700 16px ${StylesConstantConfig.sans}',
-      'fill': '#fff !important',
+      'fill': '${StylesConstantConfig.onAccent} !important',
     },
   ),
-  css.media(MediaQuery.raw(StylesConstantConfig.darkScheme), [
-    css('.journey-map-component-shared__press-title')
-        .styles(raw: {'fill': '#1a1206 !important'}),
-  ]),
   css('.journey-map-component-shared__chip').styles(
     raw: {
       'fill': StylesConstantConfig.bg,

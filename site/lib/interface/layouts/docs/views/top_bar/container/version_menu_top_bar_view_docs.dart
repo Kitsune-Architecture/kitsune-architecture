@@ -47,12 +47,16 @@ class LinkVersionTopBarDocs {
 class VersionMenuTopBarViewDocs extends StatefulComponent {
   const VersionMenuTopBarViewDocs({
     required this.label,
+    required this.shortLabel,
     required this.links,
     super.key,
   });
 
   /// `Versión 3.0`.
   final String label;
+
+  /// The same on a phone, where there is no room for it: `3.0`.
+  final String shortLabel;
   final List<LinkVersionTopBarDocs> links;
 
   @override
@@ -77,6 +81,14 @@ class VersionMenuTopBarViewDocs extends StatefulComponent {
         .styles(raw: {'display': 'none'}),
     css('.version-menu-top-bar-view-docs summary::after')
         .styles(raw: {'content': '" ▾"'}),
+    css('.version-menu-top-bar-view-docs__short')
+        .styles(raw: {'display': 'none'}),
+    css.media(MediaQuery.raw(StylesConstantConfig.phone), [
+      css('.version-menu-top-bar-view-docs__label')
+          .styles(raw: {'display': 'none'}),
+      css('.version-menu-top-bar-view-docs__short')
+          .styles(raw: {'display': 'inline'}),
+    ]),
     css('.version-menu-top-bar-view-docs ul').styles(
       raw: {
         'position': 'absolute',
@@ -131,13 +143,21 @@ class _VersionMenuTopBarViewDocsState extends State<VersionMenuTopBarViewDocs> {
   Component build(BuildContext context) =>
       details(classes: 'version-menu-top-bar-view-docs', open: _open, [
         summary(
+          attributes: {'aria-label': component.label},
           events: {
             'click': (e) {
               e.preventDefault();
               setState(() => _open = !_open);
             },
           },
-          [.text(component.label)],
+          [
+            span(classes: 'version-menu-top-bar-view-docs__label', [
+              .text(component.label),
+            ]),
+            span(classes: 'version-menu-top-bar-view-docs__short', [
+              .text(component.shortLabel),
+            ]),
+          ],
         ),
         ul([
           for (final l in component.links)

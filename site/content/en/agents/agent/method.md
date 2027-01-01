@@ -116,11 +116,11 @@ Commits **don't carry** the agent's co-author line (`includeCoAuthoredBy: false`
 **5 · Each code phase: the agent runs and commits, without asking for its turn.** With the commands the settings say, in this order:
 
 ```
-<formatear>
-<analizar>
+<format>
+<analyze>
 <test> <the tests of the phase>
-<probar>
-<comprobar el formato>
+<test>
+<check the format>
 git add -A
 git commit -m "<branch> F<n>: <what>"
 ```

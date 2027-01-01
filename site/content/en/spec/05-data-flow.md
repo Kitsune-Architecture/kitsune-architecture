@@ -116,8 +116,8 @@ class AppDatabaseInfra {
   static final AppDatabaseInfra instance = AppDatabaseInfra._();
   AppDatabaseInfra._();
 
-  Future<TasksRow?>      taskById(int id)              { /* consulta concreta */ }
-  Future<List<TasksRow>> allTasks()                     { /* consulta concreta */ }
+  Future<TasksRow?>      taskById(int id)              { /* concrete query */ }
+  Future<List<TasksRow>> allTasks()                     { /* concrete query */ }
   Future<TasksRow>       insertTask({required String title}) { /* concrete insert */ }
 }
 ```
@@ -185,12 +185,12 @@ sealed class ResponseRule<T> {
     required R Function(FailuresResponseRule failure) onFailure,
   });
   /// Asks for the next operation only if this one went well; if not, its failure
-  /// pasa tal cual y la siguiente no se llama.
+  /// goes through as it is and the next one is not called.
   Future<ResponseRule<R>> andThen<R>(
     Future<ResponseRule<R>> Function(T data) next,
   );
 
-  /// La misma respuesta con otro dato; un fallo queda igual.
+  /// The same response with other data; a failure stays the same.
   ResponseRule<R> map<R>(R Function(T data) convert);
 }
 
@@ -268,7 +268,7 @@ Composite barrel of the **failures/** domain, with the sealed base:
 ```dart
 // core/rules/responses/failures/failures_responses_rules.dart
 
-/// Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
+/// Base of the failure taxonomy. Sealed to allow exhaustive resolution.
 /// The subtypes live in container/ and are composed with part (same library).
 library;
 
@@ -281,7 +281,7 @@ part 'container/infrastructure_failures_response_rule.dart';
 
 sealed class FailuresResponseRule {
   /// Technical, for the log; never shown (§5.3). Optional and positional:
-  /// un fallo de la 2.0 construido con su mensaje sigue compilando.
+  /// a 2.0 failure built with its message still compiles.
   final String message;
   const FailuresResponseRule([this.message = '']);
 }
@@ -614,7 +614,7 @@ The isolation between domains is upheld by two rules. The first is reference by 
 |---|---|
 | `TasksDataRule with ownerId of type text` | `TasksDataRule with an embedded UsersDataRule` |
 | `Money or Email in the shared kernel` | `A complete entity of another domain in the shared kernel` |
-| `La lógica combina tarea y usuario para la vista` | `El data rule de tasks importa el de users` |
+| `The logic combines task and user for the view` | `The data rule of tasks imports the one of users` |
 
 **The shared kernel is a common declaration, not a container.** Each cross-cutting concept **is still its own domain**, with its usual positional name, and **is declared as kernel** in a list of the project, next to that of declared pairs of §8.4, **each one with its reason**. What the rule protects is **the direction of the dependency**: that two domains depend on something common and not one on the other. A common container would force every concept to be renamed and would end up being the catch-all that is to be avoided.
 

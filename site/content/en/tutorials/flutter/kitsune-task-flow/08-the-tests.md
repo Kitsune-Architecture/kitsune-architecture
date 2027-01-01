@@ -1,5 +1,5 @@
 ---
-source_hash: 0a9c09b71976d6b284fd67179319c19e5e15485c38ea73747802d23b40f5ab1a
+source_hash: 89c7af03e9e16f929f8e6e03f4c3a190c8373bdeec39c4ab23f1054301b8f830
 title: "Stage 7 · The tests"
 version: "1.0"
 spec: "3.0"
@@ -25,8 +25,8 @@ screenshots/           The screenshot script
 
 <!-- include kitsune_task_flow:test/widget_test.dart#app -->
 ```dart
-/// La app entera, con los dobles de los services en lugar de los reales: la
-/// interfaz se prueba sin tocar la base de datos (§8.3).
+/// The whole app, with the doubles of the services in place of the real ones:
+/// the interface is tested without touching the database (§8.3).
 Widget _app(
   ProjectsServiceDouble projects, {
   List<TasksDataRule> withTasks = const [],
@@ -69,17 +69,17 @@ The rules of Kitsune can be checked by reading the code: **what each file import
 
 <!-- include kitsune_task_flow:test/architecture/kitsune_architecture_test.dart -->
 ```dart
-// **La Base de Kitsune, comprobada por su herramienta** (§8.4): todas sus
-// reglas, contra el código de lib/, el mapa de interface/ y las listas de
-// kitsune.json. Lo que no pasa sale escrito, regla por regla, con cada falta.
+// **The Base of Kitsune, checked by its tool** (§8.4): all its rules, against
+// the code of lib/, the map of interface/ and the lists of kitsune.json. What
+// does not pass comes out written, rule by rule, with each fault.
 //
-// Las demás pruebas de esta carpeta son las del proyecto: las que recomienda
-// Kitsune para pantallas y las de su tecnología.
+// The other tests of this folder are the project's: the ones Kitsune for
+// screens recommends and the ones of its technology.
 import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('el proyecto sigue Kitsune Architecture', () {
+  test('the project follows Kitsune Architecture', () {
     expect(runCommand(['.'], rules: baseRules, tool: 'kitsune_check_dart'), 0);
   });
 }
@@ -105,18 +105,18 @@ It checks **the fixed form and the containers, and that each import goes in by t
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 
-/// **Los incumplimientos conocidos** de las reglas de arquitectura (§8.4).
+/// **The known breaches** of the architecture rules (§8.4).
 ///
-/// Cada entrada es `'<regla> · <archivo> · <qué>'`, **con el trabajo que la
-/// resolverá escrito al lado**, en un comentario. Un proyecto que adopta
-/// Kitsune con código previo nace con esta lista llena; **solo puede
-/// vaciarse**: una falta nueva hace fallar la prueba, y una excepción que ya no
-/// se cumple, también, para que se borre.
+/// Each entry is `'<rule> · <file> · <what>'`, **with the work that will solve
+/// it written beside it**, in a comment. A project that adopts Kitsune with
+/// existing code starts with this list full; **it can only be emptied**: a new
+/// fault makes the test fail, and so does an exception that no longer holds, so
+/// that it is deleted.
 ///
-/// El ejemplo nace con ella vacía: no tiene nada que declarar.
+/// The example starts with it empty: it has nothing to declare.
 const Set<String> exceptionsArchitecture = {};
 
-/// Compara lo que encontró una regla con lo que la lista declara para ella.
+/// Compares what a rule found with what the list declares for it.
 void expectRuleArchitecture(String rule, Set<String> found) {
   final declared = {
     for (final entry in exceptionsArchitecture)
@@ -129,9 +129,9 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       fresh,
-      'Faltas NUEVAS de $rule: se corrigen en este trabajo, o, si no cabe en '
-      'él, se declaran en exceptionsArchitecture con el trabajo que las '
-      'resolverá.',
+      'NEW faults of $rule: they are fixed in this work, or, if they do not '
+      'fit in it, declared in exceptionsArchitecture with the work that will '
+      'solve them.',
     ),
   );
   final gone = declared.difference(found).toList()..sort();
@@ -140,30 +140,30 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       gone,
-      'Excepciones de $rule que ya no se dan: están corregidas. Bórralas de '
-      'exceptionsArchitecture: la lista solo puede vaciarse.',
+      'Exceptions of $rule that no longer hold: they are fixed. Delete them from '
+      'exceptionsArchitecture: the list can only be emptied.',
     ),
   );
 }
 
-/// Para las reglas que **nacen sin lista**: cualquier falta es un incumplimiento.
+/// For the rules that **start without a list**: any fault is a breach.
 void expectNoFaultsArchitecture(String rule, Set<String> found) =>
     expectNoneArchitecture(
       found,
-      'Faltas de $rule: esta regla no admite excepciones.',
+      'Faults of $rule: this rule accepts no exceptions.',
     );
 
-/// **Que [found] esté vacío**, y si no, el [message] con la lista entera.
+/// **That [found] is empty**, and if not, the [message] with the whole list.
 void expectNoneArchitecture(Iterable<String> found, String message) {
   final list = found.toList()..sort();
   expect(list, isEmpty, reason: listedArchitecture(list, message));
 }
 
-/// **El mensaje, con la lista entera**: al enseñar lo que encontró, la prueba
-/// solo escribe los 24 primeros de una lista larga, y el resto se ve como
-/// `...`. En el mensaje van todos, con cuántos son.
+/// **The message, with the whole list**: when showing what it found, the test
+/// only writes the first 24 of a long list, and the rest is seen as `...`. In
+/// the message they all go, with how many there are.
 String listedArchitecture(List<String> found, String message) =>
-    '$message\n${found.length} en total:\n${found.join('\n')}';
+    '$message\n${found.length} in total:\n${found.join('\n')}';
 ```
 
 **Declaring is not exempting.** What the project decides (the atomic case, the coordinating consumers and the receipts of [stage 5](06-real-time-and-atomic.md), a *shared kernel*) goes in its list of `kitsune.json` (`atomic`, `coordinators`, `proofs`, `kernel`), with its reason, and does not have to be emptied.
