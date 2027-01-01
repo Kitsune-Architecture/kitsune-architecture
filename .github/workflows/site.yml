@@ -1,0 +1,82 @@
+name: site
+
+# Builds the site (site/) from its content (site/content/) and publishes it on GitHub Pages from
+# main. On a pull request it is built and its links are checked, but it is
+# not published. The versions are pinned (R-10): Dart, jaspr_cli and, through
+# site/pubspec.lock, every package.
+on:
+  pull_request:
+    paths:
+      - site/**
+      - tool/docs_check/**
+      - LICENSE
+      - .github/workflows/site.yml
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - tool/docs_check/**
+      - LICENSE
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.3
+      - name: Where the site is published
+        if: github.event_name != 'pull_request'
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Base and address of the site
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          # A pull request is not published: it is built as a project site.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_PATH=/kitsune-architecture
+            BASE_URL=https://kitsune-architecture.github.io/kitsune-architecture
+          fi
+          echo "KITSUNE_SITE_BASE=${BASE_PATH}/" >> "$GITHUB_ENV"
+          echo "KITSUNE_SITE_URL=${BASE_URL}/" >> "$GITHUB_ENV"
+      - run: dart pub get --enforce-lockfile
+      - run: dart pub global activate jaspr_cli 0.23.4
+      - run: dart format --output=none --set-exit-if-changed lib tool test
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - run: jaspr build --dart-define=KITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" --dart-define=KITSUNE_SITE_URL="$KITSUNE_SITE_URL"
+      - run: dart run -DKITSUNE_SITE_BASE="$KITSUNE_SITE_BASE" -DKITSUNE_SITE_URL="$KITSUNE_SITE_URL" tool/after_build.dart
+      - run: dart run tool/check_links.dart
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/build/jaspr
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

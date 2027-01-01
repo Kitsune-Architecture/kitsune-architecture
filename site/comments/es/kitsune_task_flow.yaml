@@ -1,0 +1,965 @@
+# The comments of the example that its tutorial in Spanish shows, in Spanish.
+# The code is the example's: `dart run docs_check:includes` writes it with
+# these comments (tool/docs_check/README.md).
+
+- en: |-
+    The startup file of the process.
+
+    Outside the three layers. Its only responsibility is to start the app: wrap
+    the tree in a `ProviderScope` (required by Riverpod) and mount the root
+    widget `AppInterface` exposed by `interface/`.
+  es: |-
+    El archivo de arranque del proceso.
+
+    Fuera de las tres capas. Su única responsabilidad es arrancar la app:
+    envolver el árbol en un `ProviderScope` (necesario para Riverpod) y montar
+    el widget raíz `AppInterface` expuesto por `interface/`.
+
+- en: |-
+    Global constants of the application.
+
+    Domain `app` of the structure `constants/`, in the `configs/` layer. It is
+    the only real file of the domain, so it acts as its **composite barrel**: it
+    holds the main element and is the public access point of the domain. Neither
+    a separate domain barrel nor a `container/` is created.
+  es: |-
+    Constantes globales de la aplicación.
+
+    Dominio `app` de la estructura `constants/`, en la capa `configs/`. Es el
+    único archivo real del dominio, así que actúa como su **barril compuesto**:
+    contiene el elemento principal y es el punto de acceso público del dominio.
+    No se crea un barril de dominio aparte ni un `container/`.
+
+- en: |-
+    Visible name of the application.
+  es: |-
+    Nombre visible de la aplicación.
+
+- en: |-
+    Version of the application.
+  es: |-
+    Versión de la aplicación.
+
+- en: |-
+    Clean domain model of a project (Data Rule).
+
+    Domain `projects` of the structure `data/`. It lives in `container/` next to
+    the codes of its failures. Private constructor, semantic factory and
+    `copyWith`. No business logic, no access to `infra/`, no frameworks.
+  es: |-
+    Modelo de dominio limpio de un proyecto (Data Rule).
+
+    Dominio `projects` de la estructura `data/`. Vive en `container/` junto a los
+    códigos de sus fallos. Constructor privado, factory semántica y
+    `copyWith`. Sin lógica de negocio, sin acceso a `infra/`, sin frameworks.
+
+- en: |-
+    Identifier.
+  es: |-
+    Identificador.
+
+- en: |-
+    Name of the project.
+  es: |-
+    Nombre del proyecto.
+
+- en: |-
+    Creation date.
+  es: |-
+    Fecha de creación.
+
+- en: |-
+    Builds a `ProjectsDataRule` from its parts, already transformed.
+  es: |-
+    Construye un `ProjectsDataRule` a partir de sus partes ya transformadas.
+
+- en: |-
+    Copy with changes.
+  es: |-
+    Copia con cambios.
+
+- en: |-
+    Algebraic type of the system's response. It is the only return type of every
+    `Service Use`: it is always resolved with `.resolve()`.
+  es: |-
+    Tipo algebraico de respuesta del sistema. Es el único tipo de retorno de
+    todo `Service Use`: se resuelve siempre con `.resolve()`.
+
+- en: |-
+    Base constructor.
+  es: |-
+    Constructor base.
+
+- en: |-
+    `true` if the operation succeeded.
+  es: |-
+    `true` si la operación fue exitosa.
+
+- en: |-
+    `true` if the operation failed.
+  es: |-
+    `true` si la operación falló.
+
+- en: |-
+    Resolves the response through its two branches. The only authorized way to
+    consume a `ResponseRule<T>` (native pattern matching is not used).
+  es: |-
+    Resuelve la respuesta por sus dos ramas. Única forma autorizada de
+    consumir un `ResponseRule<T>` (no se usa pattern matching nativo).
+
+- en: |-
+    Asks for the next operation **only if this one went well**; otherwise its
+    failure passes through as it is and the next one is not called.
+  es: |-
+    Pide la operación siguiente **solo si esta salió bien**; si no, su fallo
+    pasa tal cual y la siguiente no se llama.
+
+- en: |-
+    The same response with other data; a failure stays the same.
+  es: |-
+    La misma respuesta con otro dato; un fallo queda igual.
+
+- en: |-
+    Sentinel type with no payload. It is used as `ResponseRule<Unit>` in
+    operations that return no data (deleting, updating with no return). It
+    replaces `void`.
+  es: |-
+    Tipo centinela sin payload. Se usa como `ResponseRule<Unit>` en operaciones
+    que no retornan datos (eliminar, actualizar sin retorno). Reemplaza a `void`.
+
+- en: |-
+    Single instance of [Unit].
+  es: |-
+    Instancia única de [Unit].
+
+- en: |-
+    Base of the taxonomy of failures. Sealed to allow exhaustive resolution.
+
+    **A failure carries no sentences for people** (§5.3): `core/` decides
+    **why** it failed, and the interface decides **how to say it**. The key
+    comes in through a named constructor (`.keyed`) because Dart does not allow
+    mixing optional positional parameters with named ones, and the message of
+    2.0 was positional.
+  es: |-
+    Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
+
+    **Un fallo no lleva frases para personas** (§5.3): `core/` decide **por qué**
+    falló, y la interfaz decide **cómo decirlo**. La clave entra por un
+    constructor con nombre (`.keyed`) porque Dart no deja mezclar parámetros
+    opcionales posicionales con nombrados, y el mensaje de la 2.0 era posicional.
+
+- en: |-
+    A failure that only says its type, or the 2.0 form with its [message].
+  es: |-
+    Un fallo que solo dice su tipo, o la forma de la 2.0 con su [message].
+
+- en: |-
+    A failure with **the code of its domain**, which says why it happened.
+  es: |-
+    Un fallo con **el código de su dominio**, que dice por qué ocurrió.
+
+- en: |-
+    For a refined type (§4.3), whose fields already say why: the [key] says in
+    which operation of its domain it happened.
+  es: |-
+    Para un tipo refinado (§4.3), cuyos campos ya dicen por qué: la [key]
+    dice en qué operación de su dominio ocurrió.
+
+- en: |-
+    **Technical, for the log; never shown.** Empty, unless it adds something
+    to the log, which already keeps the exception.
+  es: |-
+    **Técnico, para el registro; nunca se muestra.** Vacío, salvo que le añada
+    algo al registro, que ya guarda la excepción.
+
+- en: |-
+    The code of the domain that says why it failed, or `null` if the type is
+    enough.
+  es: |-
+    El código del dominio que dice por qué falló, o `null` si basta el tipo.
+
+- en: |-
+    Technical, for the log: the type, the key and the message. Never a
+    sentence for a person.
+  es: |-
+    Técnico, para el registro: el tipo, la clave y el mensaje. Nunca una frase
+    para una persona.
+
+- en: |-
+    **Why an operation of the domain of projects failed** (§5.3).
+
+    It is the key of a failure when the only thing that changes is the sentence:
+    the interface resolves it with an exhaustive `switch`, so a new code without
+    its sentence does not compile. **It is not a sentence**: what the person is
+    told is decided by the interface.
+  es: |-
+    **Por qué falló una operación del dominio de proyectos** (§5.3).
+
+    Es la clave de un fallo cuando lo único que cambia es la frase: la interfaz
+    la resuelve con un `switch` exhaustivo, así que un código nuevo sin su frase
+    no compila. **No es una frase**: lo que se le dice a la persona lo decide la
+    interfaz.
+
+- en: |-
+    There is no project with that id.
+  es: |-
+    No existe un proyecto con ese id.
+
+- en: |-
+    The name is empty once its spaces are removed.
+  es: |-
+    El nombre está vacío después de quitarle los espacios.
+
+- en: |-
+    The name exceeds the maximum length.
+  es: |-
+    El nombre supera el largo máximo.
+
+- en: |-
+    There is already a project with that name.
+  es: |-
+    Ya existe un proyecto con ese nombre.
+
+- en: |-
+    The backup belongs to another project.
+  es: |-
+    La copia de seguridad es de otro proyecto.
+
+- en: |-
+    Failure: a text exceeds its maximum length.
+
+    **It is a validation, not a sixth type** (§4.3): it refines
+    [ValidationFailuresResponseRule], so whoever resolves by the five types
+    still sees it as a validation, and whoever needs more tells it apart by its
+    type. **It carries the data, not the sentence**: the [limit] the interface
+    writes its own with, and a [key] that says which text it was.
+  es: |-
+    Fallo: un texto supera su largo máximo.
+
+    **Es una validación, no un sexto tipo** (§4.3): refina
+    [ValidationFailuresResponseRule], así que quien resuelve por los cinco tipos
+    lo sigue viendo como una validación, y quien necesita más lo distingue por
+    su tipo. **Lleva el dato, no la frase**: el [limit] con que la interfaz
+    escribe la suya, y una [key] que dice qué texto era.
+
+- en: |-
+    Constructor.
+  es: |-
+    Constructor.
+
+- en: |-
+    The maximum length, in characters.
+  es: |-
+    El largo máximo, en caracteres.
+
+- en: |-
+    The pure business rules of the domain of projects (R41).
+
+    No state, no `infra/` and no universal response: it receives simple values
+    and returns simple values and data rules of its domain. Only the service use
+    consults it (R42), and decides which response comes out of what the policy
+    worked out.
+  es: |-
+    Las reglas de negocio puras del dominio de proyectos (R41).
+
+    Sin estado, sin `infra/` y sin la respuesta universal: recibe valores
+    simples y devuelve valores simples y data rules de su dominio. Solo la
+    consulta el service use (R42), que decide qué respuesta sale de lo que la
+    policy calculó.
+
+- en: |-
+    Maximum length of the name of a project.
+
+    The table limits it too, but there a long name would be an infrastructure
+    failure. Deciding it here makes it a validation with its own key.
+  es: |-
+    Largo máximo del nombre de un proyecto.
+
+    La tabla también lo limita, pero allí un nombre largo sería un fallo de
+    infraestructura. Decidirlo aquí lo convierte en una validación con su
+    propia clave.
+
+- en: |-
+    The name as it is kept: no spaces around it.
+  es: |-
+    El nombre tal como se guarda: sin espacios alrededor.
+
+- en: |-
+    Why an already normalized name cannot be used, or `null` if it can.
+
+    It returns **the key**, never a sentence: what the person is told is
+    decided by the interface (§5.3).
+  es: |-
+    Por qué un nombre ya normalizado no se puede usar, o `null` si se puede.
+
+    Devuelve **la clave**, nunca una frase: lo que se le dice a la persona lo
+    decide la interfaz (§5.3).
+
+- en: |-
+    Whether the backup is the one of this project.
+  es: |-
+    Si la copia es la de este proyecto.
+
+- en: |-
+    The policy decides the rule; the service decides which response comes
+    out.
+  es: |-
+    La regla la decide la policy; el service decide qué respuesta sale.
+
+- en: |-
+    The error boundary, in a single place (§5.3): what is caught is logged and
+    **does not travel** in the failure.
+  es: |-
+    La frontera de error, en un solo sitio (§5.3): lo capturado se registra y
+    **no viaja** en el fallo.
+
+- en: |-
+    Injection of the domain of projects (composition root).
+
+    The only place of `interface/` where the concrete implementation of the
+    service is decided: it creates the `ProjectsConsumerRule` with its
+    `ProjectsServiceUse` (R14). The day the local service is swapped for an
+    online one, this file changes and no screen notices.
+  es: |-
+    Inyección del dominio de proyectos (composition root).
+
+    Único lugar de `interface/` donde se decide la implementación concreta del
+    service: crea el `ProjectsConsumerRule` con su `ProjectsServiceUse` (R14).
+    El día que el service local se cambie por uno en línea, cambia este archivo
+    y ninguna pantalla se entera.
+
+- en: |-
+    Opening a project, first removing the backups that are left over.
+  es: |-
+    Abrir un proyecto, quitando antes las copias que sobran.
+
+- en: |-
+    Deleting a project, with its backup.
+  es: |-
+    Borrar un proyecto, con su copia.
+
+- en: |-
+    Coordination and state of the list of projects.
+
+    It consumes the `ProjectsConsumerRule` through its injection and translates
+    the universal response into states with `.resolve()`. It decides no
+    business: that lives in `core/`.
+  es: |-
+    Coordinación y estado de la lista de proyectos.
+
+    Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
+    universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+
+- en: |-
+    Loads every project.
+  es: |-
+    Carga todos los proyectos.
+
+- en: |-
+    Creates a project. Returns the failure, or `null` if it went well.
+  es: |-
+    Crea un proyecto. Devuelve el fallo, o `null` si salió bien.
+
+- en: |-
+    Deletes a project and its tasks, with its backup made. Returns the
+    failure, or `null`.
+  es: |-
+    Elimina un proyecto y sus tareas, con su copia hecha. Devuelve el fallo, o
+    `null`.
+
+- en: |-
+    If it went well, loads the list again.
+  es: |-
+    Si salió bien, vuelve a cargar la lista.
+
+- en: |-
+    The list of projects. **It reads the logic** and paints its state; its rows
+    receive what they show.
+  es: |-
+    La lista de proyectos. **Lee la lógica** y pinta su estado; sus filas
+    reciben lo que enseñan.
+
+- en: |-
+    The failure of the loading, with its sentence and the option to retry.
+  es: |-
+    El fallo de la carga, con su frase y la opción de reintentar.
+
+- en: |-
+    The list: one row per project.
+  es: |-
+    La lista: una fila por proyecto.
+
+- en: |-
+    A row of the list: it repeats, so it is a part. It does not read the logic:
+    it receives what it shows and reports what is pressed.
+  es: |-
+    Una fila de la lista: se repite, así que es una parte. No lee la lógica:
+    recibe lo que enseña y avisa de lo que se pulsa.
+
+- en: |-
+    Asks for the name and creates the project. **What failed is told by the
+    helper of the failures**, from the type and the key `core/` gives.
+  es: |-
+    Pide el nombre y crea el proyecto. **Qué falló lo dice el ayudante de los
+    fallos**, a partir del tipo y la clave que da `core/`.
+
+- en: |-
+    **The sentence of a failure**, written by the interface (§5.3).
+
+    `core/` says **why** it failed: with the type of the failure (a refined one
+    carries its data in its fields) or with **the code of its domain**. Here it
+    is resolved **first by the refined type, then by the code and last by the
+    general sentence of each of the five types**, which is what a failure
+    without a key says. The `switch`es are exhaustive: a new code without its
+    sentence does not compile.
+
+    **`message` is never read**: it is technical, for the log.
+  es: |-
+    **La frase de un fallo**, escrita por la interfaz (§5.3).
+
+    `core/` dice **por qué** falló: con el tipo del fallo (uno refinado lleva sus
+    datos en sus campos) o con **el código de su dominio**. Aquí se resuelve
+    **primero por el tipo refinado, después por el código y al final por la frase
+    general de cada uno de los cinco tipos**, que es lo que dice un fallo sin
+    clave. Los `switch` son exhaustivos: un código nuevo sin su frase no compila.
+
+    **Nunca se lee `message`**: es técnico, para el registro.
+
+- en: |-
+    What the person is told about [failure].
+  es: |-
+    Lo que se le dice a la persona de [failure].
+
+- en: |-
+    The sentence of [key], or `null` if no domain declares it.
+  es: |-
+    La frase de [key], o `null` si ningún dominio la declara.
+
+- en: |-
+    The general sentence of each type: what a failure without a key says.
+  es: |-
+    La frase general de cada tipo: lo que dice un fallo sin clave.
+
+- en: |-
+    The sentences of the refined types, which carry data.
+  es: |-
+    Las frases de los tipos refinados, que llevan datos.
+
+- en: |-
+    Reports a failure with a `SnackBar`, with the sentence of the helper of the
+    failures.
+  es: |-
+    Avisa de un fallo con un `SnackBar`, con la frase del ayudante de los fallos.
+
+- en: |-
+    Shows the sentence of [failure], if there is a failure and the screen is
+    still mounted.
+  es: |-
+    Enseña la frase de [failure], si hay fallo y la pantalla sigue montada.
+
+- en: |-
+    Routes of the standalone pages (outside any layout).
+  es: |-
+    Rutas de las páginas independientes (fuera de cualquier layout).
+
+- en: |-
+    Detail of a project: standalone page, full screen.
+  es: |-
+    Detalle de un proyecto: página independiente, pantalla completa.
+
+- en: |-
+    Id of the project to show.
+  es: |-
+    Id del proyecto a mostrar.
+
+- en: |-
+    Router of the application: combines the routes of the `home` layout with the
+    ones of the standalone pages. The routes are declared typed, but the screens
+    navigate them **by name**, so as not to import `app/router/`.
+  es: |-
+    Router de la aplicación: combina las rutas del layout `home` con las de las
+    páginas independientes. Las rutas se declaran tipadas, pero las pantallas
+    las navegan **por nombre**, para no importar `app/router/`.
+
+- en: |-
+    Detail of a project: standalone page, full screen.
+
+    It brings together two domains, each with its logic: the project
+    (`ProjectDetailLogic`) and its tasks (`TasksLogicProjectDetail`). The page
+    is the only entry to its views.
+  es: |-
+    Detalle de un proyecto: página independiente, a pantalla completa.
+
+    Junta dos dominios, cada uno con su lógica: el proyecto
+    (`ProjectDetailLogic`) y sus tareas (`TasksLogicProjectDetail`). La página
+    es la única entrada a sus vistas.
+
+- en: |-
+    Id of the project.
+  es: |-
+    Id del proyecto.
+
+- en: |-
+    Route template (with the parameter of the id).
+  es: |-
+    Plantilla de ruta (con el parámetro del id).
+
+- en: |-
+    Name of the route.
+  es: |-
+    Nombre de la ruta.
+
+- en: |-
+    Finishes every task. If only the backup failed, it says both things: what
+    was done and what was not.
+  es: |-
+    Termina todas las tareas. Si solo falló la copia, dice las dos cosas: lo
+    que se hizo y lo que no.
+
+- en: |-
+    Asks for the title and creates the task.
+  es: |-
+    Pide el título y crea la tarea.
+
+- en: |-
+    Clean domain model of a task (Data Rule).
+
+    It references its project by identifier (`projectId`): it never embeds the
+    `ProjectsDataRule`. It is the rule of isolation between domains (§5.10).
+  es: |-
+    Modelo de dominio limpio de una tarea (Data Rule).
+
+    Referencia a su proyecto por identificador (`projectId`): nunca embebe el
+    `ProjectsDataRule`. Es la regla de aislamiento entre dominios (§5.10).
+
+- en: |-
+    Identifier of the task.
+  es: |-
+    Identificador de la tarea.
+
+- en: |-
+    Identifier of the project it belongs to (reference by id).
+  es: |-
+    Identificador del proyecto al que pertenece (referencia por id).
+
+- en: |-
+    Title of the task.
+  es: |-
+    Título de la tarea.
+
+- en: |-
+    Whether it is completed.
+  es: |-
+    Si está completada.
+
+- en: |-
+    Builds a `TasksDataRule` from its parts.
+  es: |-
+    Construye un `TasksDataRule` a partir de sus partes.
+
+- en: |-
+    The tasks of the project. **It reads the logic of the tasks** and paints its
+    state.
+  es: |-
+    Las tareas del proyecto. **Lee la lógica de las tareas** y pinta su estado.
+
+- en: |-
+    The list: one row per task. It is a method because it uses the [projectId]
+    of its view.
+  es: |-
+    La lista: una fila por tarea. Es un método porque usa el [projectId] de
+    su vista.
+
+- en: |-
+    A task of the list: it repeats, so it is a part. It receives what it shows
+    and reports what is pressed.
+  es: |-
+    Una tarea de la lista: se repite, así que es una parte. Recibe lo que
+    enseña y avisa de lo que se pulsa.
+
+- en: |-
+    Continuous operation (§5.6): each emission is a `ResponseRule<T>`, and an
+    error also arrives as an emission, never as an exception: it is logged,
+    the failure is emitted and the stream ends.
+
+    **It transforms the stream of `infra/`, and it is not an `async*`**:
+    cancelling an `async*` that is waiting inside an `await for` does not
+    finish until its next `yield`, and the query of the database would stay
+    open until the next change (R36). This way, cancelling reaches `infra/` at
+    once.
+  es: |-
+    Operación continua (§5.6): cada emisión es un `ResponseRule<T>`, y un
+    error también llega como una emisión, nunca como una excepción: se
+    registra, se emite el fallo y el stream termina.
+
+    **Transforma el stream de `infra/`, y no es un `async*`**: cancelar un
+    `async*` que espera dentro de un `await for` no termina hasta su siguiente
+    `yield`, y la consulta de la base seguiría abierta hasta el próximo
+    cambio (R36). Así, cancelar llega a `infra/` en el acto.
+
+- en: |-
+    The tasks of a project, in real time (§5.6).
+
+    It subscribes to a **continuous operation** (`watchByProject`): each
+    emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+    logic is disposed. The mutations do not reload by hand: the continuous
+    operation emits again on every change.
+  es: |-
+    Las tareas de un proyecto, en tiempo real (§5.6).
+
+    Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
+    un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
+    Las mutaciones no recargan a mano: la operación continua vuelve a emitir
+    ante cada cambio.
+
+- en: |-
+    Creates a task. Returns the failure, or `null` if it went well.
+  es: |-
+    Crea una tarea. Devuelve el fallo, o `null` si salió bien.
+
+- en: |-
+    Marks or unmarks a task. Returns the failure, or `null`.
+  es: |-
+    Marca o desmarca una tarea. Devuelve el fallo, o `null`.
+
+- en: |-
+    Finishes all the pending ones. Returns the whole response: they may have
+    been finished without the backup being made, and the data says so.
+  es: |-
+    Termina todas las pendientes. Devuelve la respuesta entera: se pueden
+    haber terminado sin que quede la copia, y el dato lo dice.
+
+- en: |-
+    Deletes a task. Returns the failure, or `null`.
+  es: |-
+    Elimina una tarea. Devuelve el fallo, o `null`.
+
+- en: |-
+    Deletes a project and its tasks atomically (a transaction). Returns the
+    number of projects deleted (0 or 1).
+  es: |-
+    Elimina un proyecto y sus tareas de forma atómica (transacción).
+    Devuelve el número de proyectos eliminados (0 o 1).
+
+- en: |-
+    Deletes the project **and its tasks** in a single transaction.
+
+    It is the atomic case between domains (§5.9): if the project were deleted
+    and not its tasks, there would be tasks of nobody. This service, which
+    owns the operation, solves it with the transaction of `infra/`, and it is
+    declared in the `atomic` list of `kitsune.json`.
+  es: |-
+    Elimina el proyecto **y sus tareas** en una sola transacción.
+
+    Es el caso atómico entre dominios (§5.9): si se borrara el proyecto y no
+    sus tareas, quedarían tareas de nadie. Lo resuelve este service, que posee
+    la operación, con la transacción de `infra/`, y está declarado en la lista
+    `atomic` de `kitsune.json`.
+
+- en: |-
+    **The failure stops it.** Deleting a project requires its backup: without
+    it, it is not deleted. If what fails is the deletion, the backup **stays
+    made**.
+  es: |-
+    **El fallo detiene.** Borrar un proyecto exige su copia: sin ella no se
+    borra. Si lo que falla es el borrado, la copia **se queda hecha**.
+
+- en: |-
+    Backs up the project and deletes it. **It first checks that it is there**:
+    what a step has already done stays done, so what can fail without leaving
+    anything behind goes first.
+  es: |-
+    Copia el proyecto y lo borra. **Antes comprueba que está**: lo que un paso
+    ya hizo se queda, así que lo que puede fallar sin dejar nada va primero.
+
+- en: |-
+    **The failure does not stop it, and is not told.** Removing the backups that
+    are left over goes before opening, and its failing does not prevent opening:
+    its service already logged it.
+  es: |-
+    **El fallo no detiene, y no se dice.** Quitar las copias que sobran va antes
+    de abrir, y que falle no impide abrir: su service ya lo registró.
+
+- en: |-
+    Opens the project.
+  es: |-
+    Abre el proyecto.
+
+- en: |-
+    Finishes every task of a project, and keeps a backup afterwards.
+
+    **If the backup fails, it does not stop, and it is told** (§5.8.2): the
+    tasks are already finished and are not undone because of it, but the person
+    counts on the backup.
+  es: |-
+    Termina todas las tareas de un proyecto, y guarda después una copia.
+
+    **Si la copia falla, no detiene, y se dice** (§5.8.2): las tareas ya están
+    terminadas y no se deshacen por ella, pero la persona cuenta con la copia.
+
+- en: |-
+    Constructor: the services of the two domains, through an injection.
+  es: |-
+    Constructor: los services de los dos dominios, vía injection.
+
+- en: |-
+    Finishes the pending tasks, and says whether the backup was made.
+  es: |-
+    Termina las tareas pendientes, y dice si quedó la copia.
+
+- en: |-
+    `home` layout: the frame its pages share, the navigation.
+
+    It is a `ShellRoute` (`app/router/home/`): it receives the active page
+    ([child]) and places it next to its navigation, a rail when wide and a bar
+    when narrow. **The active tab is derived from the route**: there is no
+    manual state.
+  es: |-
+    Layout `home`: el marco que comparten sus páginas, la navegación.
+
+    Es un `ShellRoute` (`app/router/home/`): recibe la página activa ([child])
+    y la pone junto a su navegación, un raíl en ancho y una barra en angosto.
+    **La pestaña activa se deriva de la ruta**: no hay estado manual.
+
+- en: |-
+    Active page (given by the `ShellRoute`).
+  es: |-
+    Página activa (la da el `ShellRoute`).
+
+- en: |-
+    Between screens, by name: never `Navigator` to change route.
+  es: |-
+    Entre pantallas, por nombre: nunca `Navigator` para cambiar de ruta.
+
+- en: |-
+    Routes of the `home` layout: the shell and its child pages.
+  es: |-
+    Rutas del layout `home`: el shell y sus páginas hijas.
+
+- en: |-
+    Shell of the `home` layout: wraps its pages with the navigation of the
+    layout.
+  es: |-
+    Shell del layout `home`: envuelve sus páginas con la navegación del layout.
+
+- en: |-
+    Projects tab.
+  es: |-
+    Pestaña de proyectos.
+
+- en: |-
+    "About" tab.
+  es: |-
+    Pestaña "Acerca de".
+
+- en: |-
+    A button with its text, which animates when pressed.
+
+    **It is the head of its folder**: what groups options (the theme, the
+    settings and the animation) is in `container/`, as part of this file.
+    Whoever uses it imports only this one, and passes only what they want to
+    change.
+  es: |-
+    Un botón con su texto, que se anima al pulsarlo.
+
+    **Es la cabeza de su carpeta**: lo que agrupa opciones (el tema, los ajustes
+    y la animación) está en `container/`, como parte de este archivo. Quien lo
+    usa importa solo este, y pasa solo lo que quiere cambiar.
+
+- en: |-
+    What it says, already written.
+  es: |-
+    Lo que dice, ya escrito.
+
+- en: |-
+    What happens when it is pressed. If it takes time, it returns its
+    `Future`.
+  es: |-
+    Lo que pasa al pulsarlo. Si tarda, devuelve su `Future`.
+
+- en: |-
+    Its colours.
+  es: |-
+    Sus colores.
+
+- en: |-
+    How it behaves.
+  es: |-
+    Cómo se comporta.
+
+- en: |-
+    How it moves when pressed.
+  es: |-
+    Cómo se mueve al pulsarlo.
+
+- en: |-
+    How pressed it is: 0, released; 1, all the way down.
+  es: |-
+    Cuánto está pulsado: 0, suelto; 1, hasta el fondo.
+
+- en: |-
+    It follows the finger. A quick tap is seen too: the way in finishes before
+    the way back starts.
+  es: |-
+    Sigue al dedo. Un toque rápido también se ve: la ida se termina antes de
+    empezar la vuelta.
+
+- en: |-
+    Whoever asks for less motion on their device does not see it, whatever
+    the user of the button chooses.
+  es: |-
+    Quien pide menos movimiento en su dispositivo no lo ve, elija lo que
+    elija quien usa el botón.
+
+- en: |-
+    What it shows while it waits, with its text for whoever does not see it.
+  es: |-
+    Lo que enseña mientras espera, con su texto para quien no lo ve.
+
+- en: |-
+    How a [ButtonComponentShared] moves when pressed.
+
+    It is a closed class: its variants are private, and outside the component
+    they are only chosen, with its constructors. **A new animation is one more
+    variant in this file**, and the button does not change.
+  es: |-
+    Cómo se mueve un [ButtonComponentShared] al pulsarlo.
+
+    Es una clase cerrada: sus variantes son privadas, y fuera del componente
+    solo se eligen, con sus constructores. **Una animación nueva es una variante
+    más en este archivo**, y el botón no cambia.
+
+- en: |-
+    The one of every button that does not choose another. **Changing it here
+    changes it in the whole application.**
+  es: |-
+    La de todos los botones que no eligen otra. **Cambiarla aquí la cambia en
+    toda la aplicación.**
+
+- en: |-
+    It shrinks to [scale] times its size.
+  es: |-
+    Se encoge hasta [scale] veces su tamaño.
+
+- en: |-
+    It sinks [depth] pixels, like a key.
+  es: |-
+    Se hunde [depth] píxeles, como una tecla.
+
+- en: |-
+    It fades to [opacity].
+  es: |-
+    Se atenúa hasta [opacity].
+
+- en: |-
+    It does not move.
+  es: |-
+    No se mueve.
+
+- en: |-
+    [child] with this animation, according to how pressed it is: [press] goes
+    from 0 to 1.
+  es: |-
+    [child] con esta animación, según lo pulsado que esté: [press] va de 0 a 1.
+
+- en: |-
+    The colours of a [ButtonComponentShared], by its weight on its screen. They
+    come from the theme of the application: here it is only said which ones.
+  es: |-
+    Los colores de un [ButtonComponentShared], por lo que pesa en su pantalla.
+    Salen del tema de la aplicación: aquí solo se dice cuáles.
+
+- en: |-
+    The main action: the background, with the colour of the application.
+  es: |-
+    La acción principal: el fondo, con el color de la aplicación.
+
+- en: |-
+    The action that goes with another: no background.
+  es: |-
+    La acción que acompaña a otra: sin fondo.
+
+- en: |-
+    How a [ButtonComponentShared] behaves.
+  es: |-
+    Cómo se comporta un [ButtonComponentShared].
+
+- en: |-
+    Whether it waits for what it does to finish: meanwhile it shows the
+    progress and cannot be pressed again.
+  es: |-
+    Si espera a que termine lo que hace: mientras tanto enseña el progreso y no
+    se puede volver a pulsar.
+
+- en: |-
+    How long the animation takes on the way in, and as long again on the way
+    back.
+  es: |-
+    Cuánto tarda la animación en la ida, y otro tanto en la vuelta.
+
+- en: |-
+    The whole app, with the doubles of the services in place of the real ones:
+    the interface is tested without touching the database (§8.3).
+  es: |-
+    La app entera, con los dobles de los services en lugar de los reales: la
+    interfaz se prueba sin tocar la base de datos (§8.3).
+
+- en: |-
+    **The Base of Kitsune, checked by its tool** (§8.4): all its rules, against
+    the code of lib/, the map of interface/ and the lists of kitsune.json. What
+    does not pass comes out written, rule by rule, with each fault.
+
+    The other tests of this folder are the project's: the ones Kitsune for
+    screens recommends and the ones of its technology.
+  es: |-
+    **La Base de Kitsune, comprobada por su herramienta** (§8.4): todas sus
+    reglas, contra el código de lib/, el mapa de interface/ y las listas de
+    kitsune.json. Lo que no pasa sale escrito, regla por regla, con cada falta.
+
+    Las demás pruebas de esta carpeta son las del proyecto: las que recomienda
+    Kitsune para pantallas y las de su tecnología.
+
+- en: |-
+    **The known breaches** of the architecture rules (§8.4).
+
+    Each entry is `'<rule> · <file> · <what>'`, **with the work that will solve
+    it written beside it**, in a comment. A project that adopts Kitsune with
+    existing code starts with this list full; **it can only be emptied**: a new
+    fault makes the test fail, and so does an exception that no longer holds, so
+    that it is deleted.
+
+    The example starts with it empty: it has nothing to declare.
+  es: |-
+    **Los incumplimientos conocidos** de las reglas de arquitectura (§8.4).
+
+    Cada entrada es `'<regla> · <archivo> · <qué>'`, **con el trabajo que la
+    resolverá escrito al lado**, en un comentario. Un proyecto que adopta
+    Kitsune con código previo nace con esta lista llena; **solo puede
+    vaciarse**: una falta nueva hace fallar la prueba, y una excepción que ya no
+    se cumple, también, para que se borre.
+
+    El ejemplo nace con ella vacía: no tiene nada que declarar.
+
+- en: |-
+    Compares what a rule found with what the list declares for it.
+  es: |-
+    Compara lo que encontró una regla con lo que la lista declara para ella.
+
+- en: |-
+    For the rules that **start without a list**: any fault is a breach.
+  es: |-
+    Para las reglas que **nacen sin lista**: cualquier falta es un incumplimiento.
+
+- en: |-
+    **That [found] is empty**, and if not, the [message] with the whole list.
+  es: |-
+    **Que [found] esté vacío**, y si no, el [message] con la lista entera.
+
+- en: |-
+    **The message, with the whole list**: when showing what it found, the test
+    only writes the first 24 of a long list, and the rest is seen as `...`. In
+    the message they all go, with how many there are.
+  es: |-
+    **El mensaje, con la lista entera**: al enseñar lo que encontró, la prueba
+    solo escribe los 24 primeros de una lista larga, y el resto se ve como
+    `...`. En el mensaje van todos, con cuántos son.

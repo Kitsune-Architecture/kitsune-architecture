@@ -1,108 +1,113 @@
 <p align="center">
-  <img src="assets/logo kitsune-architecture.png" alt="Kitsune Architecture" width="380">
+  <img src="site/web/logo.png" alt="Kitsune Architecture" width="320">
 </p>
 
 # Kitsune Architecture
 
-**English** · [Español](README.es.md)
+[Español](README.es.md) · **English**
 
-> Canonical repository of the **Kitsune Architecture** specification. Current version: **Spec 2.0**.
+> The specification of **Kitsune Architecture**. Current version: **Kitsune 3.0**.
+> Read it on the site: **<https://kitsune-architecture.github.io/kitsune-architecture/>**
 
-Kitsune is a structural organizational architecture for software projects. It defines precisely
+Kitsune is a structural organization architecture for software projects. It defines precisely
 where each element of the system lives, what responsibility it has, and how it relates to the
-others, independently of language, framework, or technology. It is not a framework (it does not
-dictate how to execute code), not a library (it does not provide utilities), and not a template
-(not a starting point to be freely modified): it is a mandatory structure, the same for backend
-and frontend, where only the interface layer varies depending on the type of project.
+others, independently of the language, the framework, or the technology. It is not a framework, a
+library, or a template: it is a mandatory structure, the same in backend and frontend, where only
+the interface layer changes with the type of project. Its central idea is that **everything is a
+container**: there are two types, the named container and `container/`, and a fixed form that every
+project shares.
 
 ## The problem it solves
 
-Every project starts organized. As it grows (more domains, more developers, more requirements)
-that order erodes: business logic mixed with presentation, cross-dependencies between parts that
-should be independent, folders created wherever convenient instead of where they belong, different
-conventions among members of the same team. Kitsune sets organizational rules from the first
-commit so the system can grow without losing coherence.
+Every project starts organized. As it grows, with more domains, more developers, and artificial
+intelligence agents that also write code, that order erodes: business logic gets mixed with presentation,
+parts that should be independent depend on each other, and each file ends up where it is convenient.
+Kitsune fixes, from the first commit, where each thing goes and what it is called, with
+[rules that can be checked](site/content/en/spec/07-rules.md).
 
-## The core concept: everything is a container
+## Everything is a container
 
-Layers, sub-layers, structures, and domains in the system are, all of them, containers. What
-changes between them isn't their nature but their type, their position in the hierarchy, and the
-rules that govern them; once you understand what a container is, you understand the whole
-architecture. Kitsune defines exactly **six types**, in strict hierarchy:
+| Type | What it is |
+|---|---|
+| **Named container** | Every folder that organizes: a layer, a structure, a domain, or a screen. It exposes what it contains through its **barrel**, the only point it is imported by, and its name goes into the name of everything that lives inside |
+| **`container/`** | The last level: it groups two or more files, is not subdivided, and has no barrel of its own |
 
-| Type | Level | Examples | Who creates it |
-|---|---|---|---|
-| **Layer** | 1 | `configs/`, `core/`, `interface/` | Fixed, predefined by Kitsune |
-| **Sub-layer** | 2 | `rules/`, `uses/`, `infra/` (in `core/`) | Fixed in `core/`; variable in `interface/` depending on the project |
-| **Structure** | 3 | `services/`, `origins/`, `adapters/`, `consumers/`, `responses/` | Predefined by Kitsune according to sub-layer |
-| **Domain** | 4 | `auth/`, `tasks/`, `payments/` | Freely, by the team (the only functional level) |
-| **Name** | 5 | `buttons/`, `fields/`, `overlays/` | When a Domain groups many elements by category |
-| **Generic** | 6 (terminal) | `container/` | When there's more than one real file to group |
+The rules are the same for all of them, with 5 domains or with 500
+([the containers](site/content/en/spec/03-containers.md)).
 
-Every container (except the Generic one) exposes its contents through its own **barrel file**: it
-is the only authorized access point, and no internal file is ever imported directly from outside.
+## The structure of a project
 
-## Structure of a Kitsune project
-
-```
-project/
-├── configs/     Global configuration (constants, environments, root DI)
-├── core/        Business logic (identical in backend and frontend)
-│   ├── rules/       Contracts: services, data, consumers, responses
-│   ├── uses/        Concrete implementations: services, origins, adapters
-│   └── infra/       Infrastructure access (DB, storage, network)
-└── interface/   Presentation layer (varies by project type)
+```text
+lib/                 The code folder: lib/, src/…
+├── main.lang        The startup file
+├── configs/         The global configuration
+├── core/            The business logic, identical in backend and frontend
+│   ├── rules/       What is protected: responses · data · policies · services · consumers
+│   ├── uses/        The implementations: services · origins · adapters
+│   └── infra/       The access to outside resources: database, files, network…
+└── interface/       The entry and the exit: screens, commands, an API…
 ```
 
-## Data flow
+The three layers and the form of `core/` are fixed. Each project decides the form of `interface/`, and
+writes it in its `kitsune.json` ([the structure](site/content/en/spec/04-structure.md)).
+
+## The data flow
 
 <p align="center">
-  <img src="assets/flow-kitsune-architecture.png" alt="Kitsune data flow diagram" width="700">
+  <img src="site/content/en/spec/diagrams/data-flow.svg" alt="The data flow of Kitsune 3.0: interface/ invokes a consumer rule, which delegates to the service use, and receives a ResponseRule with the success or the failure" width="820">
 </p>
 
-## Full specification
+`interface/` only enters `core/` through a *consumer rule*, and always receives a `ResponseRule`: a success
+or a typed failure ([the flow, step by step](site/content/en/spec/05-data-flow.md)).
 
-This README is a consolidated overview. The complete, authoritative specification (glossary,
-exhaustive rule numbering, code examples, and appendices) lives in the base documents, which are
-the source of truth:
+## Where to read it
 
-- [English — Base Documentation v2.0](docs/base/en/kitsune_architecture_documentation_en_v2.docx)
-- [Español — Documentación Base v2.0](docs/base/es/kitsune_architecture_documentation_es_v2.docx)
+- **[The site](https://kitsune-architecture.github.io/kitsune-architecture/en/)**: the
+  specification, Kitsune for screens, the tutorials, the guides, and the earlier versions, with search. It also
+  has the specification in a single HTML file to read it offline, and `llms.txt` for agents.
+- **In this repository**, the Markdown source:
+  [the specification](site/content/en/spec/index.md), [2.0, archived](site/content/en/archive/2.0/index.md), and
+  [1.0, archived and in Spanish only](site/content/es/archive/1.0/index.md).
 
-Upgrading a project from v1? See the migration guide:
-[v1 → v2](docs/migration/v1-to-v2.md) ([Español](docs/migration/v1-to-v2.es.md)).
+Which versions exist and which one is current is in [`versions.yaml`](site/versions.yaml); what changed
+in each one, in the [CHANGELOG](CHANGELOG.md).
 
-## What's in this repository
+## To bring it into a project
 
-| Path | What it holds |
+- [Adopting Kitsune in an existing project](site/content/en/guides/adopting-kitsune.md): how it is
+  brought into a project that already has code, without stopping it.
+- [Kitsune for screens 1.0](site/content/en/implementations/screens/index.md), on the Base 3.0: the
+  recommended form for an interface with screens, with no framework, language or package.
+- Its tutorials, which apply it step by step: [`kitsune_task_flow` 1.0](site/content/en/tutorials/flutter/kitsune-task-flow/index.md),
+  in Flutter, which builds the example app [`kitsune_task_flow`](https://github.com/Kitsune-Architecture/kitsune_task_flow),
+  and [`kitsune_task_board` 1.0](site/content/en/tutorials/jaspr/kitsune-task-board/index.md), in
+  [Jaspr](https://jaspr.site), which builds the example site [`kitsune_task_board`](https://github.com/Kitsune-Architecture/kitsune_task_board).
+- [Kitsune with agents 0.1](site/content/en/agents/index.md), in alpha: what to read and what to ask of an
+  agent, with an `AGENTS.md` template, and [the Kitsune agent](site/content/en/agents/agent/index.md), one for
+  any technology and only text, which prepares the working folder. It is installed from
+  [`kitsune-agents`](https://github.com/Kitsune-Architecture/kitsune-agents).
+- [`kitsune_check_dart`](https://github.com/Kitsune-Architecture/kitsune_check_dart): the tool that checks the Base in a Dart
+  project, with any technology.
+- Migration: [from 2.0 to 3.0](site/content/en/migration/v2.0-to-v3.0.md) and
+  [from 1.0 to 3.0](site/content/en/migration/v1.0-to-v3.0.md).
+
+## This repository
+
+| Path | What it is |
 |---|---|
-| `docs/base/` | The full base specification (English and Spanish Word documents). |
-| `docs/migration/` | Version-to-version upgrade guides (v1 → v2), bilingual. |
-| `assets/` | Logo and data-flow diagram. |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release history of the specification. |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to propose changes to the spec. |
-
-## Compatibility matrix
-
-This repository is the source of truth for which specification version each downstream repo
-implements.
-
-| Kitsune Spec | Generator (`kitsune-tools`) | Examples (`kitsune-examples`) |
-|---|---|---|
-| **2.0** (current) | ≥ 0.2.0 *(migration in progress)* | v2.x *(migration in progress)* |
-| 1.0 | 0.1.x | v1.x |
-
-## Related repositories
-
-| Repo | Content |
-|---|---|
-| **kitsune-architecture** (this repo) | Full specification: base documentation, migration guides, assets, CHANGELOG. The flagship project. |
-| [kitsune-tools](https://github.com/Kitsune-Architecture/kitsune-tools) | Code generator (`dart/kitsune_generator/`) and future linter. |
-| [kitsune-examples](https://github.com/Kitsune-Architecture/kitsune-examples) | Complete Flutter examples (`hello_flow`, `notes`) implementing the spec. |
+| `site/content/es/`, `site/content/en/` | **The source**, inside the site. Spanish is the original and English its translation |
+| `site/` | The site (Jaspr): Kitsune Architecture read from one place, with the docs as its content |
+| `site/versions.yaml` | The versions, which one is current, the examples the tutorials take their code from, and where the agent is |
+| `site/skills/` | Agent skills, none by technology, that point to the documentation; the site publishes them |
+| `tool/docs_check/` | The checks of the documentation; CI runs them on every pull request |
 
 ## Contributing
 
-Changes that affect the spec and its downstream repos? Open an issue using the **Spec change**
-template in any of the organization's repos: it comes with a checklist of what to update in each
-one. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
-</content>
+A change to the specification starts with an issue from the **Spec change** template, which lists
+what has to be updated in each repository. How the documents are changed (Spanish first, frozen
+versions, the checks) is in [CONTRIBUTING.md](CONTRIBUTING.md). Each commit is
+[signed off by a person](https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md#sign-off-the-commits) (DCO), also when an agent helped.
+
+## License
+
+[AGPL-3.0](LICENSE).

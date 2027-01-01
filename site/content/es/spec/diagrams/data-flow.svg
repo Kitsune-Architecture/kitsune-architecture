@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 880" width="1450" height="880" role="img" aria-labelledby="title">
+  <title id="title">El flujo de datos de Kitsune 3.0</title>
+  <!-- Escrito a mano para que git lo compare. Cada idioma tiene el suyo
+       (docs/<idioma>/spec/diagrams/): cambia uno, cambia el otro. -->
+  <style>
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #333; }
+    .t { font-size: 21px; font-weight: 600; fill: #111; text-anchor: middle; }
+    .s { font-size: 16px; fill: #555; text-anchor: middle; }
+    .l { font-size: 16px; fill: #555; }
+    .h { font-size: 23px; font-weight: 600; fill: #111; }
+    .n { font-size: 17px; fill: #444; }
+    .box { fill: #f3f4f6; stroke: #d1d5db; stroke-width: 2; }
+    .blue { fill: #cfe2f8; stroke: #8ab4ea; stroke-width: 2.5; }
+    .call { stroke: #c8c8c8; stroke-width: 3; fill: none; }
+    .proc { stroke: #c08a3e; stroke-width: 3; fill: none; }
+    .resp { stroke: #8ab4ea; stroke-width: 3; fill: none; }
+  </style>
+  <rect width="1450" height="880" fill="#ffffff"/>
+
+  <!-- interface/ y el consumer -->
+  <rect class="box" x="540" y="20" width="364" height="76"/>
+  <text class="t" x="722" y="54">interface/</text>
+  <text class="s" x="722" y="80">resuelve la respuesta</text>
+  <path class="call" d="M636 96 V138"/>
+  <text class="l" x="542" y="121">invoca</text>
+  <path class="resp" d="M806 96 V138"/>
+  <text class="l" x="824" y="122">ResponseRule&lt;T&gt;</text>
+
+  <rect class="blue" x="502" y="138" width="442" height="76"/>
+  <text class="t" x="723" y="172">Consumer Rule</text>
+  <text class="s" x="723" y="198">única puerta de core</text>
+  <path class="call" d="M636 214 V276"/>
+  <text class="l" x="546" y="245">delega</text>
+
+  <!-- el canal del ResponseRule, de vuelta al consumer -->
+  <path class="resp" d="M944 176 H1406 V626 H1358"/>
+
+  <!-- el service use -->
+  <rect x="361" y="277" width="1012" height="494" fill="none" stroke="#c8c8c8" stroke-width="2" stroke-dasharray="8 6"/>
+  <text class="h" x="394" y="316">Service Use</text>
+  <text class="l" x="648" y="330">A · el resultado es una entidad</text>
+
+  <rect class="box" x="397" y="346" width="200" height="76"/>
+  <text class="t" x="497" y="380">dato crudo</text>
+  <text class="s" x="497" y="406">o excepción</text>
+  <rect class="box" x="650" y="346" width="209" height="76"/>
+  <text class="t" x="754" y="380">Origin Use</text>
+  <text class="s" x="754" y="406">estructura tipada</text>
+  <rect class="box" x="894" y="346" width="209" height="76"/>
+  <text class="t" x="998" y="380">Adapter Use</text>
+  <text class="s" x="998" y="406">firewall</text>
+  <rect class="box" x="1138" y="346" width="209" height="76"/>
+  <text class="t" x="1242" y="380">Data Rule</text>
+  <text class="s" x="1242" y="406">entidad de dominio</text>
+  <path class="proc" d="M597 384 H650 M859 384 H894 M1103 384 H1138"/>
+
+  <!-- infra/: el service la consulta -->
+  <rect class="box" x="45" y="346" width="200" height="76"/>
+  <text class="t" x="145" y="380">infra/</text>
+  <text class="s" x="145" y="406">el acceso a recursos</text>
+  <path class="call" d="M251 369 H354"/>
+  <text class="l" x="268" y="356">consulta</text>
+  <path class="proc" d="M251 402 H397"/>
+
+  <!-- la policy: el service la consulta; no está en la cadena -->
+  <rect class="box" x="45" y="560" width="240" height="76"/>
+  <text class="t" x="165" y="594">Policy Rule</text>
+  <text class="s" x="165" y="620">decide, sin estado</text>
+  <path class="call" d="M285 598 H361"/>
+  <text class="l" x="290" y="585">consulta</text>
+
+  <!-- A: la entidad llega al éxito -->
+  <path class="proc" d="M1242 422 V502 H799 V576"/>
+  <rect class="blue" x="596" y="576" width="408" height="90"/>
+  <text class="t" x="800" y="614">SuccessResponseRule</text>
+  <text class="s" x="800" y="642">data rule, primitivo o Unit</text>
+  <rect class="blue" x="1039" y="576" width="317" height="90"/>
+  <text class="t" x="1197" y="614">FailureResponseRule</text>
+  <text class="s" x="1197" y="642">fallo tipado</text>
+
+  <!-- B: un valor va directo al éxito -->
+  <path class="proc" d="M448 422 V522 M448 556 V621 H596"/>
+  <text class="l" x="380" y="545">B · valor</text>
+
+  <!-- C: la excepción de infra acaba en un fallo -->
+  <path class="proc" d="M546 422 V692 H1197 V666"/>
+  <text class="l" x="686" y="684">C · excepción de infra</text>
+
+  <text class="n" x="394" y="728">El fallo nace de la excepción que captura la frontera de error (C) o de lo que decide</text>
+  <text class="n" x="394" y="752">una policy, que el service consulta en cualquier punto. Nunca nace del data rule.</text>
+
+  <!-- leyenda -->
+  <path class="call" d="M108 832 H180"/>
+  <text class="l" x="192" y="838">llamada</text>
+  <path class="proc" d="M362 832 H434"/>
+  <text class="l" x="446" y="838">proceso interno del service use</text>
+  <path class="resp" d="M850 832 H922"/>
+  <text class="l" x="934" y="838">canal del ResponseRule</text>
+</svg>

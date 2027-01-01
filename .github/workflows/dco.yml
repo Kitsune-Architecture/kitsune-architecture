@@ -1,0 +1,14 @@
+# Every commit of a contribution is signed off by the person who sends it, with
+# the reusable workflow of the organization. How and why:
+# https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    uses: Kitsune-Architecture/.github/.github/workflows/dco.yml@main

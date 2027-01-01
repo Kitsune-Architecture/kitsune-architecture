@@ -1,0 +1,34 @@
+{
+  "example": "3.0.0",
+  "spec": "3.0",
+  "images": [
+    {
+      "file": "projects_wide.png",
+      "caption": "The list of projects, when wide"
+    },
+    {
+      "file": "projects_narrow.png",
+      "caption": "The list of projects, when narrow"
+    },
+    {
+      "file": "projects_empty.png",
+      "caption": "No projects: a component"
+    },
+    {
+      "file": "new_project.png",
+      "caption": "The dialog of shared/ that asks for the name"
+    },
+    {
+      "file": "name_taken.png",
+      "caption": "The failure with a key, told by the interface"
+    },
+    {
+      "file": "project_detail.png",
+      "caption": "The detail: two views, two logics"
+    },
+    {
+      "file": "about.png",
+      "caption": "The \"About\" page"
+    }
+  ]
+}
