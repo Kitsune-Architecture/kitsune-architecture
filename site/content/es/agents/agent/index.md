@@ -129,7 +129,7 @@ Entre medias, el agente no se detiene a pedir turno: intervienes para **decidir*
 
 | Agente | Qué lee al abrir una sesión | Git |
 |---|---|---|
-| **Claude Code** | `CLAUDE.md`, que importa el método, tu perfil, los ajustes y `CONTEXT.md` | Crea la rama y commitea cada fase; **`git push`, `git merge`, `gh pr merge` y `gh pr review` están bloqueados** en `.claude/settings.json` |
+| **Claude Code** | `CLAUDE.md`, que importa el método, tu perfil, los ajustes y `CONTEXT.md` | Crea la rama y commitea cada fase; **`git push`, `git merge`, `gh pr merge`, `gh pr review` y firmar un commit están bloqueados** en `.claude/settings.json` |
 | **OpenCode** | `opencode.json`, que le inyecta los mismos archivos y el sello | Corre las pruebas; **todo git es tuyo** |
 | **Otro** | `AGENTS.md`, que le dice qué leer | Como OpenCode |
 

@@ -56,7 +56,7 @@ Se lee su `VERSION`. **Sin red**, se usa un clon que la persona ya tenga, y si n
 
 - **`kitsune/`**: el método como `kitsune/method.md`, en inglés (`method/en.md`). Las *skills*, en `kitsune/skills/`; las plantillas, las de `templates/`, en inglés, en `kitsune/templates/`; y `kitsune/VERSION`, con la versión instalada, y `kitsune/LANGUAGE`, con el código del idioma de la persona, el de su perfil (`es`). **No es el idioma del proyecto**, que dice la clave `language` de su `kitsune.json`. Si ya existía, **se reemplaza entero**: es lo único de la instalación que se pisa.
 - **Las *skills*, también donde las busca cada agente del perfil**: `.claude/skills/` para Claude Code, `.opencode/skills/` para OpenCode, `.agents/skills/` para los demás. Se copian las tres: `kitsune`, `kitsune-screens` y `kitsune-setup`.
-- **Los índices**, desde sus plantillas de `kitsune/templates/`, uno por agente del perfil. En Claude Code, `CLAUDE.md` y `.claude/settings.json`, con sus permisos (`git push`, `git merge`, `gh pr merge` y `gh pr review`, prohibidos). En OpenCode, `opencode.json`. Para los demás, `AGENTS.md`.
+- **Los índices**, desde sus plantillas de `kitsune/templates/`, uno por agente del perfil. En Claude Code, `CLAUDE.md` y `.claude/settings.json`, con sus permisos (`git push`, `git merge`, `gh pr merge`, `gh pr review` y firmar un commit, prohibidos). En OpenCode, `opencode.json`. Para los demás, `AGENTS.md`.
 - **`repositories/`**, vacía si no existía.
 
 **1.5 · El cuaderno**, `notebook/`, si no existe:

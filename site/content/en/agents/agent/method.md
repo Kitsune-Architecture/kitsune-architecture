@@ -1,5 +1,5 @@
 ---
-source_hash: a7d698dae3683a731c622f8e6faaa84b6db112065bfdac068b91e9348302dae5
+source_hash: eb5dc8f5a69068953823719adbaf0274045f599d4930017d9f24530ccc246247
 title: "The agent's method"
 version: "0.1"
 spec: "3.0"
@@ -69,7 +69,7 @@ spec: "3.0"
 **In Claude Code:**
 
 - **The agent executes.** After «approved» it creates the branch, works the plan, **runs the project's test commands** and **commits each phase it finishes**. It doesn't ask for the commands or wait for a «done» for each phase: it chains them and shows what it did. The full cycle, in §3.2.
-- **The only thing the agent never does is `git merge`, `git push` and declaring a branch closed**, and it doesn't approve or merge a pull request either (`gh pr merge`, `gh pr review`). That always belongs to the person, and it is also **blocked** in `.claude/settings.json`: the tool refuses whatever happens in the conversation.
+- **The only thing the agent never does is `git merge`, `git push` and declaring a branch closed**, and it doesn't approve or merge a pull request either (`gh pr merge`, `gh pr review`) or sign off a commit (§3.3). That always belongs to the person, and it is also **blocked** in `.claude/settings.json`: the tool refuses whatever happens in the conversation.
 - **Why `merge` and `push` belong to the person**: each push moves the repositories ahead of the seal, and the other sessions start by comparing the seal with git. Keeping the closing always with the person keeps that point under control and stops a session from closing something they haven't verified yet. It is not distrust: committing, creating the branch and running the tests do belong to the agent.
 - **The closing always goes through the person's script.** No branch closes without it, however green everything is.
 
@@ -101,7 +101,9 @@ spec: "3.0"
 
 ### 3.3 The co-authorship of the commits
 
-Commits **don't carry** the agent's co-author line (`includeCoAuthoredBy: false` in `.claude/settings.json`). **Who did what is recorded in the log of `CONTEXT.md`**, which is the only place where what the agent did is told apart from what the person did.
+Commits **don't carry** the agent's co-author line (`includeCoAuthoredBy: false` in `.claude/settings.json`). **Who did what is recorded in the log of `CONTEXT.md`**, which is the only place where what the agent did is told apart from what the person did. **If the project asks for the commit to say that an agent helped, the line it asks for is added** (§4.6).
+
+**The agent never signs off a commit.** The `Signed-off-by` line certifies that whoever sends the work has the right to do so (the [DCO](https://developercertificate.org/)), and only a person can certify it: the agent does not write it, neither with its name nor with the person's, and does not use `git commit -s`.
 
 ## 4. The rhythm of a branch
 
@@ -221,6 +223,7 @@ Each person's role is in their profile: **maintains** or **contributes**.
 - **The plan is approved by whoever maintains the project.** The person gets it to them, for example with an issue, and the «approved» that counts is theirs. Without it the branch is not created.
 - **They work on their fork**: `origin` is their fork and `upstream` the project's repository. That way nobody but whoever maintains the project writes to the integration branches.
 - **On closing, the agent gives them the commands to push their branch and open the pull requests**, one per repository of the branch, each with the link to the other. The person pushes the branch.
+- **If the project asks for signed-off commits**, the agent first gives them the command that signs off the whole branch, `git rebase --signoff <integration branch>`. **The person runs it, after reviewing what they are about to send**: with their sign-off they answer for it (§3.3).
 - **The merge and the seal of the integration branch** belong to whoever maintains the project. When they merge, the person pulls the integration branch with `git pull`, deletes their branch and then their seal is set.
 
 **Whoever maintains the project reviews with their agent**, with `gh` installed and the GitHub session started by hand, not by the agent:

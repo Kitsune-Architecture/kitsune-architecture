@@ -69,6 +69,10 @@ names.
   included block by hand: change the example, move its tag, and run
   `dart run docs_check:includes`. Its comments go in the language of the page:
   their translations are in `site/comments/<language>/<example>.yaml`.
+- **An agent never signs off a commit.** `Signed-off-by` certifies the origin of
+  the work ([CONTRIBUTING](CONTRIBUTING.md)), and only a person can do it: never
+  write it, nor run `git commit -s`. Say that an agent helped with a
+  `Co-Authored-By` or `Assisted-by` line.
 - **Generated files are not edited**: `kitsune-rules.md`, `llms.txt`, the search
   index and the downloads come out of the site build (`site/tool/after_build.dart`).
 - **Nothing private.** No names of private projects or people and no dated

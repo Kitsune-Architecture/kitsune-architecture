@@ -68,7 +68,7 @@ spec: "3.0"
 **En Claude Code:**
 
 - **El agente ejecuta.** Tras «aprobado» crea la rama, trabaja el plan, **corre los comandos de prueba del proyecto** y **commitea cada fase que termina**. No pide los comandos ni espera un «listo» por cada fase: encadena y enseña lo que hizo. El ciclo completo, en el §3.2.
-- **Lo único que el agente nunca hace es `git merge`, `git push` y dar una rama por cerrada**, y tampoco aprueba ni fusiona un *pull request* (`gh pr merge`, `gh pr review`). Eso es siempre de la persona, y está además **bloqueado** en `.claude/settings.json`: la herramienta se niega pase lo que pase en la conversación.
+- **Lo único que el agente nunca hace es `git merge`, `git push` y dar una rama por cerrada**, y tampoco aprueba ni fusiona un *pull request* (`gh pr merge`, `gh pr review`) ni firma un commit (§3.3). Eso es siempre de la persona, y está además **bloqueado** en `.claude/settings.json`: la herramienta se niega pase lo que pase en la conversación.
 - **Por qué `merge` y `push` son de la persona**: cada push mueve los repositorios por delante del sello, y las demás sesiones arrancan comparando el sello con git. Que el cierre sea siempre de la persona mantiene ese punto bajo control y evita que una sesión dé por cerrado algo que ella todavía no verificó. No es desconfianza: commitear, crear la rama y correr las pruebas sí son del agente.
 - **El cierre pasa siempre por el guion de la persona.** Ninguna rama se cierra sin él, por bien que esté todo en verde.
 
@@ -100,7 +100,9 @@ spec: "3.0"
 
 ### 3.3 La coautoría de los commits
 
-Los commits **no llevan** la línea de coautoría del agente (`includeCoAuthoredBy: false` en `.claude/settings.json`). **Quién hizo qué se registra en la bitácora de `CONTEXT.md`**, que es el único sitio donde se distingue lo que hizo el agente de lo que hizo la persona.
+Los commits **no llevan** la línea de coautoría del agente (`includeCoAuthoredBy: false` en `.claude/settings.json`). **Quién hizo qué se registra en la bitácora de `CONTEXT.md`**, que es el único sitio donde se distingue lo que hizo el agente de lo que hizo la persona. **Si el proyecto pide decir en el commit que ayudó un agente, se pone la línea que pida** (§4.6).
+
+**El agente nunca firma un commit.** La línea `Signed-off-by` certifica que quien envía el trabajo tiene derecho a hacerlo (el [DCO](https://developercertificate.org/)), y solo una persona puede certificarlo: el agente no la escribe, ni con su nombre ni con el de la persona, y no usa `git commit -s`.
 
 ## 4. El ritmo por rama
 
@@ -220,6 +222,7 @@ El papel de cada uno lo dice su perfil: **mantiene** o **colabora**.
 - **El plan lo aprueba quien mantiene el proyecto.** La persona se lo hace llegar, por ejemplo con una *issue*, y el «aprobado» que vale es el suyo. Sin él no se crea la rama.
 - **Trabaja en su copia (*fork*)**: `origin` es su copia y `upstream` el repositorio del proyecto. Así nadie más que quien mantiene el proyecto escribe en las ramas de integración.
 - **Al cerrar, el agente le entrega los comandos de subir su rama y abrir los *pull requests***, uno por repositorio de la rama, cada uno con el enlace al otro. El push de la rama lo hace la persona.
+- **Si el proyecto pide los commits firmados**, el agente le entrega antes el comando que firma la rama entera, `git rebase --signoff <rama de integración>`. **Lo corre la persona, después de revisar lo que va a enviar**: con su firma responde por ello (§3.3).
 - **La fusión y el sello de la rama de integración** son de quien mantiene el proyecto. Cuando fusiona, la persona trae la rama de integración con `git pull`, borra su rama y entonces se pone su sello.
 
 **Quien mantiene el proyecto revisa con su agente**, con `gh` instalado y la sesión de GitHub iniciada a mano, no por el agente:

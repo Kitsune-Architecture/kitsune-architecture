@@ -45,6 +45,13 @@ dart test
 
 El CI pasa las mismas comprobaciones en cada pull request.
 
+## Firmar los commits
+
+**Cada commit lleva la firma de la persona que lo envía** (`git commit -s`): con ella certifica que tiene
+derecho a aportar ese trabajo y que lo entrega con la licencia del repositorio. **Un agente nunca firma**:
+si ayudó, se dice en el commit, y la persona lo revisa, lo firma y responde por ello. Cómo se hace, en la
+[guía de la organización](https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md#firmar-los-commits).
+
 ---
 
 ## English
@@ -91,3 +98,10 @@ dart test
 ```
 
 CI runs the same checks on every pull request.
+
+### Sign off the commits
+
+**Every commit is signed off by the person who sends it** (`git commit -s`): with it, they certify that
+they have the right to contribute that work and that they give it under the license of the repository.
+**An agent never signs off**: if it helped, the commit says so, and the person reviews it, signs it off
+and answers for it. How it is done, in the [guide of the organization](https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md#sign-off-the-commits).

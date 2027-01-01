@@ -1,5 +1,5 @@
 ---
-source_hash: 5bdb1f2ae11ae1c6a954c57c1699d1a4a0d1542f1266437fac43a17c8296a4df
+source_hash: f9b5f71b4aa09b4c1883aaafc075af435a631bfcf1bf1db3cbf2b1068ad5278b
 title: "The agent's setup"
 version: "0.1"
 spec: "3.0"
@@ -57,7 +57,7 @@ Read its `VERSION`. **Without network**, use a clone the person already has, and
 
 - **`kitsune/`**: the method as `kitsune/method.md`, in English (`method/en.md`). The *skills*, in `kitsune/skills/`; the templates, those of `templates/`, in English, in `kitsune/templates/`; and `kitsune/VERSION`, with the installed version, and `kitsune/LANGUAGE`, with the code of the person's language, that of their profile (`es`). **It is not the project's language**, which the `language` key of its `kitsune.json` says. If it already existed, **it is replaced whole**: it is the only thing the setup overwrites.
 - **The *skills*, also where each agent of the profile looks for them**: `.claude/skills/` for Claude Code, `.opencode/skills/` for OpenCode, `.agents/skills/` for the rest. All three are copied: `kitsune`, `kitsune-screens` and `kitsune-setup`.
-- **The indexes**, from their templates in `kitsune/templates/`, one per agent of the profile. In Claude Code, `CLAUDE.md` and `.claude/settings.json`, with its permissions (`git push`, `git merge`, `gh pr merge` and `gh pr review`, forbidden). In OpenCode, `opencode.json`. For the rest, `AGENTS.md`.
+- **The indexes**, from their templates in `kitsune/templates/`, one per agent of the profile. In Claude Code, `CLAUDE.md` and `.claude/settings.json`, with its permissions (`git push`, `git merge`, `gh pr merge`, `gh pr review` and signing off a commit, forbidden). In OpenCode, `opencode.json`. For the rest, `AGENTS.md`.
 - **`repositories/`**, empty if it did not exist.
 
 **1.5 · The notebook**, `notebook/`, if it does not exist:

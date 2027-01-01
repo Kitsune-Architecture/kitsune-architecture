@@ -1,5 +1,5 @@
 ---
-source_hash: 32962270d6c10459c8853bcd1f67fd7ff3a00d35b7c510cb6b7f65482f298ba6
+source_hash: 3614211e935a1ae5ec559abe839998939b122432efb62184dd2c3dae255918ee
 title: "The Kitsune agent 0.1"
 version: "0.1"
 spec: "3.0"
@@ -130,7 +130,7 @@ In between, the agent doesn't stop to ask for its turn: you step in to **decide*
 
 | Agent | What it reads when a session opens | Git |
 |---|---|---|
-| **Claude Code** | `CLAUDE.md`, which imports the method, your profile, the settings and `CONTEXT.md` | It creates the branch and commits each phase; **`git push`, `git merge`, `gh pr merge` and `gh pr review` are blocked** in `.claude/settings.json` |
+| **Claude Code** | `CLAUDE.md`, which imports the method, your profile, the settings and `CONTEXT.md` | It creates the branch and commits each phase; **`git push`, `git merge`, `gh pr merge`, `gh pr review` and signing off a commit are blocked** in `.claude/settings.json` |
 | **OpenCode** | `opencode.json`, which injects the same files and the seal | It runs the tests; **all of git is yours** |
 | **Another** | `AGENTS.md`, which tells it what to read | Like OpenCode |
 
